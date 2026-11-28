@@ -60,15 +60,19 @@ def test_login_has_theme_but_not_staff_actions(client):
 
 
 def _light_tokens(text: str) -> dict[str, str]:
-    """Токены светлой палитры tokens.css: блок :root до [data-theme='dark'].
+    """Токены светлой палитры tokens.css: блок [data-theme='light'].
 
-    Тёмная тема — только портал: значения блока [data-theme='dark']
-    в сверку с Backoffice не попадают.
+    Портал тёмный по умолчанию: базовые значения живут в :root вместе
+    с [data-theme='dark'], светлая тема — отдельный блок, и в сверку
+    с Backoffice попадает только она. У theme.css блока data-theme нет —
+    его токены читаются из файла целиком.
     """
-    light = text.split("[data-theme", 1)[0]
+    light_block = re.search(r"\[data-theme='light'\]\s*\{([^}]*)\}", text)
+    if light_block:
+        text = light_block.group(1)
     return {
         name: value.strip()
-        for name, value in re.findall(r"--([\w-]+):\s*([^;]+);", light)
+        for name, value in re.findall(r"--([\w-]+):\s*([^;]+);", text)
     }
 
 

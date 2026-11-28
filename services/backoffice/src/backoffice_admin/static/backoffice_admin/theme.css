@@ -1,7 +1,7 @@
 /* Тема Backoffice «Academic Stationery».
    Значения синхронизированы со светлой палитрой портала
-   (services/frontend/app/styles/tokens.css, блок :root); контракт
-   проверяет tests/test_admin_theme.py. Тёмная тема Backoffice
+   (services/frontend/app/styles/tokens.css, блок светлой темы);
+   контракт проверяет tests/test_admin_theme.py. Тёмная тема Backoffice
    не вводится: тёмные значения токенов здесь не определяются. */
 
 @font-face {
@@ -37,41 +37,59 @@
 }
 
 :root {
-  /* Копия светлых токенов tokens.css портала (источник истины). */
-  --canvas: #f8f9fd;
-  --sidebar: #f4f3ef;
-  --surface: #ffffff;
-  --surface-dim: #f2f3f7;
-  --text: #191c1f;
-  --muted: #59616a;
-  --accent: #245892;
-  --accent-hover: #1b4573;
-  --accent-soft: #ebf2fa;
-  --peach: #fffaf0;
-  --border: #dcdad5;
-  --border-inner: #eceae4;
-  --danger: #ba1a1a;
-  --danger-soft: #fff5f5;
-  --success: #276749;
-  --success-soft: #f0fff4;
-  --warn: #975a16;
-  --warn-border: #feebc8;
-  --return: #c05621;
+  /* Копия светлых токенов tokens.css портала — блока светлой темы
+     (источник истины). Радиусы и шрифты светлый блок портала
+     не переопределяет — остаются локальными. */
+  --canvas: #e7edf4;
+  --sidebar: #eff3f9;
+  --surface: #f7f9fc;
+  --surface-dim: #edf1f7;
+  --surface-raised: #ffffff;
+  --text: #15233a;
+  --muted: #56637a;
+  --faint: #8794a9;
+
+  /* Aqua-акцент на светлом фоне: текст темнее, заливка — та же яркая. */
+  --accent: #0b8e81;
+  --accent-hover: #0aa393;
+  --accent-fill: #37e0d0;
+  --accent-fill-hover: #5ae9db;
+  --on-accent: #082730;
+  --accent-soft: rgba(11, 142, 129, 0.1);
+  --accent-border: rgba(11, 142, 129, 0.3);
+
+  /* Семантика статусов светлой палитры. */
+  --peach: #f2e7d4;
+  --danger: #c53030;
+  --danger-strong: #c53030;
+  --danger-soft: #fbeaea;
+  --danger-border: rgba(197, 48, 48, 0.25);
+  --success: #17784a;
+  --success-soft: #e7f4ec;
+  --success-border: rgba(23, 120, 74, 0.25);
+  --warn: #96690f;
+  --warn-border: rgba(150, 105, 15, 0.3);
+  --return: #b06a2e;
+
+  --border: #c9d3e0;
+  --border-inner: #d9e1eb;
+  --shadow-overlay: 0 2px 8px rgba(21, 35, 58, 0.08), 0 1px 2px rgba(21, 35, 58, 0.05);
+  --focus-ring: 0 0 0 3px rgba(11, 142, 129, 0.22);
+
   --radius: 4px;
   --radius-lg: 6px;
-  --shadow-overlay: 0 2px 8px rgba(30, 33, 36, 0.06), 0 1px 2px rgba(30, 33, 36, 0.04);
   --font-sans: 'Manrope', system-ui, sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
 
   /* Предметные серии (совпадают с порталными закладками). */
   --subject-math: #2b6cb0;
-  --subject-russian: #c05621;
+  --subject-russian: #b05521;
   --subject-literature: #6b46c1;
   --subject-physics: #2f855a;
   --subject-history: #975a16;
   --subject-nature: #2f855a;
-  --subject-language: #0f766e;
-  --subject-default: #59616a;
+  --subject-language: #0b8e81;
+  --subject-default: #56637a;
 
   color-scheme: light;
 
