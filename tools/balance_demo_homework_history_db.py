@@ -322,7 +322,7 @@ def plan_homework(
                             ),
                         }
                     )
-                else:
+                elif mix < (GRADED_SHARE + RETURNED_SHARE + RETURN_REGRADED_SHARE):
                     # Возврат с повторной попыткой: обе строки в истории;
                     # повторная сдача — через полсуток после возврата.
                     first_submitted = _submitted_at(lesson, student, 1)
@@ -379,6 +379,28 @@ def plan_homework(
                                 ),
                             },
                         ]
+                    )
+                else:
+                    # Сдано и ждёт проверки: без оценки и рецензии.
+                    submitted = _submitted_at(lesson, student, 1)
+                    assignment["answers"].append(
+                        {
+                            "student_id": student,
+                            "attempt": 1,
+                            "status": "submitted",
+                            "grade": None,
+                            "answer_text": ANSWER_TEXTS[
+                                stable_hash("hw-text", student, lesson["lesson_id"], 1)
+                                % len(ANSWER_TEXTS)
+                            ],
+                            "teacher_comment": "",
+                            "reviewer_id": None,
+                            "submitted_at": submitted,
+                            "reviewed_at": None,
+                            "idempotency_key": answer_idempotency_key(
+                                lesson["lesson_id"], student, 1
+                            ),
+                        }
                     )
             planned.append(assignment)
     report["assignments_planned"] = len(planned)

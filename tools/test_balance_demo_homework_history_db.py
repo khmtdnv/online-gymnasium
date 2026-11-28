@@ -289,7 +289,7 @@ class PlanTest(unittest.TestCase):
                     self.assertEqual(current["attempt"], previous["attempt"] + 1)
                     self.assertGreater(current["submitted_at"], previous["reviewed_at"])
         # Все сценарии витрины с полным циклом представлены.
-        self.assertTrue({"returned", "graded"} <= statuses)
+        self.assertTrue({"graded", "returned", "submitted"} <= statuses)
 
     def test_full_cycle_only_after_due_and_future_due_submits(self):
         # Мини-поток одного предмета с принудительным периодом 5:
@@ -313,19 +313,26 @@ class PlanTest(unittest.TestCase):
             ]
             # Срез между 5-м и 6-м уроком: выдача на 5-м, следующего урока
             # в окне нет — ручной срок впереди, только сдача без проверки.
-            planned, _report = plan(lessons=lessons, cutoff=days[4])
+            big_roster = {
+                101: [f"00000000-0000-4000-8000-{i:012d}" for i in range(1, 61)]
+            }
+            planned, _report = history.plan_homework(
+                lessons, big_roster, set(), days[4]
+            )
             self.assertEqual(len(planned), 1)
             self.assertIsNone(planned[0]["due_lesson"])
             statuses = {a["status"] for a in planned[0]["answers"]}
             self.assertEqual(statuses, {"submitted"})
             # Срез после 6-го урока: полный цикл — проверенные и возвращённые.
-            planned_full, _report = plan(lessons=lessons, cutoff=days[5])
+            planned_full, _report = history.plan_homework(
+                lessons, big_roster, set(), days[5]
+            )
             full_statuses = {
                 answer["status"]
                 for assignment in planned_full
                 for answer in assignment["answers"]
             }
-            self.assertTrue({"returned", "graded"} <= full_statuses)
+            self.assertTrue({"returned", "graded", "submitted"} <= full_statuses)
         finally:
             history.homework_period = saved_period
 
@@ -353,6 +360,53 @@ class PlanTest(unittest.TestCase):
                 )
                 checked += 1
         self.assertGreater(checked, 0)
+
+    def test_mix_shares_match_the_constants(self):
+        # Одна выдача на 200 учеников: доли статусов сверяются с константами
+        # (возврат включает первые строки повторной попытки, graded — вторые).
+        saved_period = history.homework_period
+        history.homework_period = lambda class_id, subject_id: 5
+        try:
+            days = school_calendar.school_days()[:6]
+            lessons = [
+                {
+                    "lesson_id": 7000 + index,
+                    "class_id": 101,
+                    "subject_id": 1,
+                    "teacher_id": TEACHER,
+                    "date": day,
+                    "starts_at": datetime.combine(day, datetime.min.time())
+                    + timedelta(hours=4),
+                    "status": "planned",
+                }
+                for index, day in enumerate(days)
+            ]
+            big_roster = {
+                101: [f"00000000-0000-4000-8000-{i:012d}" for i in range(1, 201)]
+            }
+            planned, _report = history.plan_homework(
+                lessons, big_roster, set(), days[5]
+            )
+        finally:
+            history.homework_period = saved_period
+        self.assertEqual(len(planned), 1)
+        counts = {"graded": 0, "returned": 0, "submitted": 0, "regraded": 0}
+        for answer in planned[0]["answers"]:
+            if answer["attempt"] > 1:
+                counts["regraded"] += 1
+            else:
+                counts[answer["status"]] += 1
+        students = 200
+        for key, expected in (
+            ("graded", history.GRADED_SHARE + history.RETURN_REGRADED_SHARE),
+            ("returned", history.RETURNED_SHARE + history.RETURN_REGRADED_SHARE),
+            ("submitted", history.SUBMITTED_SHARE),
+            ("regraded", history.RETURN_REGRADED_SHARE),
+        ):
+            share = 100 * counts[key] / students
+            self.assertLess(abs(share - expected), 6, (key, share, expected))
+        answered = sum(counts.values())
+        self.assertLess(100 * answered / students, 72)
 
     def test_constants(self):
         self.assertEqual(history.HOMEWORK_PERIOD, 5)
