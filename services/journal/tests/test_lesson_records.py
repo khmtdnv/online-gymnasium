@@ -150,7 +150,7 @@ def test_entries_reject_naive_timestamps(factory) -> None:
         factory().__class__(
             **{
                 **factory().__dict__,
-                "created_at": datetime(2026, 11, 15, 12, 0),  # noqa: DTZ001
+                "created_at": datetime(2026, 11, 15, 12, 0),
             }
         )
 
