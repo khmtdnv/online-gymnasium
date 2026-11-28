@@ -166,11 +166,18 @@ class GetDiaryHandler:
             quarter = anchor.quarter
 
         week_from, week_until = _week_bounds(week_start)
-        lessons = await self._schedule.list_calendar_lessons(
-            class_id=None,
-            teacher_id=None,
-            starts_at_from=week_from,
-            starts_at_until=week_until,
+        # Дизайн дневника: путь чтения резолвит текущий класс ученика; без
+        # класса — пустая сетка недели при живой сводке из Journal.
+        class_id = await self._journal.get_current_class_id(query.student_id)
+        lessons = (
+            []
+            if class_id is None
+            else await self._schedule.list_calendar_lessons(
+                class_id=class_id,
+                teacher_id=None,
+                starts_at_from=week_from,
+                starts_at_until=week_until,
+            )
         )
 
         week_entries = await self._journal.list_student_entries(

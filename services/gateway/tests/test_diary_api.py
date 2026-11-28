@@ -64,9 +64,11 @@ def make_journal(
     *,
     last_entry_date: date | None = date(2026, 11, 26),
     quarter: int = 2,
+    class_id: int | None = 7,
 ) -> SimpleNamespace:
     """Собирает фейковый клиент Journal для дневника."""
     return SimpleNamespace(
+        get_current_class_id=AsyncMock(return_value=class_id),
         diary_anchor=AsyncMock(
             return_value=SimpleNamespace(
                 last_entry_date=last_entry_date,
@@ -133,10 +135,12 @@ def call(app: FastAPI, method: str, path: str, **kwargs):
 
 def test_student_gets_own_diary_week() -> None:
     """Ученик без student_id получает свою неделю."""
+    journal = make_journal()
+    schedule = make_schedule()
     app = make_app(
         make_user(STUDENT_ID, Role.STUDENT),
-        journal=make_journal(),
-        schedule=make_schedule(),
+        journal=journal,
+        schedule=schedule,
         homework=make_homework(),
     )
     response = call(app, "GET", "/api/v1/diary")
@@ -146,6 +150,26 @@ def test_student_gets_own_diary_week() -> None:
     assert payload["week_start"] == "2026-11-23"
     assert payload["quarter"] == 2
     assert payload["demo_cutoff"] == "2026-11-26"
+    assert payload["summary"]["quarter"] == 2
+    # Сетка запрашивается классом ученика: контракт calendar-lessons требует
+    # ровно одного владельца (класс или учитель), оба None — 503.
+    journal.get_current_class_id.assert_awaited_once_with(STUDENT_ID)
+    assert schedule.list_calendar_lessons.await_args.kwargs["class_id"] == 7
+    assert schedule.list_calendar_lessons.await_args.kwargs["teacher_id"] is None
+
+
+def test_classless_student_gets_empty_grid() -> None:
+    """Без текущего класса — пустая сетка, сводка из Journal живёт."""
+    app = make_app(
+        make_user(STUDENT_ID, Role.STUDENT),
+        journal=make_journal(class_id=None),
+        schedule=make_schedule(),
+        homework=make_homework(),
+    )
+    response = call(app, "GET", "/api/v1/diary")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["lessons"] == []
     assert payload["summary"]["quarter"] == 2
 
 
