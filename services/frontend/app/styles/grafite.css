@@ -1,0 +1,891 @@
+/* «Графит» — стили новой дизайн-системы (макеты: design/ink-redesign).
+   Подключается ПОСЛЕ app.css: перекрывает унаследованные слои «Кварто».
+   Поэкранно пополняется при переносе макетов; устаревшие блоки
+   app.css вычищаются отдельным проходом. */
+
+/* ============================================================
+   «ГРАФИТ» (2026-12): оболочка-рельс и примитивы новой
+   дизайн-системы. Токены — в tokens.css; макеты —
+   design/ink-redesign. Секция стоит последней: её правила
+   перекрывают унаследованные слои выше при равной специфичности.
+   ============================================================ */
+
+/* --- Общие помощники --- */
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Каркас: рельс слева, контент справа --- */
+.shell {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.content {
+  max-width: 1120px;
+  width: 100%;
+  padding: 40px 48px 28px;
+  min-width: 0;
+}
+
+/* --- Рельс --- */
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border-inner);
+  padding: 24px 18px 28px;
+}
+.rail-top {
+  padding: 8px 12px 26px;
+}
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 160ms ease, background 160ms ease;
+}
+.rail-link:hover {
+  color: var(--text);
+  background: rgba(233, 231, 226, 0.05);
+}
+.rail-link.is-on {
+  color: var(--text);
+  background: rgba(233, 231, 226, 0.07);
+  box-shadow: inset 2px 0 0 var(--accent-fill);
+}
+.rail-link.is-on .idx {
+  color: var(--accent);
+}
+.rail-link .idx {
+  flex: none;
+  width: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.rail-error {
+  margin: 8px 12px;
+  font-size: 13px;
+  color: var(--danger);
+}
+.rail-foot {
+  margin-top: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-inner);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rail-tools {
+  display: flex;
+  gap: 6px;
+}
+.rail .icon-button {
+  width: 36px;
+  height: 36px;
+}
+.rail-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: var(--radius);
+  color: var(--text);
+  transition: background 160ms ease;
+}
+.rail-account:hover {
+  background: rgba(233, 231, 226, 0.05);
+}
+.rail-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+}
+.rail-account-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rail-account-text small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rail-logout {
+  justify-content: flex-start;
+  color: var(--muted);
+  font-weight: 600;
+}
+.rail-logout:hover {
+  color: var(--text);
+}
+
+/* --- Знак школы «Графит» --- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 0;
+  margin: 0;
+  color: var(--text);
+}
+.brand-mark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--accent-fill);
+}
+.brand-text {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* --- Кнопка мобильного меню --- */
+.mobile-trigger {
+  display: none;
+}
+
+/* --- Подвал внутри контента --- */
+.site-footer {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-inner);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--faint);
+}
+.site-footer a {
+  color: var(--muted);
+}
+.site-footer a:hover {
+  color: var(--text);
+}
+
+/* --- Мобильная раскладка: рельс превращается в верхнюю планку --- */
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail {
+    position: sticky;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-inner);
+  }
+  .rail-top {
+    padding: 6px 8px 6px 0;
+    margin-right: auto;
+  }
+  .rail > .rail-nav,
+  .rail > .rail-foot {
+    display: none;
+  }
+  .mobile-trigger {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+  }
+  .rail .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .content {
+    padding: 28px 16px;
+  }
+  .dialog-content.mobile-navigation {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(340px, 88vw);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 52px 20px 20px;
+    background: var(--canvas);
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: var(--shadow-overlay);
+  }
+  .mobile-theme-row {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .dialog-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+}
+
+/* --- Уведомления о доступности клавиатуры: видимый фокус --- */
+.rail-link:focus-visible,
+.rail-account:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- Примитивы «Графит»: поля и кнопки (перекрывают Кварто-слои) --- */
+.input,
+.textarea {
+  background: rgba(233, 231, 226, 0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 11px 14px;
+  transition: border-color var(--dur, 200ms) ease, background 200ms ease;
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--faint);
+}
+.input:hover,
+.textarea:hover {
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+.input.is-invalid,
+.textarea.is-invalid {
+  border-color: var(--danger);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 20px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.25, 0.8, 0.3, 1), background 200ms ease,
+    border-color 200ms ease, color 200ms ease;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.button-primary {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-fill-hover);
+}
+.button-secondary {
+  border-color: var(--border);
+}
+.button-secondary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+  background: rgba(233, 231, 226, 0.04);
+}
+.button-ghost {
+  color: var(--muted);
+}
+.button-ghost:hover:not(:disabled) {
+  color: var(--text);
+  background: rgba(233, 231, 226, 0.05);
+}
+.button-danger {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+.button-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+.icon-button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.icon-button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+/* ============================================================
+   ВХОД (макет design/ink-redesign/login.html)
+   ============================================================ */
+.login {
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  min-height: 100vh;
+}
+.login-side {
+  padding: 56px 64px 40px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-inner);
+}
+.login-kicker {
+  display: block;
+  margin: 48px 0 10px;
+}
+.login-statement {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  max-width: 480px;
+}
+.login-statement em {
+  font-style: normal;
+  color: var(--accent);
+}
+.login-lead {
+  color: var(--muted);
+  max-width: 440px;
+  margin-top: 14px;
+}
+.login-facts {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.login-facts i {
+  font-style: normal;
+  color: var(--accent-fill);
+  margin-right: 9px;
+}
+.login-copy {
+  margin-top: auto;
+  padding-top: 40px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.login-main {
+  display: flex;
+  flex-direction: column;
+}
+.login-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 22px 24px 0;
+}
+.login-column {
+  width: 100%;
+  max-width: 344px;
+  margin: auto;
+  padding: 0 48px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.login-form-title {
+  display: block;
+  margin-bottom: 4px;
+}
+.login-field {
+  display: block;
+  margin-top: 16px;
+}
+.login-field > .label {
+  display: block;
+  margin-bottom: 8px;
+}
+.login-field .input {
+  width: 100%;
+}
+.login-field-password {
+  position: relative;
+}
+.login-field-password .input {
+  padding-right: 48px;
+}
+.login-reveal {
+  position: absolute;
+  right: 4px;
+  top: 33px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  border-radius: var(--radius);
+}
+.login-reveal:hover:not(:disabled) {
+  color: var(--text);
+}
+.login-field-error {
+  font-size: 12px;
+  color: var(--danger);
+  margin-top: 6px;
+}
+.login-submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+.login-note {
+  font-size: 12px;
+  color: var(--faint);
+  margin-top: 12px;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  color: var(--faint);
+}
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-inner);
+}
+.login-demo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+.login-demo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms ease, background 200ms ease, transform 120ms ease;
+}
+.login-demo-btn:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.login-demo-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.login-demo-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.login-demo-text b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+.login-demo-text small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.login-demo-mark {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.login-session-banner {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.login-session-banner p {
+  margin: 0;
+}
+.login-session-retry {
+  margin-top: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.login-session-retry:hover {
+  color: var(--text);
+}
+.login-footnote {
+  font-size: 12px;
+  color: var(--faint);
+  margin-top: 20px;
+}
+.login-footnote a {
+  color: var(--muted);
+}
+.login-footnote a:hover {
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .login-side {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-inner);
+    padding: 48px 20px 32px;
+  }
+  .login-kicker {
+    margin-top: 32px;
+  }
+  .login-statement {
+    font-size: 20px;
+  }
+  .login-lead {
+    font-size: 14px;
+  }
+  .login-copy {
+    display: none;
+  }
+  .login-column {
+    padding: 32px 20px 40px;
+  }
+  .login-form-title {
+    margin-top: 0;
+  }
+}
+
+
+/* ============================================================
+   Общие блоки макетов «Графит» (шапки, вкладки, таблицы, фокус)
+   ============================================================ */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--border-strong);
+  flex-wrap: wrap;
+}
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 10px 0 0;
+}
+.page-kicker {
+  display: block;
+  margin-bottom: 8px;
+}
+.page-sub {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 56ch;
+}
+.page-side {
+  text-align: right;
+  padding-bottom: 6px;
+}
+
+.tabs {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 10px 2px 12px;
+  margin-bottom: -1px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color var(--dur) var(--ease);
+}
+.tab:hover {
+  color: var(--text);
+}
+.tab.is-on {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent-fill);
+}
+.tab .num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--faint);
+}
+.tab.is-on .num {
+  color: var(--accent);
+}
+
+table.grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.grid th {
+  text-align: left;
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+table.grid td {
+  padding: 13px 12px 13px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+table.grid tr:hover td {
+  background: rgba(233, 231, 226, 0.03);
+}
+
+.sec {
+  margin-top: 36px;
+}
+.sec > .label {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.chip.live {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.chip.live::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  margin-right: 6px;
+  vertical-align: 1px;
+  animation: gf-pulse 2.2s infinite;
+}
+@keyframes gf-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.content-footer {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-inner);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--faint);
+  flex-wrap: wrap;
+}
+.content-footer a {
+  color: var(--muted);
+}
+.content-footer a:hover {
+  color: var(--text);
+}
+
+/* --- Фокус-панель («Сегодня», «Урок») --- */
+.focus {
+  margin-top: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  overflow: hidden;
+}
+.focus-time {
+  border-right: 1px solid var(--border);
+  padding: 26px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(233, 231, 226, 0.03);
+}
+.focus-time b {
+  font-size: 44px;
+  font-weight: 200;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.focus-time span {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.focus-body {
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.focus-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.focus-top .note {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.focus-subject {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.focus-meta {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+}
+.focus-meta b {
+  color: var(--text);
+  font-weight: 600;
+}
+.focus-hw {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.focus-hw .txt {
+  font-size: 14px;
+}
+.focus-hw .txt u {
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.focus-hw .txt small {
+  color: var(--faint);
+  font-size: 12px;
+}
+.focus-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 860px) {
+  .page-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .page-side {
+    text-align: left;
+    padding-bottom: 0;
+  }
+  .focus {
+    grid-template-columns: 1fr;
+  }
+  .focus-time {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+}
+
+/* --- Акцентная ссылка-действие --- */
+.link-acc {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.link-acc:hover {
+  color: var(--text);
+}

@@ -7,7 +7,7 @@ test('real backend: демо-вход кнопкой роли без парол�
   await page.getByRole('button', { name: 'Учитель', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Сегодня', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Выйти', exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Вход в гимназию' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Вход в портал' })).toBeVisible();
   await page.getByRole('button', { name: 'Ученик', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Сегодня', exact: true })).toBeVisible();
 });
@@ -33,5 +33,5 @@ test('real backend: вход, reload и серверный выход', async ({
   await page.getByRole('button', { name: 'Выйти', exact: true }).first().click();
   expect((await logout).status()).toBe(204);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Вход в гимназию' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Вход в портал' })).toBeVisible();
 });

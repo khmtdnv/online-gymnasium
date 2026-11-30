@@ -24,7 +24,7 @@ test('dev proxy отдаёт модули Vite, но закрывает оста
 
 test('настоящая страница входа рендерит форму, а не только HTML и фон', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.getByRole('heading', { name: 'Вход в гимназию' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Вход в портал' })).toBeVisible();
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Пароль', { exact: true })).toBeVisible();
   if (process.env.QA_SCREENSHOT_DIR)

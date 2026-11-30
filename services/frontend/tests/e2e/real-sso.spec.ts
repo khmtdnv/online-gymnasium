@@ -14,7 +14,7 @@ test('real backend: общий вход в админку и выход', async 
   await expect(page.getByText('Общий вход')).toBeVisible();
   await page.getByRole('button', { name: 'Выйти' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('heading', { name: 'Вход в гимназию' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Вход в портал' })).toBeVisible();
 });
 
 test('real backend: смена аккаунта в другой вкладке закрывает старую админку', async ({

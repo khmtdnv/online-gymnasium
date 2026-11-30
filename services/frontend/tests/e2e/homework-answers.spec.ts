@@ -120,7 +120,7 @@ test('ученик сдаёт, преподаватель возвращает, 
     });
   });
   await page.goto('/homework/42');
-  await expect(page.getByRole('heading', { name: 'Условие задания' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Условие' })).toBeVisible();
   await expect(page.getByText('Иванов Иван', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Урок, на котором задано' })).toBeVisible();
   await page.getByLabel('Ваш ответ').fill('Первый ответ');
@@ -137,7 +137,7 @@ test('ученик сдаёт, преподаватель возвращает, 
   expect((await downloading).suggestedFilename()).toBe('answer.txt');
   await page.getByLabel('Комментарий преподавателя').fill('Исправь знак');
   await page.getByRole('button', { name: 'Вернуть на исправление' }).click();
-  await expect(page.getByText('Комментарий преподавателя: Исправь знак')).toBeVisible();
+  await expect(page.getByText('Исправь знак', { exact: true })).toBeVisible();
   role = 'student';
   await page.goto('/homework/42');
   await page.getByLabel('Ваш ответ').fill('Исправленный ответ');

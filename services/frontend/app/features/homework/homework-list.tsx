@@ -20,7 +20,7 @@ export function homeworkStatus(row: HomeworkListItem): string {
   return 'Нужно выполнить';
 }
 
-/** Группировка по школьному дню срока: «Понедельник, 23 ноября 2026», просроченные — отдельно. */
+/** Группировка по школьному дню срока: «Четверг, 23 октября 2026 г.», просроченные — отдельно. */
 export function HomeworkList({
   items,
   now = new Date(),
@@ -48,63 +48,49 @@ export function HomeworkList({
     groups.set(key, group);
   }
   return (
-    <div className="homework-groups">
+    <div className="groups">
       {[...groups.entries()].map(([key, group]) => (
-        <section key={key} className="homework-date-group">
-          <div className="homework-group-heading">
-            <h2>{group.label}</h2>
-            {group.today && <span className="homework-group-chip is-today">Сегодня</span>}
-            <span className="homework-group-rule" aria-hidden="true" />
-            <span className="homework-group-count" aria-label={`Заданий: ${group.rows.length}`}>
-              {group.rows.length}
-            </span>
+        <section key={key} className="group">
+          <div className="g-date">
+            <h2 className="label num">{group.label}</h2>
+            {group.today && <span className="chip">Сегодня</span>}
           </div>
-          <div className="homework-rows">
-            {group.rows.map((row) => (
+          {group.rows.map((row) => {
+            const graded = row.latest_answer_status === 'graded';
+            const urgent = group.today || key === 'overdue';
+            return (
               <Link
                 to={`/homework/${row.id}`}
                 key={row.id}
                 data-subject={row.subject_name}
-                className={`homework-row${key === 'overdue' ? ' is-overdue' : ''}`}
+                className={`hw${graded ? ' is-past' : ''}`}
               >
-                <div className="homework-row-content">
-                  <p className="homework-row-subject">
-                    <strong>{row.subject_name}</strong>
-                    <span>{row.teacher_name}</span>
-                  </p>
-                  <h3>{displayHomeworkDescription(row.description)}</h3>
-                  <div className="homework-row-meta">
-                    <span className="homework-deadline">
-                      {row.final_due_datetime
-                        ? `Сдать до ${schoolDatetime(row.final_due_datetime)}`
-                        : 'Урок срока отменён — ожидайте уточнения'}
-                    </span>
-                    {!!row.files.length && (
-                      <span>
-                        Файлов: {row.files.length}
-                        {row.files.some((f) => f.upload_status === 'pending')
-                          ? ' · не все загружены'
-                          : ''}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="homework-row-status">
-                  {key === 'overdue' && (
-                    <span className="badge homework-status homework-status--overdue">
-                      Просрочено
+                <span className="hw-left">
+                  <span className="hw-subject">{row.subject_name}</span>
+                  <span className="hw-teacher">{row.teacher_name}</span>
+                </span>
+                <span className="hw-desc">
+                  {displayHomeworkDescription(row.description)}
+                  {!!row.files.length && (
+                    <span className="hw-files num">
+                      Файлов: {row.files.length}
+                      {row.files.some((f) => f.upload_status === 'pending')
+                        ? ' · не все загружены'
+                        : ''}
                     </span>
                   )}
-                  <span
-                    className={`badge homework-status homework-status--${row.latest_answer_status ?? 'assigned'}`}
-                  >
-                    {homeworkStatus(row)}
+                </span>
+                <span className="hw-side">
+                  <span className={`hw-due num${urgent ? ' urgent' : ''}`}>
+                    {row.final_due_datetime
+                      ? `Сдать до ${schoolDatetime(row.final_due_datetime)}`
+                      : 'Урок срока отменён — ожидайте уточнения'}
                   </span>
-                  <span>Открыть задание →</span>
-                </div>
+                  <span className="chip">{homeworkStatus(row)}</span>
+                </span>
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </section>
       ))}
     </div>

@@ -12,7 +12,40 @@ import type {
   SubmitHomeworkAnswerInput,
 } from './api';
 import { prepareFile, uploadFilesWithRetry } from './file-upload';
-import { HomeworkFiles } from './homework-files';
+import { DOC_ICON, fileSize, HomeworkFiles } from './homework-files';
+
+const PAPERCLIP_ICON = (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+  </svg>
+);
+
+const CROSS_ICON = (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" />
+  </svg>
+);
 
 /** Те же безопасные скачивания, но отдельный путь приватной попытки. */
 export function HomeworkAnswerFiles({
@@ -53,13 +86,11 @@ export function HomeworkAnswerCard({
   children?: React.ReactNode;
 }) {
   return (
-    <article className="card homework-answer-card">
-      <h3>
-        Попытка №{answer.attempt_number} · {answer.student_name}
-      </h3>
-      <p className="homework-answer-meta">
+    <article className="hw-answer">
+      <h3>Попытка №{answer.attempt_number} · {answer.student_name}</h3>
+      <p className="hw-answer-meta num">
         <span>Сдано {schoolDatetime(answer.submitted_at)}</span>
-        <span className={`homework-answer-chip is-${answer.status}`}>
+        <span className={`hw-answer-chip is-${answer.status}`}>
           {
             { submitted: 'На проверке', returned: 'Нужно исправить', graded: 'Проверено' }[
               answer.status
@@ -68,19 +99,20 @@ export function HomeworkAnswerCard({
         </span>
       </p>
       {answer.answer_text && (
-        <blockquote className="homework-answer-text">
-          <p style={{ whiteSpace: 'pre-wrap' }}>{answer.answer_text}</p>
+        <blockquote className="hw-answer-text">
+          <p>{answer.answer_text}</p>
         </blockquote>
       )}
       {answer.grade !== null && (
-        <p className="homework-answer-grade">
+        <p className="hw-answer-grade">
           <strong>Оценка: {answer.grade}</strong>
         </p>
       )}
       {answer.teacher_comment && (
-        <p className="homework-answer-comment" style={{ whiteSpace: 'pre-wrap' }}>
-          Комментарий преподавателя: {answer.teacher_comment}
-        </p>
+        <div className="hw-comment">
+          <span className="label">Комментарий преподавателя</span>
+          <p>{answer.teacher_comment}</p>
+        </div>
       )}
       <HomeworkAnswerFiles answer={answer} api={api} />
       {children}
@@ -247,40 +279,52 @@ export function HomeworkAnswerForm({ homeworkId, api }: { homeworkId: number; ap
   }
 
   return (
-    <section className="card">
-      <h2>Моя работа</h2>
-      <Button
-        variant="secondary"
-        disabled={busy || query.isFetching}
-        onClick={() => void refresh()}
-      >
-        Обновить ответы
-      </Button>
+    <section className="sec work" aria-label="Ваша работа">
+      <div className="sec-head">
+        <span className="label">Ваша работа</span>
+        <Button
+          variant="ghost"
+          className="hw-refresh"
+          disabled={busy || query.isFetching}
+          onClick={() => void refresh()}
+        >
+          Обновить ответы
+        </Button>
+      </div>
       {(query.isPending || latest.isPending) && <p role="status">Загружаем ответы…</p>}
       {(query.isError || latest.isError) && (
         <Alert tone="error">{explainError(query.error ?? latest.error)}</Alert>
       )}
       {error && <Alert tone="error">{error}</Alert>}
-      {query.isSuccess && !query.data.length && <p>Вы ещё не сдавали работу.</p>}
+      {query.isSuccess && !query.data.length && <p className="hw-none">Вы ещё не сдавали работу.</p>}
+      {current?.status === 'submitted' && (
+        <div className="sent">
+          <span className="chip live">Отправлено</span>
+          <span className="sent-txt num">Работа ожидает проверки. Новая попытка доступна после возврата.</span>
+        </div>
+      )}
+      {current?.status === 'graded' && (
+        <p className="hw-done">Работа проверена. Повторная сдача не требуется.</p>
+      )}
       {(canSubmit || uncertain) && (
-        <form
-          className="homework-form homework-answer-form"
-          onSubmit={(event) => void submit(event)}
-        >
-          <label>
+        <form className="hw-form" onSubmit={(event) => void submit(event)}>
+          <label className="hw-field">
             Ваш ответ
             <textarea
-              className="input"
+              className="textarea"
               maxLength={10000}
               value={text}
               disabled={busy || uncertain}
               onChange={(event) => setText(event.target.value)}
             />
           </label>
-          <span className="review-form-counter" aria-hidden="true">
+          <span className="hw-counter num" aria-hidden="true">
             {text.length} / 10000 симв.
           </span>
-          <label>
+          <label className="hw-field">
+            <span className="hw-attach-cap" aria-hidden="true">
+              {PAPERCLIP_ICON}
+            </span>
             Файлы ответа
             <input
               type="file"
@@ -290,10 +334,30 @@ export function HomeworkAnswerForm({ homeworkId, api }: { homeworkId: number; ap
               onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
             />
           </label>
-          <p>До 5 файлов по 10 МиБ. Сдать можно и после срока.</p>
-          <Button type="submit" disabled={busy}>
+          {!!files.length && (
+            <div className="file-list">
+              {files.map((file, index) => (
+                <div className="file-row" key={`${file.name}-${index}`}>
+                  {DOC_ICON}
+                  <span className="f-name">{file.name}</span>
+                  <span className="f-meta num">{fileSize(file.size)}</span>
+                  <button
+                    type="button"
+                    className="f-x"
+                    aria-label={`Удалить файл ${file.name}`}
+                    disabled={busy || uncertain}
+                    onClick={() => setFiles(files.filter((_, i) => i !== index))}
+                  >
+                    {CROSS_ICON}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <Button type="submit" className="hw-submit" disabled={busy}>
             {busy ? 'Отправляем…' : uncertain ? 'Повторить отправку' : 'Сдать работу'}
           </Button>
+          <p className="hint">До 5 файлов по 10 МиБ. Сдать можно и после срока.</p>
         </form>
       )}
       {saved && (
@@ -301,10 +365,6 @@ export function HomeworkAnswerForm({ homeworkId, api }: { homeworkId: number; ap
           Ответ сохранён. {busy ? 'Загружаем файлы — не закрывайте страницу.' : ''}
         </Alert>
       )}
-      {current?.status === 'submitted' && (
-        <p>Работа ожидает проверки. Новая попытка доступна после возврата.</p>
-      )}
-      {current?.status === 'graded' && <p>Работа проверена. Повторная сдача не требуется.</p>}
       {visibleCurrent?.status === 'submitted' &&
         visibleCurrent.files.some((file) => file.upload_status === 'pending') && (
           <HomeworkAnswerFiles answer={visibleCurrent} api={api} busy={busy} onRetry={retry} />
@@ -317,16 +377,16 @@ export function HomeworkAnswerForm({ homeworkId, api }: { homeworkId: number; ap
         />
       ))}
       {query.isSuccess && (
-        <div>
+        <div className="hw-pager">
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={offset === 0 || busy}
             onClick={() => setOffset(Math.max(0, offset - 50))}
           >
             Предыдущие
           </Button>{' '}
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={query.data.length < 50 || busy}
             onClick={() => setOffset(offset + 50)}
           >

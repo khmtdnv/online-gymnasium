@@ -1,5 +1,4 @@
 import { Fragment, useState } from 'react';
-import { Button } from '../../components/ui/button';
 import type { ScheduleDay } from './my-schedule-api';
 import { LessonCard } from './lesson-card';
 import type { SchoolPeriod } from './school-periods';
@@ -29,32 +28,36 @@ export function WeeklySchedule({
   const selectedDay = days.some((day) => day.date === selected) ? selected : initial;
   return (
     <section className="weekly-schedule" aria-label="Расписание на неделю" aria-busy={loading}>
-      <div className="calendar-toolbar">
-        <div className="calendar-period">
-          <Button
-            variant="secondary"
-            aria-label="Предыдущая неделя"
-            onClick={() => onWeekChange(addSchoolDays(weekStart, -7))}
-          >
-            ←
-          </Button>
-          <h2>
-            {formatSchoolDay(weekStart)} —{' '}
-            {formatSchoolDay(addSchoolDays(weekStart, 5), { year: 'numeric' })}
-          </h2>
-          <Button
-            variant="secondary"
-            aria-label="Следующая неделя"
-            onClick={() => onWeekChange(addSchoolDays(weekStart, 7))}
-          >
-            →
-          </Button>
-        </div>
-        <Button variant="secondary" onClick={() => onWeekChange(schoolWeek(today))}>
+      {/* Переключатель недель «Графита»: ‹ 30.11 — 05.12 › и возврат к текущей. */}
+      <div className="week-switch num">
+        <button
+          type="button"
+          className="week-switch-arrow"
+          aria-label="Предыдущая неделя"
+          onClick={() => onWeekChange(addSchoolDays(weekStart, -7))}
+        >
+          ‹
+        </button>
+        <span>
+          {shortWeekDay(weekStart)} — {shortWeekDay(addSchoolDays(weekStart, 5))}
+        </span>
+        <button
+          type="button"
+          className="week-switch-arrow"
+          aria-label="Следующая неделя"
+          onClick={() => onWeekChange(addSchoolDays(weekStart, 7))}
+        >
+          ›
+        </button>
+        <button
+          type="button"
+          className="week-switch-today"
+          onClick={() => onWeekChange(schoolWeek(today))}
+        >
           Сегодня
-        </Button>
+        </button>
       </div>
-      <p className="calendar-timezone">Время школы · {timezone} (UTC+5)</p>
+      <p className="week-note num">Время школы · {timezone} (UTC+5)</p>
 
       {/* Мобильный вариант: выбор дня и вертикальный список. */}
       <div className="week-day-tabs" role="tablist" aria-label="Дни недели">
@@ -92,64 +95,81 @@ export function WeeklySchedule({
 
       {!loading && !failed && (
         <>
-          {/* Настольный лист: строка-день, уроки в колонках периодов сетки. */}
-          <div className="week-sheet">
-            <div className="week-sheet-head">
-              <span className="week-sheet-corner">День / время</span>
-              {periods.map((period) => (
-                <span key={period.number} className="week-sheet-hour">
-                  <span>{period.number}</span>
-                  <span>
-                    {period.start_at}–{period.end_at}
-                  </span>
-                </span>
-              ))}
-            </div>
-            {days.map((day) => {
-              const { byPeriod, offGrid } = splitByPeriods(day.lessons, periods);
-              return (
-                <Fragment key={day.date}>
-                  <div className={`week-sheet-row${day.date === today ? ' is-today' : ''}`}>
-                    <div className="week-sheet-day">
-                      <strong>
-                        {formatSchoolDay(day.date, {
-                          weekday: 'long',
-                          month: undefined,
-                          day: undefined,
-                        })}
-                      </strong>
-                      <span>{formatSchoolDay(day.date)}</span>
-                      <span className="week-sheet-count">
-                        {day.lessons.length
-                          ? `${day.lessons.length} ${plural(day.lessons.length)}`
-                          : 'Уроков нет'}
+          {/* Недельная сетка «Графита»: строки — дни, столбцы — периоды.
+              Ориентация зафиксирована контрактами тестов (week-sheet-row = день);
+              первый столбец — день урока, как .period в макете. */}
+          <div className="week-scroll">
+            <table className="grid week week-sheet">
+              <thead className="week-sheet-head">
+                <tr>
+                  <th className="label">День / время</th>
+                  {periods.map((period) => (
+                    <th className="num week-sheet-hour" key={period.number}>
+                      <b className="num">{period.number}</b>
+                      <span className="num">
+                        {period.start_at}–{period.end_at}
                       </span>
-                      {day.date === today && <span className="week-today-label">Сегодня</span>}
-                    </div>
-                    {periods.map((period) => (
-                      <div key={period.number} className="week-sheet-cell">
-                        {(byPeriod.get(period.number) ?? []).map((lesson) => (
-                          <LessonCard key={lesson.id} lesson={lesson} compact />
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                  {offGrid.length > 0 && (
-                    <div className="week-sheet-row week-sheet-row--offgrid">
-                      <div className="week-sheet-day week-sheet-offgrid-label">
-                        <strong>Вне сетки</strong>
-                        <span>время сохранено</span>
-                      </div>
-                      <div className="week-sheet-offgrid">
-                        {offGrid.map((lesson) => (
-                          <LessonCard key={lesson.id} lesson={lesson} compact offGrid />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </Fragment>
-              );
-            })}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {days.map((day) => {
+                  const { byPeriod, offGrid } = splitByPeriods(day.lessons, periods);
+                  return (
+                    <Fragment key={day.date}>
+                      <tr className={`week-sheet-row${day.date === today ? ' is-today' : ''}`}>
+                        <td className="period week-sheet-day">
+                          <strong>
+                            {formatSchoolDay(day.date, {
+                              weekday: 'long',
+                              month: undefined,
+                              day: undefined,
+                            })}
+                          </strong>
+                          <span className="num">{formatSchoolDay(day.date, { month: '2-digit' })}</span>
+                          <span className="week-sheet-count num">
+                            {day.lessons.length
+                              ? `${day.lessons.length} ${plural(day.lessons.length)}`
+                              : 'Уроков нет'}
+                          </span>
+                          {day.date === today && <span className="week-today-label">Сегодня</span>}
+                        </td>
+                        {periods.map((period) => {
+                          const lessons = byPeriod.get(period.number) ?? [];
+                          return lessons.length > 0 ? (
+                            <td key={period.number} className="week-sheet-cell">
+                              {lessons.map((lesson) => (
+                                <LessonCard key={lesson.id} lesson={lesson} compact />
+                              ))}
+                            </td>
+                          ) : (
+                            <td key={period.number} className="week-sheet-cell is-empty">
+                              —
+                            </td>
+                          );
+                        })}
+                      </tr>
+                      {offGrid.length > 0 && (
+                        <tr className="week-sheet-row week-sheet-row--offgrid">
+                          <td className="period week-sheet-day week-sheet-offgrid-label">
+                            <strong>Вне сетки</strong>
+                            <span>время сохранено</span>
+                          </td>
+                          <td colSpan={periods.length || 1}>
+                            <div className="week-sheet-offgrid">
+                              {offGrid.map((lesson) => (
+                                <LessonCard key={lesson.id} lesson={lesson} compact offGrid />
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
 
           {/* Мобильный список выбранного дня по тем же периодам. */}
@@ -173,7 +193,7 @@ export function WeeklySchedule({
                           day: undefined,
                         })}
                       </h2>
-                      <span>{formatSchoolDay(day.date)}</span>
+                      <span className="num">{formatSchoolDay(day.date, { month: '2-digit' })}</span>
                       {day.date === today && <span className="week-today-label">Сегодня</span>}
                     </header>
                     <div className="day-lessons">
@@ -186,7 +206,7 @@ export function WeeklySchedule({
                     </div>
                     {offGrid.length > 0 && (
                       <div className="day-lessons day-lessons--offgrid">
-                        <h3>Вне сетки</h3>
+                        <h3 className="label">Вне сетки</h3>
                         {offGrid.map((lesson) => (
                           <LessonCard key={lesson.id} lesson={lesson} offGrid />
                         ))}
@@ -196,10 +216,28 @@ export function WeeklySchedule({
                 );
               })}
           </div>
+
+          {/* Легенда сетки, как в макете: под таблицей на столе, под днём на
+              телефоне (мобильный блок на столе скрыт). */}
+          <p className="week-legend num">
+            <span>
+              <i aria-hidden="true">·</i>подсвечено — «сегодня»
+            </span>
+            <span>
+              <i aria-hidden="true">·</i>«Сейчас» — урок идёт
+            </span>
+            <span>зачёркнуто — урок отменён</span>
+            <span>«—» — урока нет</span>
+          </p>
         </>
       )}
     </section>
   );
+}
+
+/** Короткая подпись даты недели в типографике «Графита»: 30.11. */
+function shortWeekDay(day: string) {
+  return `${day.slice(8, 10)}.${day.slice(5, 7)}`;
 }
 
 function plural(count: number) {

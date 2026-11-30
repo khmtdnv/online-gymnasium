@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, PenLine } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import { Link } from 'react-router';
 import { useFeatures } from '../../lib/api/context';
 import { displayHomeworkDescription } from '../homework/display-description';
@@ -130,208 +130,303 @@ export function StudentDay() {
   const taskFor = (lessonId: number) =>
     tasks.data?.items.find((task) => task.due_lesson_id === lessonId);
 
+  // Шапка «Сейчас» и реестр дня — состояние на момент отрисовки, без таймеров.
+  const focusRunning = focus ? isLessonRunning(focus) : false;
+  const next = [...todayLessons]
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+    .find(
+      (lesson) => lesson.status !== 'canceled' && Date.parse(lesson.starts_at) > Date.now(),
+    );
+  const canceledCount = todayLessons.filter((lesson) => lesson.status === 'canceled').length;
+  const hwLessons = todayLessons.filter((lesson) => taskFor(lesson.id));
+  const dayNote = [
+    pluralRu(todayLessons.length, 'запись', 'записи', 'записей'),
+    canceledCount ? pluralRu(canceledCount, 'отмена', 'отмены', 'отмен') : '',
+    hwLessons.length === 1 && lessonNumber(hwLessons[0])
+      ? `домашнее задание к уроку ${lessonNumber(hwLessons[0])}`
+      : hwLessons.length > 0
+        ? pluralRu(hwLessons.length, 'домашнее задание', 'домашних задания', 'домашних заданий')
+        : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <div className="day-sheet">
-      <header className="day-heading">
-        <div className="day-heading-main">
-          <span className="day-kicker">Академический день · UTC+5 (Екатеринбург)</span>
-          <h1>Сегодня</h1>
-          <p className="day-date">{dayTitle(today)}</p>
+    <>
+      <header className="head">
+        <h1 className="sr-only">Сегодня</h1>
+        <div className="clock">
+          <b className="num">{schoolTime(new Date().toISOString())}</b>
+          <div className="clock-info">
+            {(focusRunning || next) && (
+              <>
+                <span className="label">Сейчас</span>
+                <strong>
+                  {focusRunning && focus ? (
+                    <>
+                      {focus.subject_name}{' '}
+                      <span className="hl">— до {schoolTime(focus.ends_at)}</span>
+                    </>
+                  ) : (
+                    next && (
+                      <>
+                        Дальше: {next.subject_name} · {schoolTime(next.starts_at)}
+                      </>
+                    )
+                  )}
+                </strong>
+              </>
+            )}
+            <small className="num">{dayTitle(today)} · UTC+5 (Екатеринбург)</small>
+          </div>
         </div>
-        <Link to="/schedule" className="button button-secondary day-week-link">
-          Вся неделя
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
+        {next && (
+          <div className="head-side">
+            <span className="label">Ближайший урок</span>
+            <strong className="num">
+              {next.subject_name} · {schoolTime(next.starts_at)}
+            </strong>
+          </div>
+        )}
       </header>
-      <div className="day-grid">
-        <div className="day-main">
-          {focus && (
-            <section className="day-hero" aria-labelledby="day-focus-heading">
-              <div className="day-hero-head">
-                <span className="badge badge-peach day-hero-badge">Ближайший урок</span>
-                <span className="day-hero-time">
-                  {schoolTime(focus.starts_at)} — {schoolTime(focus.ends_at)}
-                </span>
-                <span className={`day-hero-note${isLessonRunning(focus) ? ' is-live' : ''}`}>
-                  {lessonCountdown(focus)}
-                </span>
-              </div>
-              <h2 id="day-focus-heading">{focus.subject_name}</h2>
-              <p className="day-hero-meta">
-                {[
-                  lessonNumber(focus) ? `Урок ${lessonNumber(focus)}` : null,
-                  focus.teacher_name,
-                  focus.class_name,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-              <div className="day-hero-actions">
-                <Link className="button button-primary" to={`/lessons/${focus.id}`}>
-                  Открыть урок
-                </Link>
-                <Link className="button button-secondary" to={`/pen/lessons/${focus.id}`}>
-                  <PenLine size={16} aria-hidden="true" />
-                  Умная ручка
-                </Link>
-              </div>
-              {focusTask && (
-                <div className="day-hero-homework">
-                  <div className="day-hero-homework-head">
-                    <span>Подготовить к этому уроку</span>
-                    <span className="badge badge-peach">Требуется сдача</span>
-                  </div>
-                  <p>{displayHomeworkDescription(focusTask.description)}</p>
-                  <div className="day-hero-homework-actions">
-                    <Link className="button button-primary" to={`/homework/${focusTask.id}`}>
-                      Сдать работу
-                    </Link>
-                    <small>
-                      {focusTask.final_due_datetime
-                        ? `Сдать до ${schoolDatetime(focusTask.final_due_datetime)}`
-                        : 'Срок уточняется'}
-                    </small>
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-          <section className="day-panel">
-            <div className="day-panel-head">
-              <h2>Уроки сегодня</h2>
-              <span className="day-panel-note">
-                {lessons.data && todayLessons.length > 0
-                  ? `Всего ${pluralRu(todayLessons.length, 'занятие', 'занятия', 'занятий')}`
-                  : null}
-              </span>
+
+      {focus && (
+        <section className="focus" aria-label="Ближайший урок">
+          <div className="focus-time">
+            <b>{schoolTime(focus.starts_at)}</b>
+            <span>
+              — {schoolTime(focus.ends_at)}
+              {lessonNumber(focus) ? ` · урок ${lessonNumber(focus)}` : ''}
+            </span>
+          </div>
+          <div className="focus-body">
+            <div className="focus-top">
+              <span className="label">Ближайший урок</span>
+              <span className="note num">{lessonCountdown(focus)}</span>
             </div>
-            {lessons.isPending && <p role="status">Загружаем расписание…</p>}
-            {lessons.isError && (
+            <div className="focus-subject">{focus.subject_name}</div>
+            <div className="focus-meta">
+              {focus.teacher_name && (
+                <span>
+                  Преподаватель <b>{focus.teacher_name}</b>
+                </span>
+              )}
+              {focus.class_name && (
+                <span>
+                  Класс <b>{focus.class_name}</b>
+                </span>
+              )}
+            </div>
+            {focusTask && (
+              <div className="focus-hw">
+                <span className="label">Подготовить</span>
+                <span className="txt">
+                  <u>{displayHomeworkDescription(focusTask.description)}</u>
+                  <small>
+                    {focusTask.final_due_datetime
+                      ? ` · Сдать до ${schoolDatetime(focusTask.final_due_datetime)}`
+                      : ' · Срок уточняется'}
+                  </small>
+                </span>
+                <Link className="link-acc" to={`/homework/${focusTask.id}`}>
+                  Сдать работу →
+                </Link>
+              </div>
+            )}
+            <div className="focus-actions">
+              <Link className="button button-primary" to={`/lessons/${focus.id}`}>
+                Открыть урок
+              </Link>
+              <Link className="button button-secondary" to={`/pen/lessons/${focus.id}`}>
+                <PenLine size={16} aria-hidden="true" />
+                Умная ручка
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="day-grid">
+        <section aria-label="Уроки сегодня">
+          {lessons.isPending && (
+            <div className="sec">
+              <span className="label">Уроки сегодня</span>
+              <p role="status">Загружаем расписание…</p>
+            </div>
+          )}
+          {lessons.isError && (
+            <div className="sec">
+              <span className="label">Уроки сегодня</span>
               <p role="alert">
                 Не удалось загрузить расписание. <Link to="/schedule">Открыть расписание</Link>
               </p>
-            )}
-            {lessons.data && !lessons.data.has_class && (
-              <p>Вы пока не зачислены в класс. Обратитесь к сотруднику школы.</p>
-            )}
-            {lessons.data?.has_class && !todayLessons.length && (
-              <div className="day-empty">
-                <strong>На сегодня уроков нет</strong>
-                <p>Посмотрите расписание на другие дни.</p>
-                <Link to="/schedule">Открыть расписание</Link>
-              </div>
-            )}
-            <div className="day-timeline">
-              {todayLessons.map((lesson) => {
-                const number = lessonNumber(lesson);
-                const task = taskFor(lesson.id);
-                return (
-                  <Link
-                    className={`day-lesson${lesson.status === 'canceled' ? ' is-canceled' : ''}${
-                      focus && lesson.id === focus.id ? ' is-focus' : ''
-                    }`}
-                    key={lesson.id}
-                    to={`/lessons/${lesson.id}`}
-                    data-subject={lesson.subject_name}
-                  >
-                    <span className="day-lesson-time">
-                      <b>
-                        {schoolTime(lesson.starts_at)}–{schoolTime(lesson.ends_at)}
-                      </b>
-                      {number ? <small>Урок {number}</small> : null}
-                    </span>
-                    <span className="day-lesson-body">
-                      <span className="day-lesson-title">
-                        <strong>{lesson.subject_name}</strong>
-                        {isLessonRunning(lesson) && (
-                          <span className="day-live">
-                            <span className="day-live-dot" aria-hidden="true" />
-                            Сейчас
-                          </span>
-                        )}
-                      </span>
-                      <small>
-                        {lesson.teacher_name} · {lesson.class_name}
-                      </small>
-                    </span>
-                    {task && (
-                      <span className="day-hw-chip">
-                        ДЗ: {displayHomeworkDescription(task.description)}
-                      </span>
-                    )}
-                    <span
-                      className={`day-lesson-open${lesson.status === 'canceled' ? ' is-canceled-status' : ''}`}
-                    >
-                      {lesson.status === 'canceled' ? 'Отменён' : 'Открыть'}
-                    </span>
-                  </Link>
-                );
-              })}
             </div>
-          </section>
-        </div>
-        <aside className="day-side">
-          {unpaidOrder && (
-            <section className="day-panel day-access" aria-labelledby="day-access-heading">
-              <div className="day-panel-head">
-                <h2 id="day-access-heading">Учебный доступ</h2>
-                <span className="badge badge-peach">Счёт выставлен</span>
-              </div>
-              <strong className="day-access-amount">
-                {rubles(unpaidOrder.amount_kopecks)}
-              </strong>
-              <p className="day-access-period">
-                {studyPeriodLabel(unpaidOrder.study_month, unpaidOrder.period_type)}
-              </p>
-              {unpaidOrder.payment?.status === 'pending' &&
-              unpaidOrder.payment.confirmation_url ? (
-                <a
-                  className="button button-primary"
-                  href={unpaidOrder.payment.confirmation_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Продолжить оплату в ЮKassa
-                </a>
-              ) : (
-                <Link className="button button-primary" to="/billing">
-                  Перейти к оплате
-                </Link>
-              )}
-              <Link className="day-panel-more" to="/billing">
-                История платежей
+          )}
+          {lessons.data && !lessons.data.has_class && (
+            <div className="sec">
+              <span className="label">Уроки сегодня</span>
+              <p>Вы пока не зачислены в класс. Обратитесь к сотруднику школы.</p>
+            </div>
+          )}
+          {lessons.data?.has_class && !todayLessons.length && (
+            <div className="empty-day">
+              <span className="label">Уроки сегодня</span>
+              <p className="empty-msg">На сегодня уроков нет</p>
+              <p className="empty-sub">Посмотрите расписание на другие дни.</p>
+              <Link className="link-acc" to="/schedule">
+                Открыть расписание →
               </Link>
+            </div>
+          )}
+          {lessons.data?.has_class && todayLessons.length > 0 && (
+            <>
+              <table className="grid schedule">
+                <thead>
+                  <tr>
+                    <th className="label">№</th>
+                    <th className="label">Время</th>
+                    <th className="label">Предмет</th>
+                    <th className="label">Преподаватель</th>
+                    <th className="label sched-col-hw">К уроку</th>
+                    <th className="label">Статус</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {todayLessons.map((lesson, index) => {
+                    const number = lessonNumber(lesson);
+                    const task = taskFor(lesson.id);
+                    const canceled = lesson.status === 'canceled';
+                    const past = Date.parse(lesson.ends_at) <= Date.now();
+                    const running = !canceled && isLessonRunning(lesson);
+                    return (
+                      <tr
+                        key={lesson.id}
+                        className={[
+                          past ? 'is-past' : '',
+                          canceled ? 'is-canceled' : '',
+                          focus && lesson.id === focus.id ? 'is-focus' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        <td className="pnum num">{String(number ?? index + 1).padStart(2, '0')}</td>
+                        <td className="time num">
+                          {schoolTime(lesson.starts_at)}–{schoolTime(lesson.ends_at)}
+                        </td>
+                        <td className="subject">
+                          {canceled ? (
+                            lesson.subject_name
+                          ) : (
+                            <Link to={`/lessons/${lesson.id}`}>{lesson.subject_name}</Link>
+                          )}
+                        </td>
+                        <td className="teacher">{lesson.teacher_name}</td>
+                        <td className="hw-cell sched-col-hw">
+                          {task ? (
+                            <>
+                              <u>{displayHomeworkDescription(task.description)}</u>
+                              {task.final_due_datetime
+                                ? ` · до ${schoolTime(task.final_due_datetime)}`
+                                : ''}
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                        <td>
+                          {canceled ? (
+                            <span className="chip">Отменён</span>
+                          ) : running ? (
+                            <span className="chip live">Сейчас</span>
+                          ) : (
+                            <Link className="open" to={`/lessons/${lesson.id}`}>
+                              {focus && lesson.id === focus.id ? 'К уроку →' : 'Открыть →'}
+                            </Link>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="day-note num">{dayNote}</p>
+            </>
+          )}
+        </section>
+
+        <div className="day-sidecol">
+          {unpaidOrder && (
+            <section className="focus day-billing" aria-label="Учебный доступ">
+              <div className="focus-body">
+                <div className="focus-top">
+                  <span className="label">Учебный доступ</span>
+                  <span className="chip">Счёт выставлен</span>
+                </div>
+                <strong className="day-billing-amount num">
+                  {rubles(unpaidOrder.amount_kopecks)}
+                </strong>
+                <p className="day-billing-period">
+                  {studyPeriodLabel(unpaidOrder.study_month, unpaidOrder.period_type)}
+                </p>
+                <div className="focus-actions">
+                  {unpaidOrder.payment?.status === 'pending' &&
+                  unpaidOrder.payment.confirmation_url ? (
+                    <a
+                      className="button button-primary"
+                      href={unpaidOrder.payment.confirmation_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Продолжить оплату в ЮKassa
+                    </a>
+                  ) : (
+                    <Link className="button button-primary" to="/billing">
+                      Перейти к оплате
+                    </Link>
+                  )}
+                </div>
+                <Link className="link-acc" to="/billing">
+                  История платежей →
+                </Link>
+              </div>
             </section>
           )}
-          <section className="day-panel">
-            <div className="day-panel-head">
-              <h2>Ближайшие дедлайны</h2>
-              <Link to="/homework">Все задания</Link>
-            </div>
+
+          <aside className="deadlines" aria-label="Ближайшие дедлайны">
+            <h2>Ближайшие дедлайны</h2>
+            <p className="sub">По несданным заданиям</p>
             {tasks.isPending && <p role="status">Загружаем задания…</p>}
             {tasks.isError && <p role="alert">Не удалось загрузить задания.</p>}
-            {tasks.data && !tasks.data.items.length && <p>На ближайшие 30 дней заданий нет.</p>}
-            <div className="day-deadlines">
-              {tasks.data?.items.slice(0, 3).map((task) => (
-                <Link className="day-deadline" key={task.id} to={`/homework/${task.id}`}>
-                  <span className="day-deadline-eyebrow">
+            {tasks.data && !tasks.data.items.length && (
+              <p>На ближайшие 30 дней заданий нет.</p>
+            )}
+            {tasks.data?.items.slice(0, 3).map((task) => {
+              const urgent =
+                !!task.final_due_datetime &&
+                schoolDay(new Date(task.final_due_datetime)) === today;
+              return (
+                <Link className="deadline" key={task.id} to={`/homework/${task.id}`}>
+                  <span className={`d-eyebrow num${urgent ? ' urgent' : ''}`}>
                     {task.final_due_datetime
                       ? `Сдать до ${schoolDatetime(task.final_due_datetime)}`
                       : 'Срок уточняется'}
                   </span>
-                  <strong>{task.subject_name}</strong>
-                  <span>{displayHomeworkDescription(task.description)}</span>
-                  <small>
+                  <span className="d-subject">{task.subject_name}</span>
+                  <span className="d-desc">{displayHomeworkDescription(task.description)}</span>
+                  <span className="d-when">
                     {task.latest_answer_status === 'returned'
                       ? 'Возвращено — нужно доработать'
                       : 'Ожидает сдачи'}
-                  </small>
+                  </span>
                 </Link>
-              ))}
-            </div>
-          </section>
-        </aside>
+              );
+            })}
+            <Link className="link-acc" to="/homework">
+              Все задания →
+            </Link>
+          </aside>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

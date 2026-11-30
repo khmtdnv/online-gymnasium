@@ -1,17 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import {
-  BookOpen,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Files,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Moon,
-  Settings,
-  Sun,
-  X,
-} from 'lucide-react';
+import { LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink, Link } from 'react-router';
 import type { CurrentUser } from '../lib/api/contracts';
@@ -26,22 +14,12 @@ export const roleLabels = {
   parent: 'Родитель',
 } as const;
 
+/** Знак «Графита»: янтарная плашка-штрих и слово без рамок. */
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Онлайн-гимназия">
-      <span className="brand-mark">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M12 6.2C10.4 4.9 8.2 4.3 5.4 4.3c-.8 0-1.4.6-1.4 1.4v10.5c0 .8.6 1.3 1.4 1.3 2.8 0 5 .6 6.6 1.9 1.6-1.3 3.8-1.9 6.6-1.9.8 0 1.4-.5 1.4-1.3V5.7c0-.8-.6-1.4-1.4-1.4-2.8 0-5 .6-6.6 1.9Z"
-            fill="currentColor"
-          />
-          <path d="M12 6.2v13.2" stroke="var(--accent)" strokeWidth="1.6" />
-        </svg>
-      </span>
-      <div className="brand-text">
-        <strong>Онлайн-гимназия</strong>
-        <span>Академический реестр</span>
-      </div>
+      <span className="brand-mark" aria-hidden="true" />
+      <span className="brand-text">Онлайн-гимназия</span>
     </Link>
   );
 }
@@ -69,6 +47,49 @@ export function ThemeToggle({ className }: { className?: string }) {
       {dark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
     </Button>
   );
+}
+
+interface SectionLink {
+  to: string;
+  label: string;
+  end?: boolean;
+  external?: boolean;
+}
+
+/** Разделы рельса по ролям; у ученика расписание «моё» — как в навигации портала. */
+function sectionLinks(role: CurrentUser['role']): SectionLink[] {
+  switch (role) {
+    case 'student':
+      return [
+        { to: '/', label: 'Сегодня', end: true },
+        { to: '/schedule', label: 'Моё расписание' },
+        { to: '/homework', label: 'Домашние задания' },
+        { to: '/diary', label: 'Дневник' },
+        { to: '/billing', label: 'Оплата и биллинг' },
+      ];
+    case 'teacher':
+      return [
+        { to: '/', label: 'Сегодня', end: true },
+        { to: '/schedule', label: 'Расписание' },
+        { to: '/homework', label: 'Уроки и проверка ДЗ' },
+      ];
+    case 'parent':
+      return [
+        { to: '/', label: 'Сегодня', end: true },
+        { to: '/diary', label: 'Дневник' },
+        { to: '/billing', label: 'Оплата и биллинг' },
+      ];
+    case 'admin':
+      return [
+        { to: '/', label: 'Сегодня', end: true },
+        { to: '/schedule', label: 'Расписание' },
+        { to: '/workload', label: 'Нагрузка' },
+        { to: '/documents', label: 'Документы' },
+        { to: '/admin/analytics/', label: 'Успеваемость и аудит', external: true },
+        { to: '/admin/payments/', label: 'История платежей', external: true },
+        { to: '/admin/', label: 'Администрирование', external: true },
+      ];
+  }
 }
 
 /** Показывает только доступные ссылки; сервер всё равно обязан проверять роль. */
@@ -99,81 +120,6 @@ export function AppShell({
       setAdminError(true);
     }
   }
-  const links = [
-    { to: '/', label: 'Сегодня', icon: LayoutDashboard },
-    ...(user.role === 'admin'
-      ? [
-          { to: '/schedule', label: 'Расписание', icon: CalendarDays },
-          { to: '/workload', label: 'Нагрузка', icon: ChartNoAxesCombined },
-          { to: '/documents', label: 'Документы', icon: Files },
-        ]
-      : []),
-    ...(['teacher', 'student'].includes(user.role)
-      ? [
-          {
-            to: '/schedule',
-            label: user.role === 'student' ? 'Моё расписание' : 'Расписание',
-            icon: CalendarDays,
-          },
-          {
-            to: '/homework',
-            label: user.role === 'teacher' ? 'Уроки и проверка ДЗ' : 'Домашние задания',
-            icon: Files,
-          },
-        ]
-      : []),
-    ...(['student', 'parent'].includes(user.role)
-      ? [
-          { to: '/diary', label: 'Дневник', icon: BookOpen },
-          { to: '/billing', label: 'Оплата и биллинг', icon: Files },
-        ]
-      : []),
-  ];
-  const navigation = (
-    <nav aria-label="Основные разделы" className="nav-links">
-      {links.map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === '/'}
-          onClick={() => setMenuOpen(false)}
-          className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-        >
-          <Icon size={21} aria-hidden="true" />
-          {label}
-        </NavLink>
-      ))}
-      {user.role === 'admin' && (
-        <>
-          <a
-            href="/admin/analytics/"
-            className="nav-link"
-            onClick={(event) => void openAdmin(event, '/admin/analytics/')}
-          >
-            <ChartNoAxesCombined size={21} aria-hidden="true" />
-            Успеваемость и аудит
-          </a>
-          <a
-            href="/admin/payments/"
-            className="nav-link"
-            onClick={(event) => void openAdmin(event, '/admin/payments/')}
-          >
-            <Files size={21} aria-hidden="true" />
-            История платежей
-          </a>
-          <a
-            href="/admin/"
-            className="nav-link"
-            onClick={(event) => void openAdmin(event, '/admin/')}
-          >
-            <Settings size={21} aria-hidden="true" />
-            Администрирование
-          </a>
-        </>
-      )}
-      {adminError && <p role="alert">Не удалось войти в админку. Проверьте права и соединение.</p>}
-    </nav>
-  );
   async function logout() {
     setLeaving(true);
     try {
@@ -184,88 +130,134 @@ export function AppShell({
       setLeaving(false);
     }
   }
+  const links = sectionLinks(user.role);
   const accountName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
   const initials =
     [user.first_name?.[0], user.last_name?.[0]]
       .filter((letter): letter is string => typeof letter === 'string')
       .join('')
       .toUpperCase() || user.email[0].toUpperCase();
+
+  const navigation = (
+    <nav aria-label="Основные разделы" className="rail-nav">
+      {links.map(({ to, label, end, external }, index) =>
+        external ? (
+          <a
+            key={to}
+            href={to}
+            className="rail-link"
+            onClick={(event) => void openAdmin(event, to)}
+          >
+            <span className="idx" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {label}
+          </a>
+        ) : (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            onClick={() => setMenuOpen(false)}
+            className={({ isActive }) => `rail-link${isActive ? ' is-on' : ''}`}
+          >
+            <span className="idx" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {label}
+          </NavLink>
+        ),
+      )}
+      {adminError && (
+        <p role="alert" className="rail-error">
+          Не удалось войти в админку. Проверьте права и соединение.
+        </p>
+      )}
+    </nav>
+  );
+
+  const account = (
+    <Link to="/profile" className="rail-account" aria-label="Профиль">
+      <span className="rail-avatar" aria-hidden="true">
+        {initials}
+      </span>
+      <span className="rail-account-text">
+        <strong>{accountName}</strong>
+        <small>{roleLabels[user.role]}</small>
+      </span>
+    </Link>
+  );
+
+  const tools = (
+    <div className="rail-tools">
+      {notificationControl}
+      <ThemeToggle />
+    </div>
+  );
+
   return (
-    <div className="app-layout">
+    <div className="shell">
       <a href="#main-content" className="skip-link">
         Перейти к содержимому
       </a>
-      <div className="app-body">
-        <header className="topbar">
-          <div className="desktop-brand">
-            <Brand />
-          </div>
-          <div className="desktop-navigation">{navigation}</div>
-          <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
-            <Dialog.Trigger asChild>
-              <Button
-                variant="ghost"
-                className="icon-button mobile-trigger"
-                aria-label="Открыть меню"
-              >
-                <Menu aria-hidden="true" />
-              </Button>
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="dialog-overlay" />
-              <Dialog.Content className="dialog-content mobile-navigation">
-                <Dialog.Title className="sr-only">Навигация</Dialog.Title>
-                <Dialog.Description className="sr-only">Разделы онлайн-гимназии</Dialog.Description>
-                <Brand />
-                {navigation}
-                <div className="mobile-theme-row">
-                  <ThemeToggle />
-                </div>
-                <Button variant="ghost" onClick={logout} disabled={leaving}>
-                  <LogOut size={20} aria-hidden="true" />
-                  Выйти
-                </Button>
-                <Dialog.Close asChild>
-                  <Button
-                    variant="ghost"
-                    className="icon-button dialog-close"
-                    aria-label="Закрыть меню"
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </Dialog.Close>
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>
-          <span className="topbar-label">
-            Онлайн-гимназия <span aria-hidden="true">/</span> Личный кабинет
-          </span>
-          <div className="account">
-            {notificationControl}
-            <ThemeToggle />
-            <Link to="/profile" className="account-link" aria-label="Профиль">
-              <div className="account-info">
-                <strong>{accountName}</strong>
-                <span>{roleLabels[user.role]}</span>
-              </div>
-              <span className="avatar" aria-hidden="true">
-                {initials}
-              </span>
-            </Link>
-            <Button variant="ghost" className="desktop-logout" onClick={logout} disabled={leaving}>
-              Выйти
+      <aside className="rail">
+        <div className="rail-top">
+          <Brand />
+        </div>
+        {navigation}
+        <div className="rail-foot">
+          {tools}
+          {account}
+          <Button variant="ghost" className="rail-logout" onClick={logout} disabled={leaving}>
+            <LogOut size={16} aria-hidden="true" />
+            Выйти
+          </Button>
+        </div>
+        <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+          <Dialog.Trigger asChild>
+            <Button
+              variant="ghost"
+              className="icon-button mobile-trigger"
+              aria-label="Открыть меню"
+            >
+              <Menu aria-hidden="true" />
             </Button>
-          </div>
-        </header>
-        <main id="main-content" className="content" tabIndex={-1}>
-          {logoutError && (
-            <Alert tone="error">
-              Не удалось подтвердить отзыв сессии на сервере. Повторите выход, когда связь
-              восстановится.
-            </Alert>
-          )}
-          {children}
-        </main>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="dialog-overlay" />
+            <Dialog.Content className="dialog-content mobile-navigation">
+              <Dialog.Title className="sr-only">Навигация</Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Разделы онлайн-гимназии
+              </Dialog.Description>
+              <Brand />
+              {navigation}
+              <div className="mobile-theme-row">{account}</div>
+              <Button variant="ghost" onClick={logout} disabled={leaving}>
+                <LogOut size={20} aria-hidden="true" />
+                Выйти
+              </Button>
+              <Dialog.Close asChild>
+                <Button
+                  variant="ghost"
+                  className="icon-button dialog-close"
+                  aria-label="Закрыть меню"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </Dialog.Close>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </aside>
+      <main id="main-content" className="content" tabIndex={-1}>
+        {logoutError && (
+          <Alert tone="error">
+            Не удалось подтвердить отзыв сессии на сервере. Повторите выход, когда связь
+            восстановится.
+          </Alert>
+        )}
+        {children}
         <footer className="site-footer">
           <span>Онлайн-гимназия — единый портал академического сопровождения</span>
           <span className="site-footer-links">
@@ -273,7 +265,7 @@ export function AppShell({
             <Link to="/profile">Профиль</Link>
           </span>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }

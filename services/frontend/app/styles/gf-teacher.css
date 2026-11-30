@@ -1,0 +1,465 @@
+/* ============================================================
+   Графит — экраны учителя: урок, выдача ДЗ, проверка работ.
+   Загружается после grafite.css и gf-*.css前辈 — имена с префиксом
+   gf/tlesson/reviews/issue/works, чтобы не конфликтовать с Кварто.
+   ============================================================ */
+
+/* --- Урок учителя: верхняя навигация --- */
+.lesson-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.lesson-top-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- Две колонки: контент + сведения --- */
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 28px;
+}
+.tlesson-main > .sec:first-child,
+.tlesson .issue:first-child {
+  margin-top: 0;
+}
+.sec-note {
+  margin: -6px 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+/* Задания к уроку */
+.tlesson-empty {
+  font-size: 15px;
+  color: var(--muted);
+}
+.tlesson-task {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.tlesson-task:last-of-type {
+  border-bottom: none;
+}
+.tlesson-task-text {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  max-width: 62ch;
+}
+.tlesson-due {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tlesson-task-files {
+  margin-top: 10px;
+}
+
+/* --- Панель выдачи домашнего задания --- */
+.issue {
+  margin-top: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+}
+.issue > .label {
+  display: block;
+  margin-bottom: 16px;
+}
+.issue-saved {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: pre-wrap;
+  max-width: 62ch;
+}
+.issue-form,
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.issue-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.issue-field > .label {
+  margin: 0;
+}
+.issue-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.issue .button-primary,
+.issue-form .button-primary {
+  align-self: flex-start;
+}
+
+/* --- Форма проверки (оценка + рецензия) --- */
+.review-form-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.review-form-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.review-form-code {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.review-form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.review-form-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Работы учеников внутри урока --- */
+.works {
+  margin-top: 0;
+}
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.sec-head > .label {
+  display: block;
+  margin: 0;
+}
+.works-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.works-none {
+  font-size: 15px;
+  color: var(--muted);
+}
+.hw-history {
+  margin-bottom: 12px;
+}
+
+/* --- Сайдбар урока --- */
+.tlesson-side .s-block:first-child {
+  padding-top: 4px;
+}
+.tlesson-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tlesson-roster li {
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.tlesson-roster li:last-child {
+  border-bottom: none;
+}
+
+/* --- Очередь проверки (/homework, роль учителя) --- */
+.reviews-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px 18px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.reviews-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.reviews-filters .input {
+  min-width: 150px;
+}
+.reviews-none {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.result {
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.result em {
+  font-style: normal;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Реестр работ */
+table.grid.review th:nth-child(2) {
+  width: 110px;
+}
+table.grid.review th:nth-child(3) {
+  width: 72px;
+}
+table.grid.review th:nth-child(5) {
+  width: 120px;
+}
+.review-student {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.review-class {
+  white-space: nowrap;
+}
+.when-cell {
+  white-space: nowrap;
+}
+.when {
+  font-size: 14px;
+  color: var(--muted);
+}
+.when-cell .chip {
+  margin-left: 10px;
+}
+.rchip.is-submitted {
+  color: var(--accent);
+}
+table.grid.review .link-acc {
+  padding: 6px 0;
+}
+
+/* Выбранная работа: карточка + форма решения */
+.review-open {
+  margin: 22px 0 8px;
+  padding: 20px 0 6px;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
+}
+.review-open-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 16px;
+}
+.review-open-side > .review-form {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+}
+.review-open-note {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* --- Таблица посещаемости и оценок --- */
+.lesson-record-form {
+  gap: 16px;
+}
+.lesson-record-saved {
+  margin: 0;
+  padding: 8px 0;
+  border-left: 2px solid var(--accent-fill);
+  padding-left: 14px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.lesson-record-wrap {
+  overflow-x: auto;
+}
+.lesson-record-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+}
+.lesson-record-table th,
+.lesson-record-table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  text-align: left;
+}
+.lesson-record-table thead th {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+.lesson-record-table tbody tr:last-child th,
+.lesson-record-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.lesson-record-table tbody tr:hover th,
+.lesson-record-table tbody tr:hover td {
+  background: rgba(233, 231, 226, 0.03);
+}
+.lesson-record-table tbody th {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  min-width: 150px;
+  white-space: nowrap;
+}
+.lesson-record-radios {
+  display: flex;
+  gap: 4px 6px;
+  flex-wrap: wrap;
+}
+.lesson-record-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.lesson-record-option:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.lesson-record-option:has(input:checked) {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.lesson-record-option input {
+  accent-color: var(--accent-fill);
+  margin: 0;
+}
+.lesson-record-grade {
+  display: flex;
+  gap: 8px;
+}
+.lesson-record-grade select {
+  min-width: 92px;
+}
+
+/* --- Адаптив --- */
+@media (max-width: 1080px) {
+  .two-col,
+  .review-open-grid {
+    grid-template-columns: 1fr;
+  }
+  .tlesson-side {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0 28px;
+  }
+  .tlesson-side .s-block:first-child {
+    padding-top: 16px;
+  }
+}
+@media (max-width: 620px) {
+  .lesson-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .issue,
+  .review-open-side > .review-form {
+    padding: 18px 16px;
+  }
+  /* Реестр работ: строки карточками */
+  table.grid.review {
+    display: block;
+  }
+  table.grid.review thead {
+    display: none;
+  }
+  table.grid.review tbody,
+  table.grid.review tr,
+  table.grid.review th,
+  table.grid.review td {
+    display: block;
+  }
+  table.grid.review tr {
+    padding: 14px 0 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.grid.review tr:first-child {
+    border-top: 1px solid var(--border);
+  }
+  table.grid.review td {
+    padding: 2px 0;
+    border-bottom: none;
+  }
+  .review-student {
+    white-space: normal;
+    font-size: 17px;
+  }
+  .when-cell {
+    white-space: normal;
+  }
+  .when-cell .chip {
+    margin-left: 0;
+  }
+  .reviews-filters label,
+  .reviews-filters .input {
+    width: 100%;
+  }
+  .lesson-record-table {
+    min-width: 0;
+  }
+  .lesson-record-wrap {
+    overflow-x: visible;
+  }
+  .lesson-record-table,
+  .lesson-record-table tbody,
+  .lesson-record-table tr,
+  .lesson-record-table th,
+  .lesson-record-table td {
+    display: block;
+  }
+  .lesson-record-table thead {
+    display: none;
+  }
+  .lesson-record-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lesson-record-table tbody th {
+    white-space: normal;
+    min-width: 0;
+    padding-bottom: 8px;
+  }
+  .lesson-record-table td {
+    padding: 6px 0;
+    border-bottom: none;
+  }
+}

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { AtSign, Eye, EyeOff, Lock } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Alert } from '../../components/ui/alert';
@@ -33,6 +33,8 @@ function failureText(error: unknown, demo: boolean): string {
   return explainError(error);
 }
 
+/** Форма входа «Графит»: поля с подписями-метками, демо-доступ кнопками-строками.
+ * Макет: design/ink-redesign/login.html. */
 export function LoginForm({
   onLogin,
 }: {
@@ -67,95 +69,94 @@ export function LoginForm({
   }
   return (
     <form
-      className="form-stack"
+      className="login-form"
       noValidate
       onSubmit={handleSubmit((values) => submit(values, false))}
     >
+      <h2 className="label login-form-title">Вход в портал</h2>
       {failure !== null && (
         <Alert tone="error" requestId={errorRequestId(failure.error)}>
           {failureText(failure.error, failure.demo)}
         </Alert>
       )}
-      <div className="field">
-        <label htmlFor="login-email">Email</label>
-        <div className="field-with-icon">
-          <AtSign size={18} aria-hidden="true" />
-          <Input
-            id="login-email"
-            type="email"
-            autoComplete="username"
-            autoCapitalize="none"
-            placeholder="имя@gymnasium.online"
-            {...register('email')}
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? 'login-email-error' : undefined}
-          />
-        </div>
+      <label className="login-field" htmlFor="login-email">
+        <span className="label">Email</span>
+        <Input
+          id="login-email"
+          type="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          placeholder="имя@школа.рф"
+          className={errors.email ? 'is-invalid' : undefined}
+          {...register('email')}
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? 'login-email-error' : undefined}
+        />
         {errors.email && (
-          <p className="field-error" id="login-email-error">
+          <p className="login-field-error" id="login-email-error">
             {errors.email.message}
           </p>
         )}
-      </div>
-      <div className="field">
-        <label htmlFor="login-password">Пароль</label>
-        <div className="field-with-icon has-trailing">
-          <Lock size={18} aria-hidden="true" />
-          <Input
-            id="login-password"
-            type={passwordVisible ? 'text' : 'password'}
-            autoComplete="current-password"
-            placeholder="Введите пароль"
-            {...register('password')}
-            aria-invalid={!!errors.password}
-            aria-describedby={errors.password ? 'login-password-error' : undefined}
-          />
-          <button
-            type="button"
-            className="password-toggle"
-            aria-label="Показать/скрыть пароль"
-            aria-pressed={passwordVisible}
-            disabled={isSubmitting}
-            onClick={() => {
-              setPasswordVisible((visible) => !visible);
-            }}
-          >
-            {passwordVisible ? (
-              <EyeOff size={18} aria-hidden="true" />
-            ) : (
-              <Eye size={18} aria-hidden="true" />
-            )}
-          </button>
-        </div>
+      </label>
+      <label className="login-field login-field-password" htmlFor="login-password">
+        <span className="label">Пароль</span>
+        <Input
+          id="login-password"
+          type={passwordVisible ? 'text' : 'password'}
+          autoComplete="current-password"
+          placeholder="••••••••"
+          className={errors.password ? 'is-invalid' : undefined}
+          {...register('password')}
+          aria-invalid={!!errors.password}
+          aria-describedby={errors.password ? 'login-password-error' : undefined}
+        />
+        <button
+          type="button"
+          className="login-reveal"
+          aria-label="Показать/скрыть пароль"
+          aria-pressed={passwordVisible}
+          disabled={isSubmitting}
+          onClick={() => {
+            setPasswordVisible((visible) => !visible);
+          }}
+        >
+          {passwordVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+        </button>
         {errors.password && (
-          <p className="field-error" id="login-password-error">
+          <p className="login-field-error" id="login-password-error">
             {errors.password.message}
           </p>
         )}
-      </div>
-      <Button type="submit" disabled={isSubmitting}>
+      </label>
+      <Button type="submit" className="login-submit" disabled={isSubmitting}>
         {isSubmitting ? 'Входим…' : 'Войти'}
       </Button>
-      <p className="login-recovery">
-        Забыли пароль? Обратитесь к куратору или администратору школы
-      </p>
-      <div className="login-demo" role="group" aria-label="Демо-доступ">
-        <p className="login-demo-title">Или осмотреть демо-школу без учётки</p>
-        <div className="login-demo-actions">
-          {demoAccounts.map((account) => (
-            <Button
-              key={account.email}
-              type="button"
-              variant="secondary"
-              disabled={isSubmitting}
-              onClick={() => {
-                loginAsDemo(account.email);
-              }}
-            >
-              {account.label}
-            </Button>
-          ))}
-        </div>
+      <p className="login-note">Забыли пароль — восстановите через классного руководителя.</p>
+
+      <div className="login-divider" aria-hidden="true">
+        <span className="label">Демо-доступ</span>
+      </div>
+      <div className="login-demo-list" role="group" aria-label="Демо-доступ">
+        {demoAccounts.map((account) => (
+          <button
+            key={account.email}
+            type="button"
+            className="login-demo-btn"
+            aria-label={account.label}
+            disabled={isSubmitting}
+            onClick={() => {
+              loginAsDemo(account.email);
+            }}
+          >
+            <span className="login-demo-text">
+              <b>{account.label}</b>
+              {account.who && <small>{account.who}</small>}
+            </span>
+            <span className="login-demo-mark" aria-hidden="true">
+              Войти →
+            </span>
+          </button>
+        ))}
       </div>
     </form>
   );

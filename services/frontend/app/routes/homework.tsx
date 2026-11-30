@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ClipboardList } from 'lucide-react';
-import { PageHeader } from '../components/page-header';
+import { Link } from 'react-router';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -20,6 +19,15 @@ const STATES: { value: HomeworkState; label: string }[] = [
   { value: 'returned', label: 'Вернули' },
   { value: 'graded', label: 'Проверено' },
 ];
+
+/** Человекочитаемое число для кикера шапки; данные те же, что в счётчике периода. */
+function tasksLabel(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${count} задание`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} задания`;
+  return `${count} заданий`;
+}
 
 export default function HomeworkPage() {
   const { state } = useSession();
@@ -42,17 +50,43 @@ function StudentHomework() {
     enabled: valid,
     queryFn: ({ signal }) => homework.listMyHomework(from, until, state, offset, signal),
   });
+  const total = query.data?.total;
   const shown =
     query.data && query.data.items.length
       ? `Показано ${offset + 1}–${offset + query.data.items.length} из ${query.data.total}`
       : null;
+  const page = Math.floor(offset / 50) + 1;
+  const hasNext = !!query.data && offset + query.data.items.length < query.data.total;
   return (
-    <div className="workspace-page homework-page">
-      <PageHeader
-        title="Домашние задания"
-        description="По срокам сдачи. Откройте задание, чтобы ответить, прикрепить файл или посмотреть проверку."
-      />
-      <div className="homework-filters card">
+    <div className="hw-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker num">
+            {total !== undefined ? `По срокам сдачи · ${tasksLabel(total)}` : 'По срокам сдачи'}
+          </span>
+          <h1 className="page-title">Домашние задания</h1>
+        </div>
+      </header>
+
+      <nav className="tabs" aria-label="Статус заданий">
+        {STATES.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            className={`tab${state === value ? ' is-on' : ''}`}
+            aria-pressed={state === value}
+            onClick={() => {
+              setState(value);
+              setOffset(0);
+            }}
+          >
+            {label}
+            {state === value && total !== undefined && <span className="num">{total}</span>}
+          </button>
+        ))}
+      </nav>
+
+      <div className="hw-range">
         <label>
           Срок с
           <Input
@@ -83,22 +117,7 @@ function StudentHomework() {
           Обновить
         </Button>
       </div>
-      <div className="homework-state-tabs" aria-label="Статус заданий">
-        {STATES.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            className={`homework-state-tab${state === value ? ' is-active' : ''}`}
-            aria-pressed={state === value}
-            onClick={() => {
-              setState(value);
-              setOffset(0);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+
       {!valid && <Alert tone="error">Выберите период от 1 до 31 дня.</Alert>}
       {valid && (
         <p className="calendar-timezone">
@@ -108,66 +127,56 @@ function StudentHomework() {
       {query.isPending && valid && <p role="status">Загружаем задания…</p>}
       {query.isError && <Alert tone="error">{explainError(query.error)}</Alert>}
       {valid && query.data && (
-        <div className="homework-layout">
-          <div className="homework-list-column">
-            <div className="homework-results-heading">
-              <h2>Задания</h2>
-              <span className="homework-results-count" aria-label={`Найдено: ${query.data.total}`}>
-                Найдено: {query.data.total}
-              </span>
-            </div>
-            {!query.data.items.length && (
-              <section className="card">
-                <h2>Подходящих заданий нет</h2>
-                <p>Попробуйте другой период или выберите «Все задания».</p>
-              </section>
-            )}
-            <HomeworkList items={query.data.items} />
-            <div className="homework-list-footer card">
-              {shown && <span>{shown}</span>}
-              <div className="calendar-toolbar">
-                <Button
-                  variant="secondary"
+        <>
+          <HomeworkList items={query.data.items} />
+          {!!query.data.items.length && (
+            <div className="list-foot">
+              {shown && <span className="shown num">{shown}</span>}
+              <nav className="pg" aria-label="Страницы заданий">
+                <button
+                  type="button"
+                  className="pg-btn"
+                  aria-label="Предыдущая страница"
                   disabled={offset === 0 || query.isFetching}
                   onClick={() => setOffset((value) => Math.max(0, value - 50))}
                 >
-                  Предыдущие
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={
-                    offset + query.data.items.length >= query.data.total || query.isFetching
-                  }
+                  ←
+                </button>
+                <span className="pg-cur num" aria-current="page">
+                  {page}
+                </span>
+                {hasNext && (
+                  <button
+                    type="button"
+                    className="pg-btn num"
+                    disabled={query.isFetching}
+                    onClick={() => setOffset(offset + 50)}
+                  >
+                    {page + 1}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="pg-btn"
+                  aria-label="Следующая страница"
+                  disabled={!hasNext || query.isFetching}
                   onClick={() => setOffset((value) => value + 50)}
                 >
-                  Следующие
-                </Button>
-              </div>
+                  →
+                </button>
+              </nav>
             </div>
-          </div>
-          <aside className="homework-aside">
-            <section className="workspace-panel homework-aside-panel">
-              <div className="workspace-panel-head">
-                <div>
-                  <h2>Регламент сдачи</h2>
-                  <p>Как устроена сдача работ.</p>
-                </div>
-                <span className="workspace-icon">
-                  <ClipboardList size={20} />
-                </span>
-              </div>
-              <ul className="homework-rules">
-                <li>Сдать работу можно и после срока — отсчёт статусов не останавливается.</li>
-                <li>
-                  До 5 файлов по 10 МиБ: PDF, DOCX, XLSX, PPTX, JPG, PNG, TXT. Неудачный файл
-                  загружается повторно отдельно.
-                </li>
-                <li>Новая попытка открывается после возврата работы преподавателем.</li>
-                <li>Проверенная работа повторной сдачи не требует.</li>
-              </ul>
-            </section>
-          </aside>
-        </div>
+          )}
+          {!query.data.items.length && (
+            <div className="empty">
+              <p>Подходящих заданий нет</p>
+              <p>Попробуйте другой период или выберите «Все задания».</p>
+              <Link className="link-acc" to="/schedule">
+                Открыть расписание →
+              </Link>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

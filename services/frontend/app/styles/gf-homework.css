@@ -1,0 +1,587 @@
+/* «Графит» — экраны ДЗ ученика: список (homework) и карточка (homework-detail).
+   Макеты: design/ink-redesign/homework.html, homework-detail.html.
+   Общие примитивы (page-head, tabs, sec, chip, label, кнопки, поля)
+   живут в grafite.css — здесь только специфика этих двух экранов. */
+
+/* ============================================================
+   СПИСОК ЗАДАНИЙ (routes/homework.tsx)
+   ============================================================ */
+
+/* --- Период: «Срок с / Срок по» + обновление --- */
+.hw-range {
+  margin-top: 22px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hw-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hw-range .input {
+  width: 176px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* --- Группы дат --- */
+.groups {
+  margin-top: 30px;
+}
+.group + .group {
+  margin-top: 30px;
+}
+.g-date {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.g-date h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* --- Строка-реестр --- */
+.hw {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) max-content;
+  gap: 4px 18px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  transition: background var(--dur) var(--ease);
+}
+.hw:hover {
+  background: rgba(233, 231, 226, 0.03);
+}
+.hw-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hw-subject {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: color var(--dur) var(--ease);
+}
+.hw:hover .hw-subject {
+  color: var(--accent);
+}
+.hw-teacher {
+  font-size: 12px;
+  color: var(--faint);
+}
+.hw-desc {
+  font-size: 14px;
+  color: var(--muted);
+}
+.hw-desc .hw-files {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.hw-side {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  justify-self: end;
+}
+.hw-due {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hw-due.urgent {
+  color: var(--accent);
+}
+.hw.is-past .hw-subject,
+.hw.is-past .hw-due {
+  color: var(--muted);
+}
+.hw.is-past .hw-teacher {
+  color: var(--faint);
+}
+.hw.is-past:hover .hw-subject {
+  color: var(--muted);
+}
+
+/* --- Подвал списка: «Показано X–Y из Z» + страницы --- */
+.list-foot {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.shown {
+  font-size: 12px;
+  color: var(--faint);
+}
+.pg {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pg-cur {
+  display: inline-block;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent-fill);
+}
+.pg-btn {
+  display: inline-block;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+.pg-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+.pg-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* --- Пустой период --- */
+.empty {
+  padding: 52px 0 4px;
+}
+.empty p {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.empty p + p {
+  font-size: 14px;
+  color: var(--faint);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   КАРТОЧКА ЗАДАНИЯ (routes/homework-detail.tsx)
+   ============================================================ */
+
+.hw-back {
+  display: inline-flex;
+  margin-top: 18px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.hw-detail .page-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hw-refresh {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.hw-due-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+/* --- Две колонки: работа + сводка --- */
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: 40px;
+  margin-top: 34px;
+  align-items: start;
+}
+
+/* --- Условие --- */
+.task-text {
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 640px;
+}
+.task-text p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.materials {
+  margin-top: 26px;
+}
+.materials > .label {
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* --- Строки файлов (материалы учителя, файлы попыток, выбранные) --- */
+.file-list {
+  margin-top: 6px;
+}
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.file-ic {
+  color: var(--muted);
+  flex: none;
+}
+.file-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.f-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition: color var(--dur) var(--ease);
+}
+.file-row:hover .f-name {
+  color: var(--accent);
+}
+.f-meta {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.file-row .f-meta,
+.file-row .file-dl,
+.file-row .f-x {
+  margin-left: auto;
+}
+.file-row.is-pending .f-name {
+  color: var(--muted);
+}
+.file-retry {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 320px;
+}
+.file-retry p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+.file-retry label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.file-retry input[type='file'] {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 260px;
+}
+.f-x {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.f-x:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--text);
+}
+.f-x:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+/* --- Форма ответа --- */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.hw-none,
+.hw-done {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.sent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgba(233, 231, 226, 0.03);
+  margin-bottom: 16px;
+}
+.sent-txt {
+  font-size: 14px;
+  font-weight: 600;
+}
+.hw-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+}
+.hw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hw-field .textarea {
+  width: 100%;
+  min-height: 170px;
+  resize: vertical;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.6;
+}
+.hw-attach-cap {
+  display: inline-flex;
+  color: var(--faint);
+}
+.hw-field input[type='file'] {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--muted);
+}
+.hw-form .file-list {
+  margin-top: 0;
+}
+.hw-form .file-row:hover .f-name {
+  color: var(--text);
+}
+.hw-form .f-x {
+  margin-left: 0;
+}
+.hw-counter {
+  margin-top: -8px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.hw-submit {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hw-pager {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* --- Карточки попыток --- */
+.hw-answer {
+  padding: 22px 0 6px;
+  border-bottom: 1px solid var(--border);
+}
+.hw-answer h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hw-answer-meta {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--muted);
+}
+.hw-answer-chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hw-answer-chip.is-submitted {
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+.hw-answer-text {
+  margin: 0 0 14px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--border-strong);
+}
+.hw-answer-text p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.hw-answer-grade {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+/* Возврат преподавателя: янтарная линия слева, как в макете. */
+.hw-comment {
+  box-shadow: inset 2px 0 0 var(--accent);
+  padding: 2px 0 2px 18px;
+  margin-bottom: 20px;
+}
+.hw-comment .label {
+  display: block;
+  margin-bottom: 7px;
+}
+.hw-comment p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 560px;
+  white-space: pre-wrap;
+}
+
+/* --- Сводка справа --- */
+.side-col {
+  border-left: 1px solid var(--border);
+  padding-left: 28px;
+}
+.s-block {
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+.s-block:first-child {
+  padding-top: 4px;
+}
+.s-block .label {
+  display: block;
+  margin-bottom: 9px;
+}
+.s-block b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+.s-block small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.s-block .due {
+  color: var(--accent);
+}
+.side-col .link-acc {
+  margin-top: 4px;
+}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width: 860px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .side-col {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--border-strong);
+    padding-top: 24px;
+  }
+  .file-retry {
+    margin-left: 44px;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 620px) {
+  .hw-page .page-title,
+  .hw-detail .page-title {
+    font-size: 24px;
+  }
+  .hw {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    row-gap: 5px;
+  }
+  .hw-left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .hw-side {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hw-desc {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .hw-due {
+    white-space: normal;
+  }
+  .file-row {
+    flex-wrap: wrap;
+  }
+  .file-retry {
+    margin-left: 30px;
+    max-width: none;
+  }
+  .file-row .f-meta,
+  .file-row .file-dl,
+  .file-row .f-x {
+    margin-left: auto;
+  }
+}

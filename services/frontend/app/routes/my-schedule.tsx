@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { PageHeader } from '../components/page-header';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
@@ -22,11 +21,16 @@ function MySchedule() {
     queryFn: ({ signal }) => schedule.getMySchedule(week, signal),
   });
   return (
-    <div className="workspace-page schedule-page">
-      <PageHeader
-        title="Моё расписание"
-        description="Выберите день и откройте предмет, чтобы посмотреть урок и домашние задания."
-      />
+    <div className="sched-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Неделя за неделей</span>
+          <h1 className="page-title">Моё расписание</h1>
+          <p className="page-sub">
+            Выберите день и откройте предмет, чтобы посмотреть урок и домашние задания.
+          </p>
+        </div>
+      </header>
       {query.isPending && <p role="status">Загружаем расписание…</p>}
       {query.isError && (
         <Alert tone="error">

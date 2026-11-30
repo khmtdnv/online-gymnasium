@@ -1,47 +1,62 @@
 import { Navigate } from 'react-router';
-import { BookOpen, Clock } from 'lucide-react';
 import { AsyncState } from '../components/async-state';
-import { Brand } from '../components/app-shell';
-import { Button } from '../components/ui/button';
+import { Brand, ThemeToggle } from '../components/app-shell';
 import { LoginForm } from '../features/auth/login-form';
 import { useSession } from '../features/auth/session-context';
 
-/** Вход «Кварто»: слева редакционная navy-сторина (лейбл, заголовок, курсивная
- * подстрока, чипы), справа — панель формы. Макет из рилса Filip & Philip. */
+/** Вход «Графит»: слева тихая презентация портала, справа форма и демо-доступ.
+ * Макет: design/ink-redesign/login.html. */
 export default function Login() {
   const { state, session } = useSession();
   if (state.status === 'authenticated') return <Navigate to="/" replace />;
   return (
-    <main className="login-canvas">
-      <div className="login-layout">
-        <section className="login-story">
-          <Brand />
-          <span className="login-eyebrow">Единый учебный портал</span>
-          <h1>
-            Тихие уроки.
-            <br />
-            <em>Громкие идеи.</em>
-          </h1>
-          <p className="login-story-text">
-            Расписание, домашние задания, оценки и справки — школьный день в одном спокойном
-            месте. Одна вкладка вместо десяти.
-          </p>
-          <ul className="login-pills" aria-label="Что внутри портала">
-            <li>Расписание</li>
-            <li>Домашние задания</li>
-            <li>Оценки</li>
-            <li>Документы</li>
-          </ul>
-        </section>
-        <section className="login-card">
-          <header className="login-card-head">
-            <span className="login-emblem" aria-hidden="true">
-              <BookOpen size={24} />
-            </span>
-            <h2>Вход в гимназию</h2>
-            <p>Школьный email и пароль, выданные учебной частью</p>
-          </header>
-          {state.status === 'checking' && <AsyncState state="loading" title="Проверяем сессию" />}
+    <main className="login">
+      <section className="login-side">
+        <Brand />
+        <span className="label login-kicker">Академический портал · 2026/27</span>
+        <p className="login-statement">
+          Учебный день — <em>как на ладони</em>: уроки, задания и оценки в одном месте.
+        </p>
+        <p className="login-lead">
+          Расписание и дневник, домашние задания с проверкой, учебная умная ручка, документы и
+          счета — для учеников, родителей и учителей.
+        </p>
+        <p className="login-facts" aria-label="Что внутри портала">
+          <span>
+            <i aria-hidden="true">
+              ·
+            </i>
+            Расписание
+          </span>
+          <span>
+            <i aria-hidden="true">
+              ·
+            </i>
+            Дневник
+          </span>
+          <span>
+            <i aria-hidden="true">
+              ·
+            </i>
+            Домашние задания
+          </span>
+          <span>
+            <i aria-hidden="true">
+              ·
+            </i>
+            Умная ручка
+          </span>
+        </p>
+        <p className="login-copy">Онлайн-гимназия · 2026/27 учебный год · UTC+5</p>
+      </section>
+      <section className="login-main">
+        <div className="login-tools">
+          <ThemeToggle />
+        </div>
+        <div className="login-column">
+          {state.status === 'checking' && (
+            <AsyncState state="loading" title="Проверяем сессию" />
+          )}
           {state.status === 'unavailable' && (
             <AsyncState
               state="error"
@@ -56,18 +71,16 @@ export default function Login() {
             <>
               {state.message && (
                 <div className="login-session-banner" role="status">
-                  <Clock size={18} aria-hidden="true" />
-                  <div>
-                    <p>{state.message}</p>
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        void session?.logout().catch(() => undefined);
-                      }}
-                    >
-                      Повторить выход
-                    </Button>
-                  </div>
+                  <p>{state.message}</p>
+                  <button
+                    type="button"
+                    className="login-session-retry"
+                    onClick={() => {
+                      void session?.logout().catch(() => undefined);
+                    }}
+                  >
+                    Повторить выход
+                  </button>
                 </div>
               )}
               <LoginForm
@@ -79,11 +92,11 @@ export default function Login() {
               />
             </>
           )}
-          <p className="login-card-footnote">
+          <p className="login-footnote">
             Сотрудник школы? <a href="/admin/">Войти в Backoffice</a>
           </p>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

@@ -153,13 +153,13 @@ export function HomeworkForm({
   }
 
   return (
-    <section className="card">
-      <h2>{saved ? 'Задано на этом уроке' : 'Задать домашнее задание'}</h2>
+    <section className="issue" aria-label="Домашнее задание урока">
+      <h2 className="label">{saved ? 'Задано на этом уроке' : 'Задать домашнее задание'}</h2>
       {error && <Alert tone="error">{error}</Alert>}
       {saved ? (
         <>
           {created && <Alert tone="success">Задание создано и доступно ученикам.</Alert>}
-          <p style={{ whiteSpace: 'pre-wrap' }}>{saved.description}</p>
+          <p className="issue-saved">{saved.description}</p>
           {busy && (
             <p role="status">
               Загружаем файлы. Не закрывайте страницу; текст задания уже доступен.
@@ -168,11 +168,11 @@ export function HomeworkForm({
           <HomeworkFiles files={saved.files} api={api} onRetry={retry} busy={busy} />
         </>
       ) : (
-        <form className="homework-form" onSubmit={(event) => void submit(event)}>
-          <label>
-            Что нужно выполнить
+        <form className="issue-form" onSubmit={(event) => void submit(event)}>
+          <label className="issue-field">
+            <span className="label">Что нужно выполнить</span>
             <textarea
-              className="input"
+              className="textarea"
               required
               maxLength={10000}
               value={description}
@@ -180,8 +180,8 @@ export function HomeworkForm({
               onChange={(event) => setDescription(event.target.value)}
             />
           </label>
-          <label>
-            Срок сдачи
+          <label className="issue-field">
+            <span className="label">Срок сдачи</span>
             <select
               className="input"
               value={mode}
@@ -197,8 +197,8 @@ export function HomeworkForm({
             </select>
           </label>
           {mode === 'manual' && (
-            <label>
-              Дата и время сдачи (ваш часовой пояс)
+            <label className="issue-field">
+              <span className="label">Дата и время сдачи (ваш часовой пояс)</span>
               <Input
                 type="datetime-local"
                 required
@@ -208,8 +208,8 @@ export function HomeworkForm({
               />
             </label>
           )}
-          <label>
-            Файлы задания
+          <label className="issue-field">
+            <span className="label">Файлы задания</span>
             <Input
               type="file"
               multiple
@@ -218,7 +218,7 @@ export function HomeworkForm({
               onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
             />
           </label>
-          <p>До 5 файлов по 10 МиБ. При сбое загрузки текст задания останется доступен ученикам.</p>
+          <p className="issue-note">До 5 файлов по 10 МиБ. При сбое загрузки текст задания останется доступен ученикам.</p>
           <Button type="submit" disabled={busy || uncertain}>
             {busy ? 'Сохраняем…' : 'Задать ДЗ'}
           </Button>

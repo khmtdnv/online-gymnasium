@@ -71,7 +71,7 @@ async function login(page: Page, heading = 'Онлайн-гимназия') {
     process.env.QA_SCREENSHOT_DIR &&
     page.context().browser()?.browserType().name() === 'chromium'
   ) {
-    await expect(page.getByRole('heading', { name: 'Вход в гимназию' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Вход в портал' })).toBeVisible();
     await page.screenshot({ path: `${process.env.QA_SCREENSHOT_DIR}/login.png`, fullPage: true });
   }
   await page.getByLabel('Email', { exact: true }).fill(user.email);
@@ -102,7 +102,7 @@ test('UI mock: login/reload/logout и память без persisted JWT', async 
     ),
   ).toBe(false);
   await page.getByRole('button', { name: 'Выйти', exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Вход в гимназию' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Вход в портал' })).toBeVisible();
 });
 test('UI mock: демо-вход кнопкой роли учителя', async ({ page, context }) => {
   await mockBackend(context, 'teacher');
@@ -118,7 +118,7 @@ test('UI mock: logout в одной вкладке очищает вторую',
   await second.goto('/profile');
   await expect(second.getByRole('heading', { level: 1 })).toHaveText('Личное дело');
   await page.getByRole('button', { name: 'Выйти', exact: true }).first().click();
-  await expect(second.getByRole('heading', { name: 'Вход в гимназию' })).toBeVisible();
+  await expect(second.getByRole('heading', { name: 'Вход в портал' })).toBeVisible();
 });
 test('UI mock: ученик видит личное расписание, а не управление расписанием класса', async ({
   page,

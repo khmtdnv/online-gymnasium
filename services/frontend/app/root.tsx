@@ -1,17 +1,25 @@
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import './styles/app.css';
+import './styles/grafite.css';
+import './styles/gf-home.css';
+import './styles/gf-schedule.css';
+import './styles/gf-homework.css';
+import './styles/gf-teacher.css';
+import './styles/gf-diary.css';
+import './styles/gf-misc.css';
+import './styles/gf-ops.css';
 import { BrowserProviders } from './features/auth/session-context';
 import { FeaturesProvider } from './lib/api/context';
 import { AsyncState } from './components/async-state';
 
-/* --- Тема: тёмная «Кварто» (navy/fog/aqua) по умолчанию, светлая «туманная» — по переключателю. --- */
+/* --- Тема: тёмный «Графит» по умолчанию, светлая «бумага» — по переключателю. --- */
 
 export type Theme = 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'og-theme';
 
 /** Inline-скрипт для <head>: ставит data-theme ДО загрузки бандла (нет FOUC).
- * Тема по умолчанию — тёмная «Кварто»: navy/fog/aqua из дизайн-системы. */
+ * Тема по умолчанию — тёмный «Графит»: графит/бумага/янтарь. */
 export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var t=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
 
 export function readStoredTheme(): Theme | null {
@@ -23,7 +31,7 @@ export function readStoredTheme(): Theme | null {
   }
 }
 
-/** Применяет тему к <html> и сохраняет выбор. Выбора нет — тёмная «Кварто». */
+/** Применяет тему к <html> и сохраняет выбор. Выбора нет — тёмный «Графит». */
 export function applyTheme(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme);
   try {
@@ -63,7 +71,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#0d1a2b" />
+        <meta name="theme-color" content="#111115" />
         {/* Тема ставится до бандла и до первой отрисовки — мигание исключено. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <Meta />

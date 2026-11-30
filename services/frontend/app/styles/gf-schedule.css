@@ -1,0 +1,451 @@
+/* «Графит» — стили экранов: schedule (макет design/ink-redesign/schedule.html).
+   Недельный лист: строки — дни, столбцы — периоды сетки. Ориентация строк
+   зафиксирована контрактами tests/weekly-schedule.test.tsx и
+   tests/e2e/weekly-schedule.spec.ts (.week-sheet-row = день), поэтому столбец
+   «сегодня» из макета перенесён в подсветку строки-дня. Общие примитивы
+   (.label/.num, table.grid, кнопки) — в grafite.css; здесь только
+   специфичное для расписания. */
+
+/* --- Переключатель недель: ‹ 30.11 — 05.12 › --- */
+.week-switch {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.week-switch-arrow {
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 8px 6px;
+  margin: -8px -6px;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+.week-switch-arrow:hover {
+  color: var(--accent);
+}
+.week-switch-today {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 6px 2px;
+  margin-left: 8px;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+.week-switch-today:hover {
+  color: var(--accent);
+}
+.week-switch-arrow:focus-visible,
+.week-switch-today:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+.week-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* --- Табы дней (телефон/планшет; показ и раскладка — app.css) --- */
+.week-day-tabs {
+  margin: 20px 0 0;
+}
+.week-day-tabs button {
+  gap: 3px;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  text-transform: capitalize;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+.week-day-tabs button:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+.week-day-tabs button span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.week-day-tabs button strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.week-day-tabs [aria-selected='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  box-shadow: inset 0 2px 0 var(--accent-fill);
+  color: var(--text);
+}
+.week-day-tabs [aria-selected='true'] strong {
+  color: var(--accent);
+}
+.week-day-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- Недельная сетка: плоская таблица на canvas, первый столбец — день --- */
+.week-scroll {
+  margin-top: 32px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+table.week {
+  min-width: 820px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+table.week thead {
+  display: table-header-group;
+  position: static;
+  background: none;
+  border-bottom: 0;
+}
+table.week tr {
+  display: table-row;
+}
+table.week th {
+  padding: 0 12px 12px;
+  vertical-align: bottom;
+}
+table.week th:first-child,
+table.week td.period {
+  width: 168px;
+}
+table.week th.week-sheet-hour {
+  display: table-cell;
+  border-left: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+table.week th.week-sheet-hour b,
+table.week th.week-sheet-hour span {
+  display: block;
+  line-height: 1.5;
+}
+table.week th.week-sheet-hour b {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+table.week th.week-sheet-hour span {
+  color: var(--faint);
+}
+table.week td {
+  display: table-cell;
+  padding: 10px 12px 11px;
+  height: 58px;
+  min-height: 0;
+  border-left: 0;
+}
+
+/* Первый столбец — день урока: типографика .period из макета. */
+table.week td.period strong {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-transform: capitalize;
+}
+table.week td.period > span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+.weekly-schedule .week-today-label {
+  position: static;
+  display: block;
+  width: auto;
+  margin: 2px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+/* Строка «сегодня»: фон var(--accent-soft) и янтарная верхняя линия. */
+table.week tr.week-sheet-row.is-today > td {
+  background: var(--accent-soft);
+  box-shadow: inset 0 2px 0 var(--accent-fill);
+}
+table.week tr.week-sheet-row.is-today td.period strong {
+  color: var(--accent);
+}
+
+/* Пустая ячейка периода. */
+table.week td.is-empty {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+/* Ячейка-урок: ссылка на /lessons/:id. */
+table.week td a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+table.week td a:hover .cell-subj {
+  color: var(--accent);
+}
+table.week td a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+/* Урок «вне сетки»: отдельная строка с реальным временем. */
+table.week tr.week-sheet-row--offgrid > td {
+  background: rgba(233, 231, 226, 0.03);
+}
+table.week td.week-sheet-offgrid-label strong {
+  font-size: 13px;
+}
+.week-sheet-offgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+}
+.week-sheet-offgrid .lesson-link--cell {
+  flex: 1 1 260px;
+}
+
+/* --- Типографика ячейки урока --- */
+.cell-subj {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cell-teacher {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.cell-hw {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cell-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cell-live::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  animation: gf-pulse 2.2s infinite;
+}
+.cell-time {
+  display: block;
+  font-size: 12px;
+  color: var(--faint);
+}
+.cell-status {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.lesson-link.is-canceled .cell-subj {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text) 40%, transparent);
+}
+.lesson-link.is-canceled .cell-teacher,
+.lesson-link.is-canceled .cell-time,
+.lesson-link.is-canceled .cell-status {
+  color: var(--muted);
+}
+
+/* --- Легенда сетки --- */
+.week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+.week-legend i {
+  font-style: normal;
+  color: var(--accent-fill);
+  margin-right: 7px;
+}
+
+/* --- Мобильный день: плоский список выбранного дня --- */
+.week-mobile-day {
+  margin-top: 24px;
+}
+.week-mobile-day .week-day {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: none;
+  overflow: hidden;
+}
+.week-mobile-day .week-day.is-today {
+  border: 1px solid var(--border);
+}
+.week-mobile-day .week-day > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  height: auto;
+  min-height: 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-strong);
+  background: none;
+}
+.week-mobile-day .week-day.is-today > header {
+  background: var(--accent-soft);
+  box-shadow: inset 0 2px 0 var(--accent-fill);
+}
+.week-mobile-day .week-day > header h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+}
+.week-mobile-day .week-day > header > span {
+  font-size: 12px;
+  color: var(--faint);
+}
+.week-mobile-day .day-lessons {
+  display: grid;
+  gap: 0;
+  padding: 0;
+}
+.week-mobile-day .empty-school-day {
+  margin: 0;
+  padding: 18px 16px;
+  font-size: 13px;
+  color: var(--faint);
+  text-align: center;
+}
+.week-mobile-day .day-lessons--offgrid {
+  border-top: 1px solid var(--border);
+  margin-top: 0;
+}
+.week-mobile-day .day-lessons--offgrid h3 {
+  margin: 0;
+  padding: 12px 16px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Урок в мобильном списке: плоская строка. */
+.lesson-link--card {
+  display: block;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-inner);
+  color: var(--text);
+  text-decoration: none;
+}
+.week-mobile-day .day-lessons .lesson-link--card:last-child,
+.week-mobile-day .day-lessons--offgrid .lesson-link--card:last-child {
+  border-bottom: 0;
+}
+.lesson-link--card .cell-time {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lesson-link--card .cell-subj {
+  margin-top: 1px;
+  font-size: 15px;
+}
+.lesson-link--card .cell-teacher {
+  margin-top: 3px;
+}
+.lesson-link--card .cell-live,
+.lesson-link--card .cell-status {
+  margin-top: 4px;
+}
+.lesson-link--card:hover .cell-subj {
+  color: var(--accent);
+}
+.lesson-link--card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* --- Мобильная раскладка --- */
+@media (max-width: 900px) {
+  /* Сетка скрыта вместе с .week-sheet (app.css); день показывает список ниже. */
+  .week-scroll {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  /* Паттерн из макета: горизонтальная прокрутка сетки, первый столбец
+     прилипает к левому краю. */
+  .week-scroll {
+    margin: 24px -16px 0;
+    padding: 0 20px;
+  }
+  table.week th:first-child,
+  table.week td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--canvas);
+    z-index: 1;
+  }
+  table.week tr.week-sheet-row.is-today > td:first-child {
+    background: var(--accent-soft);
+  }
+  .week-legend {
+    margin-top: 12px;
+  }
+}

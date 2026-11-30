@@ -21,12 +21,12 @@ export function HomeworkAnswerReview({
     queryFn: ({ signal }) => api.listAnswers(homeworkId, { studentId, offset }, signal),
   });
   return (
-    <section className="card homework-works-panel">
-      <div className="homework-works-head">
-        <h2>Работы учеников</h2>
-        <div>
+    <section className="works" aria-label="Работы учеников">
+      <div className="sec-head">
+        <h2 className="label">Работы учеников</h2>
+        <div className="works-actions">
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={query.isFetching}
             onClick={() => void query.refetch()}
           >
@@ -34,7 +34,7 @@ export function HomeworkAnswerReview({
           </Button>{' '}
           {studentId && (
             <Button
-              variant="secondary"
+              variant="ghost"
               onClick={() => {
                 setStudentId(undefined);
                 setOffset(0);
@@ -47,12 +47,13 @@ export function HomeworkAnswerReview({
       </div>
       {query.isPending && <p role="status">Загружаем работы…</p>}
       {query.isError && <Alert tone="error">{explainError(query.error)}</Alert>}
-      {query.isSuccess && !query.data.length && <p>Сданных работ пока нет.</p>}
+      {query.isSuccess && !query.data.length && <p className="works-none">Сданных работ пока нет.</p>}
       {(query.data ?? []).map((answer) => (
         <HomeworkAnswerCard key={answer.id} answer={answer} api={api}>
           {!studentId && (
             <Button
-              variant="secondary"
+              variant="ghost"
+              className="hw-history"
               onClick={() => {
                 setStudentId(answer.student_id);
                 setOffset(0);
@@ -65,16 +66,16 @@ export function HomeworkAnswerReview({
         </HomeworkAnswerCard>
       ))}
       {query.isSuccess && (
-        <div>
+        <div className="hw-pager">
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={!offset}
             onClick={() => setOffset(Math.max(0, offset - 50))}
           >
             Предыдущие
           </Button>{' '}
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={query.data.length < 50}
             onClick={() => setOffset(offset + 50)}
           >
@@ -131,14 +132,14 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
   }
   const pending = answer.files.some((file) => file.upload_status === 'pending');
   return (
-    <form className="homework-form review-form" onSubmit={(event) => void review(event, 'graded')}>
+    <form className="review-form" onSubmit={(event) => void review(event, 'graded')}>
       <div className="review-form-head">
         <h3>Оценка и рецензия</h3>
-        <span className="review-form-code">Работа №{answer.id}</span>
+        <span className="review-form-code num">Работа №{answer.id}</span>
       </div>
       {error && <Alert tone="error">{error}</Alert>}
-      <label>
-        Оценка
+      <label className="issue-field">
+        <span className="label">Оценка</span>
         <select
           className="input"
           value={grade}
@@ -150,10 +151,10 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
           ))}
         </select>
       </label>
-      <label>
-        Комментарий преподавателя
+      <label className="issue-field">
+        <span className="label">Комментарий преподавателя</span>
         <textarea
-          className="input"
+          className="textarea"
           maxLength={10000}
           value={comment}
           disabled={busy}
@@ -172,7 +173,7 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
         </Button>{' '}
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           disabled={busy}
           onClick={(event) => void review(event, 'returned')}
         >

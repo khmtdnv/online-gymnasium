@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { PageHeader } from '../../components/page-header';
+import { Button } from '../../components/ui/button';
 import { useFeatures } from '../../lib/api/context';
 import { schoolDatetime } from '../schedule/school-dates';
 import { displayHomeworkDescription } from './display-description';
@@ -10,6 +10,7 @@ import { ReviewForm } from './homework-answer-review';
 
 type QueueSort = 'new' | 'old';
 
+/** Выбранная работа: карточка попытки + форма решения рядом. */
 function SelectedAnswer({ homeworkId, answerId }: { homeworkId: number; answerId: number }) {
   const { homework } = useFeatures();
   const query = useQuery({
@@ -17,22 +18,20 @@ function SelectedAnswer({ homeworkId, answerId }: { homeworkId: number; answerId
     queryFn: ({ signal }) => homework.getAnswer(homeworkId, answerId, signal),
   });
   return (
-    <section className="workspace-panel homework-review-panel">
-      <Link className="workspace-back" to="/homework">
+    <section className="review-open" aria-label="Выбранная работа">
+      <Link className="link-acc" to="/homework">
         ← Все работы
       </Link>
       {query.isPending && <p role="status">Загружаем работу…</p>}
       {query.isError && <p role="alert">Не удалось открыть работу.</p>}
       {query.data && (
-        <div className="homework-review-layout">
+        <div className="review-open-grid">
           <HomeworkAnswerCard answer={query.data} api={homework} />
-          <div className="homework-review-side">
+          <div className="review-open-side">
             {query.data.status === 'submitted' ? (
               <ReviewForm answer={query.data} api={homework} />
             ) : (
-              <p className="homework-review-note">
-                Работа уже проверена. Повторное решение невозможно.
-              </p>
+              <p className="review-open-note">Работа уже проверена. Повторное решение невозможно.</p>
             )}
           </div>
         </div>
@@ -87,42 +86,49 @@ export function TeacherReviews() {
         ? Date.parse(b.submitted_at) - Date.parse(a.submitted_at)
         : Date.parse(a.submitted_at) - Date.parse(b.submitted_at),
     );
+  const subjectsLine = subjects.length
+    ? subjects.map(([, name]) => name).join(' · ')
+    : 'Работы учеников по вашим заданиям';
   const labels = { submitted: 'На проверке', graded: 'Проверено', returned: 'Возвращено' };
+  const openLabel = (status: string) =>
+    status === 'submitted' ? 'Проверить →' : 'Открыть →';
   return (
-    <div className="workspace-page teacher-reviews-page">
-      <PageHeader
-        title="Очередь проверки домашних заданий"
-        description="Работы учеников по вашим заданиям."
-        action={
-          <span className="homework-queue-chip" aria-hidden="true">
-            Работ на проверке: {counts.submitted}
-          </span>
-        }
-      />
+    <div className="reviews-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">{subjectsLine}</span>
+          <h1 className="page-title">Проверка работ</h1>
+        </div>
+        <div className="page-side">
+          <span className="label">На проверке</span>
+          <strong className="num">{counts.submitted}</strong>
+        </div>
+      </header>
+
       {Number.isSafeInteger(answerId) &&
         answerId > 0 &&
         Number.isSafeInteger(homeworkId) &&
         homeworkId > 0 && <SelectedAnswer answerId={answerId} homeworkId={homeworkId} />}
-      <div className="teacher-reviews-tabs" aria-label="Состояние работ">
+
+      <nav className="tabs" aria-label="Состояние работ">
         {(['submitted', 'graded', 'returned', 'all'] as const).map((value) => (
           <button
             key={value}
-            className={`teacher-reviews-tab${filter === value ? ' is-active' : ''}`}
+            className={`tab${filter === value ? ' is-on' : ''}`}
             type="button"
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
           >
             {value === 'all' ? 'Все работы' : labels[value]}
-            <span className="teacher-reviews-tab-count" aria-hidden="true">
-              {counts[value]}
-            </span>
+            <span className="num">{counts[value]}</span>
           </button>
         ))}
-      </div>
-      <div className="teacher-reviews-filters">
+      </nav>
+
+      <div className="reviews-filters">
         <label>
-          Класс{' '}
-          <select value={classId} onChange={(event) => setClassId(event.target.value)}>
+          <span className="label">Класс</span>
+          <select className="input" value={classId} onChange={(event) => setClassId(event.target.value)}>
             <option value="">Все классы</option>
             {classes.map(([id, name]) => (
               <option key={id} value={id}>
@@ -132,8 +138,12 @@ export function TeacherReviews() {
           </select>
         </label>
         <label>
-          Предмет{' '}
-          <select value={subjectId} onChange={(event) => setSubjectId(event.target.value)}>
+          <span className="label">Предмет</span>
+          <select
+            className="input"
+            value={subjectId}
+            onChange={(event) => setSubjectId(event.target.value)}
+          >
             <option value="">Все предметы</option>
             {subjects.map(([id, name]) => (
               <option key={id} value={id}>
@@ -143,8 +153,9 @@ export function TeacherReviews() {
           </select>
         </label>
         <label>
-          Сортировка{' '}
+          <span className="label">Порядок</span>
           <select
+            className="input"
             value={sort}
             onChange={(event) => setSort(event.target.value as QueueSort)}
             aria-label="Сортировка работ"
@@ -154,7 +165,7 @@ export function TeacherReviews() {
           </select>
         </label>
         <label>
-          Поиск ученика{' '}
+          <span className="label">Поиск ученика</span>
           <input
             className="input"
             type="search"
@@ -163,8 +174,15 @@ export function TeacherReviews() {
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
-        {query.hasNextPage && <small>Показаны загруженные работы</small>}
+        <Button
+          variant="ghost"
+          disabled={query.isFetching}
+          onClick={() => void query.refetch()}
+        >
+          Обновить
+        </Button>
       </div>
+
       {query.isPending && <p role="status">Загружаем работы…</p>}
       {query.isError && (
         <p role="alert">
@@ -174,40 +192,56 @@ export function TeacherReviews() {
           </button>
         </p>
       )}
-      {query.isSuccess && !items.length && <p>В загруженных работах ничего не найдено.</p>}
-      <div className="teacher-reviews-list">
-        {items.map((item) => (
-          <article className={`teacher-review-card is-${item.status}`} key={item.answer_id}>
-            <div className="teacher-review-content">
-              <div className="teacher-review-course">
-                <span>{item.subject_name}</span>
-                <span>{item.class_name}</span>
-              </div>
-              <h2>{item.student_name}</h2>
-              <p className="teacher-review-description">
-                {displayHomeworkDescription(item.description)}
-              </p>
-              <p className="teacher-review-date">Сдано {schoolDatetime(item.submitted_at)}</p>
-            </div>
-            <div className="teacher-review-side">
-              <span className={`teacher-review-status is-${item.status}`}>
-                {labels[item.status]}
-              </span>
-              <Link to={`/homework?answer=${item.answer_id}&homework=${item.homework_id}`}>
-                Открыть работу <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </article>
-        ))}
-      </div>
+      {query.isSuccess && !items.length && <p className="reviews-none">В загруженных работах ничего не найдено.</p>}
+      {!!items.length && (
+        <>
+          <p className="result num">
+            {items.length} {items.length === 1 ? 'работа' : 'работ'} ·{' '}
+            {filter === 'all' ? 'все статусы' : labels[filter]}
+            {query.hasNextPage && ' · показаны загруженные'}
+          </p>
+          <table className="grid review">
+            <thead>
+              <tr>
+                <th className="label">Ученик</th>
+                <th className="label">Предмет</th>
+                <th className="label">Класс</th>
+                <th className="label">Сдано</th>
+                <th className="label">Работа</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.answer_id}>
+                  <td className="review-student">{item.student_name}</td>
+                  <td>{item.subject_name}</td>
+                  <td className="review-class num">{item.class_name}</td>
+                  <td className="when-cell">
+                    <span className="when num">{schoolDatetime(item.submitted_at)}</span>
+                    <span className={`chip rchip is-${item.status}`}>{labels[item.status]}</span>
+                  </td>
+                  <td>
+                    <Link
+                      className="link-acc"
+                      to={`/homework?answer=${item.answer_id}&homework=${item.homework_id}`}
+                    >
+                      {openLabel(item.status)}
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
       {query.hasNextPage && (
-        <button
-          className="button button-secondary"
+        <Button
+          variant="ghost"
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
           {query.isFetchingNextPage ? 'Загружаем…' : 'Загрузить ещё'}
-        </button>
+        </Button>
       )}
     </div>
   );

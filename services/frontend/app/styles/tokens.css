@@ -1,106 +1,111 @@
 :root,
 [data-theme='dark'] {
-  /* Дизайн-система «Кварто» (рилс Filip & Philip, правило 60/30/10):
-     navy 60% — глубокая основа, fog 30% — туманный текст и панели, aqua 10% —
-     единственный яркий акцент: кнопки, ссылки, активные состояния. */
-  --canvas: #0d1a2b; /* navy: фон сайта */
-  --sidebar: #0f1d31; /* navy+1: шапка, панели */
-  --surface: #15233a; /* navy+2: карточки, поля */
-  --surface-dim: #111f33; /* navy+1.5: приглушённые зоны */
-  --surface-raised: #1a2a44; /* navy+3: всплывающие панели */
-  --text: #d9e2ef; /* fog: основной текст */
-  --muted: #8f9db3; /* fog dim: подписи и метки */
-  --faint: #5f6d84; /* fog faint: третьестепенное */
+  /* Дизайн-система «Графит» (тёмный премиум): графитовая основа,
+     бумажный белый текст и единственный янтарный акцент ≈10% площади.
+     Плоские панели, тонкие линии, крупные тонкие цифры, Manrope. */
+  --canvas: #111115; /* фон сайта */
+  --sidebar: #0b0b0e; /* левый рельс, затемнённые зоны */
+  --surface: #16161b; /* панели, поля */
+  --surface-dim: #141419; /* приглушённые зоны */
+  --surface-raised: #1a1a20; /* всплывающие панели */
+  --text: #e9e7e2; /* бумажный белый: основной текст */
+  --muted: #8f8c86; /* подписи и метки */
+  --faint: #837f79; /* третьестепенное, не ниже контраста 4.5:1 */
 
-  /* Aqua 10%: заливки кнопок и текст-акцент — раздельные яркости. */
-  --accent: #37e0d0; /* акцент-текст и метки на navy */
-  --accent-hover: #63e9db;
-  --accent-fill: #37e0d0; /* заливка основной кнопки */
-  --accent-fill-hover: #5ae9db;
-  --on-accent: #082730; /* текст на заливке aqua — глубокий navy */
-  --accent-soft: rgba(55, 224, 208, 0.12); /* выделение, выбор, ховер */
-  --accent-border: rgba(55, 224, 208, 0.35);
+  /* Янтарь: текст-акцент и заливка основной кнопки — раздельные яркости. */
+  --accent: #edbd7c;
+  --accent-hover: #f6d79c;
+  --accent-fill: #cfa04f;
+  --accent-fill-hover: #e0b264;
+  --on-accent: #1b1408; /* текст на янтарной заливке */
+  --accent-soft: rgba(237, 189, 124, 0.1);
+  --accent-border: rgba(237, 189, 124, 0.3);
 
-  /* Семантика статусов: тёмные подложки + светлые чернила. */
-  --peach: #1c2a3d; /* ожидание/возврат фон */
-  --danger: #ff7a70;
+  /* Семантика статусов: только ошибки и необратимое — красным,
+     остальное — нейтральные чипы и янтарные метки. */
+  --peach: #1a1a1f; /* ожидание/возврат: тёмная нейтральная подложка */
+  --danger: #ff8177;
   --danger-strong: #e5484d;
-  --danger-soft: rgba(229, 72, 77, 0.12);
-  --danger-border: rgba(229, 72, 77, 0.38);
-  --success: #4ade80;
-  --success-soft: rgba(74, 222, 128, 0.12);
-  --success-border: rgba(74, 222, 128, 0.35);
-  --warn: #e8b25a;
-  --warn-border: rgba(232, 178, 90, 0.35);
+  --danger-soft: rgba(255, 129, 119, 0.12);
+  --danger-border: rgba(255, 129, 119, 0.35);
+  --success: #8fd39b;
+  --success-soft: rgba(143, 211, 155, 0.12);
+  --success-border: rgba(143, 211, 155, 0.3);
+  --warn: #d9a44e;
+  --warn-border: rgba(217, 164, 78, 0.35);
   --return: #e59866; /* «вернули» */
 
-  --border: rgba(184, 197, 216, 0.16); /* fog-кромка карточек */
-  --border-inner: rgba(184, 197, 216, 0.1);
-  --radius: 14px;
-  --radius-lg: 20px;
-  --shadow-overlay: 0 16px 48px rgba(3, 10, 20, 0.55), 0 2px 8px rgba(3, 10, 20, 0.4);
-  --focus-ring: 0 0 0 3px rgba(55, 224, 208, 0.28);
+  --border: rgba(233, 231, 226, 0.12); /* кромка панелей */
+  --border-inner: rgba(233, 231, 226, 0.08);
+  --border-strong: rgba(233, 231, 226, 0.22); /* жёсткая кромка шапок и таблиц */
+  --radius: 6px;
+  --dur: 200ms;
+  --ease: cubic-bezier(0.25, 0.8, 0.3, 1);
+  --radius-lg: 8px;
+  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --focus-ring: 0 0 0 2px rgba(237, 189, 124, 0.45);
   --font-sans: 'Manrope', system-ui, sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
 
-  /* Предметные закладки: светлые чернила на navy. */
-  --subject-math: #6fa8ff;
-  --subject-russian: #e59866;
-  --subject-literature: #b49cff;
-  --subject-physics: #4ade80;
-  --subject-history: #e8c468;
-  --subject-nature: #4ade80;
-  --subject-language: #37e0d0;
-  --subject-default: #8f9db3;
+  /* Предметные закладки в «Графите» не цветные: различие — типографика. */
+  --subject-math: var(--text);
+  --subject-russian: var(--text);
+  --subject-literature: var(--text);
+  --subject-physics: var(--text);
+  --subject-history: var(--text);
+  --subject-nature: var(--text);
+  --subject-language: var(--text);
+  --subject-default: var(--muted);
 
   color-scheme: dark;
 }
 
-/* Светлая «туманная» тема: fog-бумага, navy-чернила, тот же aqua-акцент. */
+/* Светлая тема «Графит»: бумага и графит, тот же янтарный акцент. */
 [data-theme='light'] {
-  --canvas: #e7edf4;
-  --sidebar: #eff3f9;
-  --surface: #f7f9fc;
-  --surface-dim: #edf1f7;
-  --surface-raised: #ffffff;
-  --text: #15233a;
-  --muted: #56637a;
-  --faint: #8794a9;
+  --canvas: #eceae4;
+  --sidebar: #e4e1da;
+  --surface: #f4f2ec;
+  --surface-dim: #eeece6;
+  --surface-raised: #fbfaf7;
+  --text: #17171b;
+  --muted: #56534e;
+  --faint: #767369;
 
-  /* На светлом фоне aqua-текст темнее, заливка — та же яркая. */
-  --accent: #0b8e81;
-  --accent-hover: #0aa393;
-  --accent-fill: #37e0d0;
-  --accent-fill-hover: #5ae9db;
-  --on-accent: #082730;
-  --accent-soft: rgba(11, 142, 129, 0.1);
-  --accent-border: rgba(11, 142, 129, 0.3);
+  /* На светлом фоне янтарный текст темнее, заливка — та же. */
+  --accent: #7c621e;
+  --accent-hover: #6d5518;
+  --accent-fill: #cfa04f;
+  --accent-fill-hover: #e0b264;
+  --on-accent: #1b1408;
+  --accent-soft: rgba(124, 98, 30, 0.08);
+  --accent-border: rgba(124, 98, 30, 0.3);
 
-  --peach: #f2e7d4;
+  --peach: #e9e2d4;
   --danger: #c53030;
   --danger-strong: #c53030;
-  --danger-soft: #fbeaea;
-  --danger-border: rgba(197, 48, 48, 0.25);
-  --success: #17784a;
-  --success-soft: #e7f4ec;
-  --success-border: rgba(23, 120, 74, 0.25);
-  --warn: #96690f;
-  --warn-border: rgba(150, 105, 15, 0.3);
-  --return: #b06a2e;
+  --danger-soft: #f7e7e6;
+  --danger-border: rgba(197, 48, 48, 0.3);
+  --success: #217a47;
+  --success-soft: #e3efe6;
+  --success-border: rgba(33, 122, 71, 0.3);
+  --warn: #7c621e;
+  --warn-border: rgba(124, 98, 30, 0.35);
+  --return: #a05a24;
 
-  --border: #c9d3e0;
-  --border-inner: #d9e1eb;
-  --shadow-overlay: 0 2px 8px rgba(21, 35, 58, 0.08), 0 1px 2px rgba(21, 35, 58, 0.05);
-  --focus-ring: 0 0 0 3px rgba(11, 142, 129, 0.22);
+  --border: #c9c4ba;
+  --border-inner: #dad6cc;
+  --border-strong: #b3ada1;
+  --shadow-overlay: 0 2px 8px rgba(23, 23, 27, 0.1), 0 1px 2px rgba(23, 23, 27, 0.06);
+  --focus-ring: 0 0 0 2px rgba(124, 98, 30, 0.35);
 
-  --subject-math: #2b6cb0;
-  --subject-russian: #b05521;
-  --subject-literature: #6b46c1;
-  --subject-physics: #2f855a;
-  --subject-history: #975a16;
-  --subject-nature: #2f855a;
-  --subject-language: #0b8e81;
-  --subject-default: #56637a;
+  --subject-math: var(--text);
+  --subject-russian: var(--text);
+  --subject-literature: var(--text);
+  --subject-physics: var(--text);
+  --subject-history: var(--text);
+  --subject-nature: var(--text);
+  --subject-language: var(--text);
+  --subject-default: var(--muted);
 
   color-scheme: light;
 }

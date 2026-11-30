@@ -1,21 +1,31 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FileImage, FileSpreadsheet, FileText, File as FileIcon, Presentation } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
 import { explainError } from '../../lib/api/errors';
 import type { HomeworkApi, HomeworkFile } from './api';
 
-function fileIcon(file: HomeworkFile): ReactNode {
-  const type = file.content_type;
-  if (type.startsWith('image/')) return <FileImage size={20} aria-hidden="true" />;
-  if (type.includes('spreadsheet')) return <FileSpreadsheet size={20} aria-hidden="true" />;
-  if (type.includes('presentation')) return <Presentation size={20} aria-hidden="true" />;
-  if (type === 'application/pdf' || type.startsWith('text/'))
-    return <FileText size={20} aria-hidden="true" />;
-  return <FileIcon size={20} aria-hidden="true" />;
-}
+/** Линейная иконка документа «Графит» (макеты ink-redesign, stroke 1.75, round). */
+export const DOC_ICON = (
+  <svg
+    className="file-ic"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+    <path d="M14 2v6h6" />
+    <path d="M9 13h6" />
+    <path d="M9 17h6" />
+  </svg>
+);
 
-function fileSize(bytes: number): string {
+export function fileSize(bytes: number): string {
   return bytes >= 1048576
     ? `${(bytes / 1048576).toFixed(1)} МиБ`
     : `${Math.max(1, Math.ceil(bytes / 1024))} КиБ`;
@@ -30,8 +40,8 @@ export function HomeworkFiles({
 }: {
   files: HomeworkFile[];
   api: HomeworkApi;
-  busy?: boolean;
   onRetry?: (file: HomeworkFile, selected: File) => Promise<void>;
+  busy?: boolean;
 }) {
   const [selected, setSelected] = useState<Record<number, File>>({});
   const [downloading, setDownloading] = useState(false);
@@ -64,29 +74,32 @@ export function HomeworkFiles({
   }
 
   return (
-    <div className="homework-files" aria-label="Файлы задания">
+    <div className="file-list" aria-label="Файлы задания">
       {error && <Alert tone="error">{error}</Alert>}
       {files.map((file) => (
         <div
-          className={`homework-file-row${file.upload_status === 'pending' ? ' is-pending' : ''}`}
+          className={`file-row${file.upload_status === 'pending' ? ' is-pending' : ''}`}
           key={file.id}
         >
-          <span className="homework-file-icon" aria-hidden="true">
-            {fileIcon(file)}
-          </span>
-          <div className="homework-file-info">
-            <strong>{file.file_name}</strong>
-            <p>
+          {DOC_ICON}
+          <div className="file-info">
+            <span className="f-name">{file.file_name}</span>
+            <span className="f-meta num">
               {fileSize(file.size_bytes)} ·{' '}
               {file.upload_status === 'ready' ? 'Готов к скачиванию' : 'Ещё не загружен'}
-            </p>
+            </span>
           </div>
           {file.upload_status === 'ready' ? (
-            <Button variant="secondary" disabled={downloading} onClick={() => void download(file)}>
+            <Button
+              variant="secondary"
+              className="file-dl"
+              disabled={downloading}
+              onClick={() => void download(file)}
+            >
               Скачать {file.file_name}
             </Button>
           ) : (
-            <div className="homework-file-retry">
+            <div className="file-retry">
               <p>Текст задания доступен. Вложение пока недоступно.</p>
               {onRetry && (
                 <>

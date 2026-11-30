@@ -208,7 +208,7 @@ test('one click: текст и частичный успех, reload, ручна
     });
   state.student();
   await page.goto('/homework/42');
-  await expect(page.getByRole('heading', { name: 'Материалы к заданию' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Материалы учителя' })).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Скачать one.txt', exact: true }).click();
   expect((await download).suggestedFilename()).toBe('one.txt');

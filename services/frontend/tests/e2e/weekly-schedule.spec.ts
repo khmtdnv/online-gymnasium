@@ -143,6 +143,6 @@ test('UI mock: неделя, мобильный день, урок и ДЗ с п
   await expect(page.getByRole('tab', { name: /пн\s*19/i })).toBeVisible();
   role = 'teacher';
   await page.goto('/lessons/501');
-  await expect(page.getByRole('heading', { name: 'Урок и домашние задания' })).toBeVisible();
-  await expect(page.getByText(/Математика · 7А/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Математика', exact: true })).toBeVisible();
+  await expect(page.getByText('7А', { exact: true }).first()).toBeVisible();
 });
