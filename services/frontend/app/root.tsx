@@ -7,6 +7,7 @@ import './styles/gf-schedule.css';
 import './styles/gf-homework.css';
 import './styles/gf-teacher.css';
 import './styles/gf-diary.css';
+import './styles/gf-billing.css';
 import './styles/gf-misc.css';
 import './styles/gf-ops.css';
 import { BrowserProviders } from './features/auth/session-context';

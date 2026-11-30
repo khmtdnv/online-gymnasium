@@ -1,0 +1,298 @@
+/* ============================================================
+   Графит — оплата: текущий счёт, история платежей, реестр.
+   ============================================================ */
+
+.billing-page .page-head {
+  margin-bottom: 8px;
+}
+.billing-page .alert {
+  margin-top: 14px;
+}
+
+/* --- Текущий счёт: панель как .focus --- */
+.bill {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--surface);
+}
+.bill-sum {
+  border-right: 1px solid var(--border);
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(233, 231, 226, 0.03);
+}
+.bill-sum b {
+  font-size: 38px;
+  font-weight: 200;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.bill-sub {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--muted);
+}
+.bill-sum small {
+  font-size: 12px;
+  color: var(--faint);
+}
+.bill-body {
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  justify-content: center;
+  min-width: 0;
+}
+.bill-fields {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.bill-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-width: 0;
+}
+.bill-field select,
+.bill-field .input {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  min-width: 180px;
+  max-width: 100%;
+}
+.bill-summary {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.bill-summary .s-block {
+  border-bottom: none;
+  padding: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.bill-summary .s-block b {
+  font-size: 15px;
+}
+.bill-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.bill-actions small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.billing-resume {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.billing-resume p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+/* --- Результат последней операции --- */
+.billing-result {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.billing-result-line {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* --- История платежей --- */
+.billing-history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.billing-history-head h2 {
+  margin: 0;
+}
+.billing-history-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.billing-tabs {
+  margin-top: 22px;
+}
+.billing-filters-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* --- Строка реестра --- */
+.billing-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  gap: 8px 22px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.billing-row-details {
+  min-width: 0;
+}
+.billing-row-details h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.billing-row-details p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.billing-row-hint {
+  margin-top: 6px;
+  color: var(--faint);
+}
+.billing-row-amount {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.billing-payment-status.is-succeeded {
+  color: var(--text);
+}
+.billing-payment-status.is-canceled,
+.billing-payment-status.is-refunded {
+  color: var(--faint);
+}
+.billing-row-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.billing-reconcile {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.billing-reconcile label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex: 0 1 320px;
+  min-width: 0;
+}
+.billing-reconcile .input {
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.billing-refund {
+  grid-column: 1 / -1;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+.billing-refund p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.billing-refund-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.billing-pagination {
+  display: flex;
+  gap: 10px;
+  padding-top: 20px;
+}
+
+/* --- Адаптив --- */
+@media (max-width: 860px) {
+  .bill {
+    grid-template-columns: 1fr;
+  }
+  .bill-sum {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .bill-summary {
+    gap: 28px;
+  }
+}
+@media (max-width: 620px) {
+  .bill-body {
+    padding: 18px 16px;
+  }
+  .bill-field,
+  .bill-field select,
+  .bill-field .input {
+    width: 100%;
+    max-width: none;
+  }
+  .billing-row {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .billing-row-amount {
+    grid-column: 1 / 2;
+    grid-row: 1;
+  }
+  .billing-payment-status {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .billing-row-details {
+    grid-column: 1 / -1;
+  }
+  .billing-history-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

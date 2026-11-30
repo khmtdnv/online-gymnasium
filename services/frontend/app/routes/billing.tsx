@@ -1,17 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import {
-  ArrowRight,
-  CalendarClock,
-  CircleCheck,
-  FileText,
-  HelpCircle,
-  LoaderCircle,
-  RotateCcw,
-  XCircle,
-} from 'lucide-react';
-import { PageHeader } from '../components/page-header';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -33,17 +22,6 @@ export const labels = {
 } as const;
 
 type Status = keyof typeof labels;
-
-/** Иконка состояния внутри чипа: индикатор для «в процессе», знак для остальных. */
-const statusIcons: Record<Status, typeof CircleCheck> = {
-  creating: LoaderCircle,
-  pending: CircleCheck,
-  succeeded: CircleCheck,
-  canceled: XCircle,
-  unknown: LoaderCircle,
-  manual_review: HelpCircle,
-  refunded: RotateCcw,
-};
 
 const money = (value: number) =>
   new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(value / 100);
@@ -184,12 +162,14 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
     }
   };
   return (
-    <div className="workspace-page billing-page">
-      <PageHeader
-        title="Оплата обучения и расчёты"
-        eyebrow="Личный кабинет · Оплата обучения"
-        description="Оплата за учебную четверть и история платежей."
-      />
+    <div className="billing-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Личный кабинет · Оплата обучения</span>
+          <h1 className="page-title">Оплата обучения и расчёты</h1>
+          <p className="page-sub">Оплата за учебную четверть и история платежей.</p>
+        </div>
+      </header>
       <Alert>
         Только тестовый магазин ЮKassa. Настоящих списаний нет. Возвращение с платёжной страницы
         само по себе не подтверждает оплату.
@@ -207,168 +187,158 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
         </Alert>
       )}
       {!admin && (
-        <section className="card form-grid billing-form billing-invoice">
-          <div className="billing-invoice-head">
-            <div className="billing-form-heading">
-              <span className="workspace-kicker">Учебное начисление</span>
-              <h2>Оплата за четверть</h2>
-              <p>
-                {parent
-                  ? 'Выберите ученика и период, чтобы проверить счёт.'
-                  : 'Выберите период, чтобы проверить счёт.'}
-              </p>
-            </div>
-            <span className="billing-deadline">
-              <CalendarClock size={15} aria-hidden="true" />
-              {quarterNames[quarter](year)}
-            </span>
-          </div>
-          {parent && (
-            <label>
-              Ученик
-              <select
-                value={student}
-                disabled={busy}
-                onChange={(event) => {
-                  setSelection(event.target.value);
-                  setOffset(0);
-                  setLatest(null);
-                }}
-              >
-                {(students.data ?? []).map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {parent && students.isPending && <p role="status">Загружаем учеников…</p>}
-          {parent && students.error && <Alert tone="error">{explainError(students.error)}</Alert>}
-          {parent && students.data?.length === 0 && <p>Нет связанных учеников для оплаты.</p>}
-          <label>
-            Начало учебного года
-            <Input
-              type="number"
-              min="2020"
-              max="2099"
-              value={year}
-              disabled={busy}
-              onChange={(event) => {
-                setYear(Number(event.target.value));
-                setLatest(null);
-              }}
-            />
-          </label>
-          <label>
-            Учебная четверть
-            <select
-              value={quarter}
-              disabled={busy}
-              onChange={(event) => {
-                setQuarter(event.target.value);
-                setLatest(null);
-              }}
-            >
-              {Object.entries(quarterNames).map(([value, name]) => (
-                <option key={value} value={value}>
-                  {name(year)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="billing-summary">
-            <div>
-              <span>Стоимость четверти</span>
-              <strong>
+        <section className="sec" aria-label="Текущий счёт">
+          <h2 className="label">Текущий счёт</h2>
+          <div className="bill">
+            <div className="bill-sum">
+              <b className="num">
                 {config.data
                   ? money(selectedOrder?.amount_kopecks ?? config.data.quarter_price_kopecks)
                   : 'Загружаем…'}
-              </strong>
+              </b>
+              <span className="bill-sub num">{quarterNames[quarter](year)}</span>
               <small>НДС не облагается</small>
             </div>
-            <div>
-              <span>Оплатить до начала четверти</span>
-              <strong>{dueDate}</strong>
-              <small>по московскому времени</small>
-            </div>
-            <div>
-              <span>Состояние счёта</span>
-              <strong role="status">
-                {orders.isPending || orders.isFetching
-                  ? 'Проверяем счёт…'
-                  : orders.isError || offset !== 0
-                    ? 'Состояние счёта недоступно'
-                    : !selectedOrder
-                      ? 'Счёт ещё не создан'
-                      : selectedOrder.status === 'paid'
-                        ? 'Счёт оплачен'
-                        : selectedOrder.status === 'refunded'
-                          ? 'Оплата возвращена'
-                          : 'Счёт выставлен, ожидает оплаты'}
-              </strong>
+            <div className="bill-body">
+              {parent && (
+                <label className="bill-field">
+                  Ученик
+                  <select
+                    value={student}
+                    disabled={busy}
+                    onChange={(event) => {
+                      setSelection(event.target.value);
+                      setOffset(0);
+                      setLatest(null);
+                    }}
+                  >
+                    {(students.data ?? []).map((row) => (
+                      <option key={row.id} value={row.id}>
+                        {row.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {parent && students.isPending && <p role="status">Загружаем учеников…</p>}
+              {parent && students.error && <Alert tone="error">{explainError(students.error)}</Alert>}
+              {parent && students.data?.length === 0 && <p>Нет связанных учеников для оплаты.</p>}
+              <div className="bill-fields">
+                <label className="bill-field">
+                  Начало учебного года
+                  <Input
+                    type="number"
+                    min="2020"
+                    max="2099"
+                    value={year}
+                    disabled={busy}
+                    onChange={(event) => {
+                      setYear(Number(event.target.value));
+                      setLatest(null);
+                    }}
+                  />
+                </label>
+                <label className="bill-field">
+                  Учебная четверть
+                  <select
+                    value={quarter}
+                    disabled={busy}
+                    onChange={(event) => {
+                      setQuarter(event.target.value);
+                      setLatest(null);
+                    }}
+                  >
+                    {Object.entries(quarterNames).map(([value, name]) => (
+                      <option key={value} value={value}>
+                        {name(year)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="bill-summary">
+                <div className="s-block">
+                  <span className="label">Оплатить до начала четверти</span>
+                  <b className="num">{dueDate}</b>
+                  <small>по московскому времени</small>
+                </div>
+                <div className="s-block">
+                  <span className="label">Состояние счёта</span>
+                  <b role="status">
+                    {orders.isPending || orders.isFetching
+                      ? 'Проверяем счёт…'
+                      : orders.isError || offset !== 0
+                        ? 'Состояние счёта недоступно'
+                        : !selectedOrder
+                          ? 'Счёт ещё не создан'
+                          : selectedOrder.status === 'paid'
+                            ? 'Счёт оплачен'
+                            : selectedOrder.status === 'refunded'
+                              ? 'Оплата возвращена'
+                              : 'Счёт выставлен, ожидает оплаты'}
+                  </b>
+                </div>
+              </div>
+              {selectedOrder?.payment?.status === 'pending' &&
+                selectedOrder.payment.confirmation_url && (
+                  <div className="billing-resume">
+                    <p>
+                      Для этой четверти уже создан платёж. Продолжите оплату или проверьте её статус
+                      в истории ниже.
+                    </p>
+                    <a
+                      className="button button-primary"
+                      href={selectedOrder.payment.confirmation_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Продолжить оплату в ЮKassa
+                    </a>
+                  </div>
+                )}
+              {!(
+                selectedOrder?.payment?.status === 'pending' && selectedOrder.payment.confirmation_url
+              ) && (
+                <div className="bill-actions">
+                  <Button
+                    disabled={
+                      busy ||
+                      !student ||
+                      !/^\d{4}-\d{2}$/.test(month) ||
+                      year < 2020 ||
+                      year > 2099 ||
+                      !config.data?.configured ||
+                      !orders.isSuccess ||
+                      offset !== 0 ||
+                      (!!selectedOrder?.payment &&
+                        !['canceled', 'refunded'].includes(selectedOrder.payment.status))
+                    }
+                    onClick={() => {
+                      const name = `${student}:${month}`;
+                      void run(async () => {
+                        const result = await billing.start(
+                          student,
+                          month + '-01',
+                          keyFor(name),
+                          'quarter',
+                        );
+                        if (['canceled', 'refunded'].includes(result.status)) keys.current.delete(name);
+                        return result;
+                      });
+                    }}
+                  >
+                    Перейти к оплате четверти
+                  </Button>
+                  <small>ЮKassa · тестовый режим: реальные списания не проходят</small>
+                </div>
+              )}
             </div>
           </div>
-          {selectedOrder?.payment?.status === 'pending' &&
-            selectedOrder.payment.confirmation_url && (
-              <div className="billing-resume">
-                <p>
-                  Для этой четверти уже создан платёж. Продолжите оплату или проверьте её статус в
-                  истории ниже.
-                </p>
-                <a
-                  className="button button-primary"
-                  href={selectedOrder.payment.confirmation_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Продолжить оплату в ЮKassa
-                </a>
-              </div>
-            )}
-          {!(
-            selectedOrder?.payment?.status === 'pending' && selectedOrder.payment.confirmation_url
-          ) && (
-            <div className="billing-cta">
-              <Button
-                disabled={
-                  busy ||
-                  !student ||
-                  !/^\d{4}-\d{2}$/.test(month) ||
-                  year < 2020 ||
-                  year > 2099 ||
-                  !config.data?.configured ||
-                  !orders.isSuccess ||
-                  offset !== 0 ||
-                  (!!selectedOrder?.payment &&
-                    !['canceled', 'refunded'].includes(selectedOrder.payment.status))
-                }
-                onClick={() => {
-                  const name = `${student}:${month}`;
-                  void run(async () => {
-                    const result = await billing.start(
-                      student,
-                      month + '-01',
-                      keyFor(name),
-                      'quarter',
-                    );
-                    if (['canceled', 'refunded'].includes(result.status)) keys.current.delete(name);
-                    return result;
-                  });
-                }}
-              >
-                Перейти к оплате четверти
-              </Button>
-              <p className="billing-cta-note">
-                Переход на защищённый шлюз ЮKassa. Тестовый режим: реальные списания не проходят.
-              </p>
-            </div>
-          )}
         </section>
       )}
       {latest && (
-        <section className="card billing-result">
-          <p role="status">
+        <section className="sec billing-result" aria-label="Результат операции">
+          <p className="billing-result-line" role="status">
             Платёж №{latest.id}: {labels[latest.status]}
           </p>
           {latest.confirmation_url && latest.status === 'pending' && (
@@ -383,15 +353,12 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
           )}
         </section>
       )}
-      <section className="card billing-history">
-        <div className="billing-history-header">
-          <div className="billing-history-heading">
-            <span className="workspace-kicker">Реестр операций</span>
-            <h2>История платежей</h2>
-          </div>
+      <section className="sec" aria-label="История платежей">
+        <div className="billing-history-head">
+          <h2 className="label">История платежей</h2>
           <div className="billing-history-tools">
             {page.isSuccess && rows.length > 0 && (
-              <span className="billing-count">{rows.length} операций на странице</span>
+              <span className="label num billing-count">{rows.length} операций на странице</span>
             )}
             <Button
               variant="secondary"
@@ -404,12 +371,12 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
             </Button>
           </div>
         </div>
-        <div className="billing-filters" role="group" aria-label="Фильтр статусов">
+        <div className="tabs billing-tabs" role="group" aria-label="Фильтр статусов">
           {statusFilters.map((item) => (
             <button
               key={item.id}
               type="button"
-              className="billing-filter-chip"
+              className={`tab${filter === item.id ? ' is-on' : ''}`}
               aria-pressed={filter === item.id}
               disabled={busy}
               onClick={() => setFilter(item.id)}
@@ -417,8 +384,8 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
               {item.label}
             </button>
           ))}
-          <span className="billing-filters-note">фильтр по загруженной странице</span>
         </div>
+        <p className="billing-filters-note">фильтр по загруженной странице</p>
         {page.isPending && <p role="status">Загружаем историю…</p>}
         {page.error && <Alert tone="error">{explainError(page.error)}</Alert>}
         {page.isSuccess && rows.length === 0 && <p>Платежей пока нет.</p>}
@@ -454,18 +421,18 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
         ))}
         <div className="billing-pagination">
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={busy || offset === 0}
             onClick={() => setOffset(Math.max(0, offset - 50))}
           >
-            Назад
+            ← Назад
           </Button>
           <Button
-            variant="secondary"
+            variant="ghost"
             disabled={busy || !page.isSuccess || page.data.length < 50}
             onClick={() => setOffset(offset + 50)}
           >
-            Дальше
+            Дальше →
           </Button>
         </div>
       </section>
@@ -501,7 +468,6 @@ function PaymentRow({
   onRefund: () => void;
   onReconcile: () => void;
 }) {
-  const Icon = statusIcons[payment.status];
   const inFlight = payment.status === 'creating' || payment.status === 'unknown';
   const hints: Partial<Record<Status, string>> = {
     canceled: admin
@@ -514,8 +480,8 @@ function PaymentRow({
   };
   const hint = hints[payment.status];
   return (
-    <article className="billing-payment billing-row" data-status={payment.status}>
-      <div className="billing-payment-details billing-row-details">
+    <article className="billing-row" data-status={payment.status}>
+      <div className="billing-row-details">
         <h3>{periodLabel(payment)}</h3>
         <p>
           Платёж №{payment.id} · {utcDateTime(payment.created_at)}
@@ -524,14 +490,13 @@ function PaymentRow({
         {payment.refund_status && <p>Возврат: {labels[payment.refund_status]}</p>}
         {hint && <p className="billing-row-hint">{hint}</p>}
       </div>
-      <strong className="billing-payment-amount billing-row-amount">
-        {money(payment.amount_kopecks)}
-      </strong>
-      <span className={`billing-payment-status billing-payment-status--${payment.status}`}>
-        <Icon size={13} className={inFlight ? 'spinner' : undefined} aria-hidden="true" />
+      <strong className="billing-row-amount num">{money(payment.amount_kopecks)}</strong>
+      <span
+        className={`billing-payment-status chip${inFlight ? ' live' : ''} is-${payment.status}`}
+      >
         {labels[payment.status]}
       </span>
-      <div className="billing-payment-actions billing-row-actions">
+      <div className="billing-row-actions">
         {payment.confirmation_url && payment.status === 'pending' && (
           <a
             className="button button-primary"
@@ -540,7 +505,6 @@ function PaymentRow({
             rel="noopener noreferrer"
           >
             Оплатить в ЮKassa
-            <ArrowRight size={15} aria-hidden="true" />
           </a>
         )}
         {admin && payment.status === 'succeeded' && !payment.refund_status && (
@@ -548,7 +512,6 @@ function PaymentRow({
             className="button button-secondary"
             to={`/documents?type=receipt&payment=${payment.id}`}
           >
-            <FileText size={15} aria-hidden="true" />
             Квитанция PDF
           </Link>
         )}
@@ -566,29 +529,33 @@ function PaymentRow({
         )}
       </div>
       {admin && payment.status === 'manual_review' && (
-        <label>
-          UUID платежа из тестового кабинета
-          <Input
-            value={providerId}
-            placeholder="00000000-0000-0000-0000-000000000000"
-            onChange={(event) => onProviderId(event.target.value)}
-          />
+        <div className="billing-reconcile">
+          <label>
+            UUID платежа из тестового кабинета
+            <Input
+              value={providerId}
+              placeholder="00000000-0000-0000-0000-000000000000"
+              onChange={(event) => onProviderId(event.target.value)}
+            />
+          </label>
           <Button disabled={busy || !providerId} onClick={onReconcile}>
             Сверить платёж
           </Button>
-        </label>
+        </div>
       )}
       {refundOpen && (
-        <div role="group" aria-label="Подтверждение возврата">
+        <div className="billing-refund" role="group" aria-label="Подтверждение возврата">
           <p>
             Вернуть всю сумму {money(payment.amount_kopecks)}? Частичный возврат не поддерживается.
           </p>
-          <Button variant="danger" disabled={busy} onClick={onRefund}>
-            Подтвердить полный возврат
-          </Button>
-          <Button variant="secondary" disabled={busy} onClick={onRefundCancel}>
-            Отмена
-          </Button>
+          <div className="billing-refund-actions">
+            <Button variant="danger" disabled={busy} onClick={onRefund}>
+              Подтвердить полный возврат
+            </Button>
+            <Button variant="secondary" disabled={busy} onClick={onRefundCancel}>
+              Отмена
+            </Button>
+          </div>
         </div>
       )}
     </article>

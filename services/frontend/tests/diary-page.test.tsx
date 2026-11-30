@@ -159,11 +159,11 @@ describe('страница дневника', () => {
   it('навигация по неделям передаёт новый понедельник и возврат к якорной', async () => {
     const { getDiaryWeek } = setup();
     await screen.findByTestId('diary-grid');
-    await userEvent.click(screen.getByRole('button', { name: 'Следующая →' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Следующая неделя' }));
     await waitFor(() =>
       expect(getDiaryWeek).toHaveBeenLastCalledWith('2026-11-23', undefined, expect.anything()),
     );
-    await userEvent.click(screen.getByRole('button', { name: '← Предыдущая' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Предыдущая неделя' }));
     await waitFor(() =>
       expect(getDiaryWeek).toHaveBeenLastCalledWith('2026-11-16', undefined, expect.anything()),
     );

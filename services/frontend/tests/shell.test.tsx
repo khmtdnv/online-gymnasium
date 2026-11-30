@@ -16,6 +16,6 @@ it('показывает название продукта и не выдумы�
     </MemoryRouter>,
   );
   expect(screen.getByRole('heading', { name: /онлайн-гимназия/i })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Расписание' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Расписание/ })).toBeInTheDocument();
   expect(screen.queryByText(/всего учеников/i)).not.toBeInTheDocument();
 });
