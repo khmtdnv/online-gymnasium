@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:Неделя, empty:Нет оценок">
+<title>Дневник · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* Экран «Дневник»: неделя с уроками и отметками, сводка четверти. */
+  .week { display: flex; align-items: center; gap: 14px; padding-bottom: 4px; }
+  .week-arrow {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--muted);
+    padding: 8px 4px;
+    min-width: 32px;
+    text-align: center;
+    transition: color var(--dur) var(--ease);
+  }
+  .week-arrow:hover { color: var(--ink); }
+  .week-range { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+
+  .diary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 40px;
+    margin-top: 34px;
+    align-items: start;
+  }
+
+  .day { margin-top: 36px; }
+  .day:first-child { margin-top: 0; }
+  .day-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .today {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--acc);
+  }
+  .today i { width: 5px; height: 5px; border-radius: 50%; background: var(--acc-deep); }
+
+  .lesson {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr) max-content;
+    gap: 4px 18px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .l-subject { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .l-hw { font-size: 14px; color: var(--muted); }
+  .l-mark { text-align: right; }
+  .l-mark b { font-size: 20px; font-weight: 700; }
+  .l-mark b.na { color: var(--muted); }
+  .l-mark .marks { display: inline-flex; gap: 8px; }
+  .lesson.is-canceled .l-subject {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(233, 231, 226, 0.4);
+  }
+  .no-lessons { padding: 14px 0 4px; font-size: 14px; color: var(--muted); }
+
+  .summary { border-left: 1px solid var(--line); padding-left: 28px; }
+  .summary h2 { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; }
+  .avg .label { display: block; margin-bottom: 8px; }
+  .avg b { display: block; font-size: 44px; font-weight: 200; line-height: 1.2; letter-spacing: 0.01em; }
+  .legend { list-style: none; margin-top: 24px; }
+  .legend li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .legend b { font-weight: 600; }
+  .misses { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .misses b { font-weight: 600; }
+
+  .empty { display: none; padding: 48px 0 4px; font-size: 16px; color: var(--muted); }
+  [data-state='empty'] .day { display: none; }
+  [data-state='empty'] .empty { display: block; }
+
+  @media (max-width: 1080px) {
+    .diary-grid { grid-template-columns: 1fr; }
+    .summary { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
+  }
+  @media (max-width: 620px) {
+    .lesson { grid-template-columns: minmax(0, 1fr) max-content; row-gap: 4px; }
+    .l-subject { grid-column: 1; grid-row: 1; }
+    .l-mark { grid-column: 2; grid-row: 1; }
+    .l-hw { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <c-rail active="diary" role="student" />
+
+  <main class="content">
+    <header class="page-head">
+      <div>
+        <span class="label page-kicker num">7А · II четверть</span>
+        <h1 class="page-title">Дневник</h1>
+      </div>
+      <div class="page-side">
+        <nav class="week" aria-label="Переключение недели">
+          <a class="week-arrow" href="#" aria-label="Предыдущая неделя">‹</a>
+          <span class="week-range num">30.11 — 06.12</span>
+          <a class="week-arrow" href="#" aria-label="Следующая неделя">›</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="diary-grid">
+      <section class="days" aria-label="Учебная неделя">
+        <div class="day">
+          <div class="day-head">
+            <span class="label num">Пн · 30.11</span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Математика</span>
+            <span class="l-hw">§ 14, № 118–120</span>
+            <span class="l-mark"><b class="num">5</b></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Русский язык</span>
+            <span class="l-hw">упр. 210</span>
+            <span class="l-mark"><span class="marks"><b class="num">5</b><b class="num">4</b><b class="num">5</b></span></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Английский язык</span>
+            <span class="l-hw">у. 12, с. 52</span>
+            <span class="l-mark"><b class="num na">н</b></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Физика</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"><b class="num">4</b></span>
+          </div>
+        </div>
+
+        <div class="day">
+          <div class="day-head">
+            <span class="label num">Вт · 01.12</span>
+            <span class="today"><i aria-hidden="true"></i>Сегодня</span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Математика</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"><b class="num">4</b></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Русский язык</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"><span class="chip live">Сейчас идёт</span></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Литература</span>
+            <span class="l-hw">§ 12, вопр. 1–5</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">История</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Физика</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson is-canceled">
+            <span class="l-subject">Английский язык</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"><span class="chip">Отменён</span></span>
+          </div>
+        </div>
+
+        <div class="day">
+          <div class="day-head">
+            <span class="label num">Ср · 02.12</span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Математика</span>
+            <span class="l-hw">§ 15, задачи 3–7</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Русский язык</span>
+            <span class="l-hw">упр. 214–217</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Английский язык</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+        </div>
+
+        <div class="day">
+          <div class="day-head">
+            <span class="label num">Чт · 03.12</span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Математика</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">История</span>
+            <span class="l-hw">§ 8, вопр. 2–4</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Английский язык</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Физика</span>
+            <span class="l-hw">конспект § 4</span>
+            <span class="l-mark"></span>
+          </div>
+        </div>
+
+        <div class="day">
+          <div class="day-head">
+            <span class="label num">Пт · 04.12</span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Математика</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Русский язык</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+          <div class="lesson">
+            <span class="l-subject">Английский язык</span>
+            <span class="l-hw">—</span>
+            <span class="l-mark"></span>
+          </div>
+        </div>
+
+        <div class="day">
+          <div class="day-head">
+            <span class="label num">Сб · 05.12</span>
+          </div>
+          <p class="no-lessons">Уроков нет</p>
+        </div>
+
+        <p class="empty">На этой неделе оценок нет</p>
+      </section>
+
+      <aside class="summary" aria-label="Сводка четверти">
+        <h2>Сводка четверти</h2>
+        <div class="avg">
+          <span class="label">Средний балл</span>
+          <b class="num">4,6</b>
+        </div>
+        <ul class="legend">
+          <li><span>Отлично</span><b class="num">12</b></li>
+          <li><span>Хорошо</span><b class="num">9</b></li>
+          <li><span>Удовлетворительно</span><b class="num">3</b></li>
+        </ul>
+        <p class="misses">Пропуски: <b class="num">2</b> (уважительная <b class="num">1</b>)</p>
+        <a class="link-acc" href="billing.html">Оплата и биллинг →</a>
+      </aside>
+    </div>
+
+    <footer class="content-footer">
+      <span>Онлайн-гимназия — единый портал академического сопровождения</span>
+      <span><a href="notifications.html">Уведомления</a> · <a href="profile.html">Профиль</a></span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

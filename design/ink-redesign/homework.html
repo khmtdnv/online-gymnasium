@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:Задания, empty:Нет заданий">
+<title>Домашние задания · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* Экран «Домашние задания»: фильтры-вкладки, группы по датам, строки-реестр. */
+  /* вкладки .tabs/.tab — общие стили в app.css */
+
+  .groups { margin-top: 30px; }
+  .group + .group { margin-top: 30px; }
+  .g-date { display: block; padding-bottom: 10px; border-bottom: 1px solid var(--line-strong); }
+
+  .hw {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr) max-content;
+    gap: 4px 18px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background var(--dur) var(--ease);
+  }
+  .hw:hover { background: rgba(233, 231, 226, 0.03); }
+  .hw-subject { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; transition: color var(--dur) var(--ease); }
+  .hw:hover .hw-subject { color: var(--acc); }
+  .hw-desc { font-size: 14px; color: var(--muted); }
+  .hw-side { display: flex; align-items: baseline; gap: 12px; justify-self: end; }
+  .hw-due { font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .hw-due.urgent { color: var(--acc); }
+  .hw.is-past .hw-subject, .hw.is-past .hw-due { color: var(--muted); }
+  .hw.is-past:hover .hw-subject { color: var(--muted); }
+
+  .list-foot {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .shown { font-size: 12px; color: var(--faint); }
+  .pg { display: flex; align-items: center; gap: 2px; }
+  .pg-cur {
+    display: inline-block;
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--acc);
+  }
+  .pg a {
+    display: inline-block;
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color var(--dur) var(--ease);
+  }
+  .pg a:hover { color: var(--ink); }
+
+  .empty { display: none; padding: 52px 0 4px; }
+  .empty p { font-size: 16px; color: var(--muted); }
+  [data-state='empty'] .tabs,
+  [data-state='empty'] .groups,
+  [data-state='empty'] .list-foot { display: none; }
+  [data-state='empty'] .empty { display: block; }
+
+  @media (max-width: 620px) {
+    .hw { grid-template-columns: minmax(0, 1fr) max-content; row-gap: 5px; }
+    .hw-subject { grid-column: 1; grid-row: 1; }
+    .hw-side { grid-column: 2; grid-row: 1; }
+    .hw-desc { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <c-rail active="homework" role="student" />
+
+  <main class="content">
+    <header class="page-head">
+      <div>
+        <span class="label page-kicker num">II четверть · 12 заданий</span>
+        <h1 class="page-title">Домашние задания</h1>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Фильтр по статусу">
+      <a class="tab is-on" href="homework.html" aria-current="page">Все <span class="num">12</span></a>
+      <a class="tab" href="#">Ожидает <span class="num">4</span></a>
+      <a class="tab" href="#">Отправлено <span class="num">3</span></a>
+      <a class="tab" href="#">Проверено <span class="num">3</span></a>
+      <a class="tab" href="#">Возвращено <span class="num">2</span></a>
+    </nav>
+
+    <div class="groups">
+      <section class="group">
+        <span class="label g-date num">Вчера · понедельник, 30 ноября</span>
+        <a class="hw is-past" href="homework-detail.html">
+          <span class="hw-subject">Математика</span>
+          <span class="hw-desc">§ 14, № 118–120</span>
+          <span class="hw-side">
+            <span class="hw-due num">проверено 30 ноя</span>
+            <span class="chip">Проверено</span>
+          </span>
+        </a>
+      </section>
+
+      <section class="group">
+        <span class="label g-date num">Сегодня · вторник, 1 декабря</span>
+        <a class="hw" href="homework-detail.html">
+          <span class="hw-subject">Литература</span>
+          <span class="hw-desc">§ 12, вопросы 1–5</span>
+          <span class="hw-side">
+            <span class="hw-due num urgent">до 10:50</span>
+            <span class="chip">Ожидает сдачи</span>
+          </span>
+        </a>
+        <a class="hw" href="homework-detail.html">
+          <span class="hw-subject">Русский язык</span>
+          <span class="hw-desc">упр. 214–217</span>
+          <span class="hw-side">
+            <span class="hw-due num urgent">доработать к 2 дек</span>
+            <span class="chip">Возвращено</span>
+          </span>
+        </a>
+      </section>
+
+      <section class="group">
+        <span class="label g-date num">Завтра · среда, 2 декабря</span>
+        <a class="hw" href="homework-detail.html">
+          <span class="hw-subject">Математика</span>
+          <span class="hw-desc">§ 15, задачи 3–7</span>
+          <span class="hw-side">
+            <span class="hw-due num">до 23:59</span>
+            <span class="chip">Ожидает сдачи</span>
+          </span>
+        </a>
+      </section>
+
+      <section class="group">
+        <span class="label g-date num">Четверг, 3 декабря</span>
+        <a class="hw" href="homework-detail.html">
+          <span class="hw-subject">История</span>
+          <span class="hw-desc">§ 8, вопросы 2–4</span>
+          <span class="hw-side">
+            <span class="hw-due num">до 23:59</span>
+            <span class="chip">Ожидает сдачи</span>
+          </span>
+        </a>
+        <a class="hw" href="homework-detail.html">
+          <span class="hw-subject">Физика</span>
+          <span class="hw-desc">конспект § 4</span>
+          <span class="hw-side">
+            <span class="hw-due num">сдано 30 ноя</span>
+            <span class="chip">Отправлено</span>
+          </span>
+        </a>
+      </section>
+    </div>
+
+    <div class="list-foot">
+      <span class="shown num">Показано 1–6 из 12</span>
+      <nav class="pg" aria-label="Страницы заданий">
+        <span class="pg-cur num" aria-current="page">1</span>
+        <a class="num" href="#">2</a>
+        <a href="#" aria-label="Следующая страница">→</a>
+      </nav>
+    </div>
+
+    <div class="empty">
+      <p>На ближайшие 30 дней заданий нет</p>
+      <a class="link-acc" href="schedule.html">Открыть расписание →</a>
+    </div>
+
+    <footer class="content-footer">
+      <span>Онлайн-гимназия — единый портал академического сопровождения</span>
+      <span><a href="notifications.html">Уведомления</a> · <a href="profile.html">Профиль</a></span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

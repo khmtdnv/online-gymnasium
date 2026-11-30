@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:Ожидают проверки, empty:Всё проверено">
+<title>Проверка работ · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* Экран «Уроки и проверка ДЗ»: вкладки, фильтр по классам, очередь работ. */
+
+  /* состояния экрана: default / empty (всё проверено) */
+  .empty-only { display: none; }
+  [data-state='empty'] .empty-only { display: revert; }
+  [data-state='empty'] .default-only { display: none; }
+
+  .page-side .label { display: block; margin-bottom: 6px; }
+  .page-side strong { font-size: 20px; font-weight: 300; font-variant-numeric: tabular-nums; }
+
+  /* вкладки статуса */
+  /* вкладки .tabs/.tab — общие стили в app.css */
+
+  /* фильтр по классам */
+  .filters { display: flex; align-items: baseline; gap: 8px 18px; flex-wrap: wrap; margin-top: 16px; }
+  .f-row { display: flex; gap: 18px; flex-wrap: wrap; }
+  .f-row a {
+    display: inline-block;
+    padding: 8px 10px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color var(--dur) var(--ease);
+  }
+  .f-row a:hover { color: var(--ink); }
+  .f-row a.is-on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--acc); }
+
+  /* итог и реестр работ */
+  .result { margin-top: 18px; font-size: 14px; color: var(--muted); }
+  .result em { font-style: normal; color: var(--acc); font-weight: 700; }
+  table.review th:nth-child(2) { width: 72px; }
+  table.review th:nth-child(3) { width: 132px; }
+  table.review th:nth-child(5) { width: 118px; }
+  .student { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .klass { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .when { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .when-cell .chip { margin-left: 10px; }
+  .chip.acc { border-color: var(--acc-deep); color: var(--acc); }
+  table.review .link-acc { padding: 6px 0; }
+  .page-note { margin-top: 12px; font-size: 12px; color: var(--faint); }
+
+  .empty-block { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 20px 26px; margin-top: 22px; }
+  .empty-msg { font-size: 16px; color: var(--muted); margin-left: 12px; }
+
+  @media (max-width: 620px) {
+    table.review td:nth-child(1) { grid-column: 2; grid-row: 1; }
+    table.review td:nth-child(2) { grid-column: 1; grid-row: 1 / span 4; }
+    table.review td:nth-child(3) { grid-column: 2; grid-row: 2; }
+    table.review td:nth-child(4) { grid-column: 2; grid-row: 3; }
+    table.review td:nth-child(5) { grid-column: 2; grid-row: 4; }
+    table.review .link-acc { padding: 12px 0; }
+    .student { white-space: normal; }
+    .when { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <c-rail active="homework" role="teacher" name="А. С. Кузнецов" who="Учитель · математика" />
+
+  <main class="content">
+    <header class="page-head">
+      <div>
+        <span class="label page-kicker">Математика · 7А, 7Б, 8В</span>
+        <h1 class="page-title">Проверка работ</h1>
+      </div>
+      <div class="page-side">
+        <span class="label">Сегодня</span>
+        <strong class="num">Вторник, 1 декабря</strong>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Статус работ">
+      <a class="tab is-on" href="#">Ожидают <span class="num default-only">5</span><span class="num empty-only">0</span></a>
+      <a class="tab" href="#">Проверенные <span class="num">14</span></a>
+    </nav>
+
+    <div class="filters">
+      <span class="label">Класс</span>
+      <nav class="f-row" aria-label="Фильтр по классу">
+        <a href="#">Все</a>
+        <a class="is-on" href="#">7А</a>
+        <a href="#">7Б</a>
+        <a href="#">8В</a>
+      </nav>
+    </div>
+
+    <p class="result num default-only">5 работ · <em>2 просрочены</em></p>
+
+    <table class="grid review default-only">
+      <thead>
+        <tr>
+          <th class="label">Ученик</th>
+          <th class="label">Класс</th>
+          <th class="label">Сдано</th>
+          <th class="label">Срок</th>
+          <th class="label">Действие</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="student">Морозов Артём</td>
+          <td class="klass">7А</td>
+          <td class="when num">сегодня, 09:12</td>
+          <td class="when-cell"><span class="when num">сегодня, 10:50</span><span class="chip acc">Просрочено</span></td>
+          <td><a class="link-acc" href="#">Проверить →</a></td>
+        </tr>
+        <tr>
+          <td class="student">Соколов Иван</td>
+          <td class="klass">7А</td>
+          <td class="when num">вчера, 21:40</td>
+          <td class="when-cell"><span class="when num">вчера, 23:59</span></td>
+          <td><a class="link-acc" href="#">Проверить →</a></td>
+        </tr>
+        <tr>
+          <td class="student">Морозов Максим</td>
+          <td class="klass">7Б</td>
+          <td class="when num">вчера, 19:02</td>
+          <td class="when-cell"><span class="when num">вчера, 23:59</span></td>
+          <td><a class="link-acc" href="#">Проверить →</a></td>
+        </tr>
+        <tr>
+          <td class="student">Соколов Максим</td>
+          <td class="klass">7Б</td>
+          <td class="when num">30 ноя, 17:55</td>
+          <td class="when-cell"><span class="when num">30 ноя, 23:59</span><span class="chip acc">Просрочено</span></td>
+          <td><a class="link-acc" href="#">Проверить →</a></td>
+        </tr>
+        <tr>
+          <td class="student">Морозов Даниил</td>
+          <td class="klass">8В</td>
+          <td class="when num">29 ноя, 14:30</td>
+          <td class="when-cell"><span class="when num">30 ноя, 23:59</span></td>
+          <td><a class="link-acc" href="#">Проверить →</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="page-note num default-only">Показано 1–5 из 5</p>
+
+    <div class="empty-block empty-only">
+      <span class="chip num">0</span>
+      <span class="empty-msg">Работ на проверке нет — всё проверено</span>
+    </div>
+
+    <footer class="content-footer">
+      <span>Онлайн-гимназия — единый портал академического сопровождения</span>
+      <span><a href="notifications.html">Уведомления</a> · <a href="profile.html">Профиль</a></span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

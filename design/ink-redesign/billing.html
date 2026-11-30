@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:Ожидает оплаты, paid:Оплачено">
+<title>Оплата и биллинг · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* Экран «Оплата и биллинг»: текущий счёт, история платежей. */
+
+  .sec { margin-top: 36px; }
+
+  /* текущий счёт — панель как .focus на «Сегодня» */
+  .bill {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .bill-sum {
+    border-right: 1px solid var(--line);
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(233, 231, 226, 0.03);
+  }
+  .bill-sum b { font-size: 44px; font-weight: 200; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .bill-sum .kop, .bill-sum .cur { font-size: 20px; font-weight: 200; color: var(--muted); }
+  .bill-sub { font-size: 14px; font-weight: 300; color: var(--muted); }
+  .bill-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; justify-content: center; }
+  .bill-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .bill-actions small { font-size: 12px; color: var(--muted); }
+
+  /* состояние «оплачено»: панель заменяется строкой */
+  .bill-paid { display: none; align-items: center; gap: 16px; flex-wrap: wrap; padding: 6px 0 18px; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  [data-state='paid'] .bill { display: none; }
+  [data-state='paid'] .bill-paid { display: flex; }
+
+  /* история платежей */
+  table.pay th:first-child { width: 108px; }
+  .pay .date { font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .pay .period { font-size: 14px; }
+  .pay .sum { font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+  @media (max-width: 860px) {
+    .bill { grid-template-columns: 1fr; }
+    .bill-sum { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <c-rail active="billing" role="student" />
+
+  <main class="content">
+    <header class="page-head">
+      <div>
+        <span class="label page-kicker num">7А · 2026/27</span>
+        <h1 class="page-title">Оплата и биллинг</h1>
+      </div>
+    </header>
+
+    <section class="sec" aria-label="Текущий счёт">
+      <h2 class="label">Текущий счёт</h2>
+      <div class="bill">
+        <div class="bill-sum">
+          <b class="num">9 000<span class="kop">,00</span> <span class="cur">₽</span></b>
+          <span class="bill-sub num">2-я четверть · ноябрь — декабрь 2026</span>
+        </div>
+        <div class="bill-body">
+          <span class="chip live">Ожидает оплаты</span>
+          <div class="bill-actions">
+            <a class="btn btn-primary" href="#">Перейти к оплате</a>
+            <small>ЮKassa · банковская карта, СБП</small>
+          </div>
+        </div>
+      </div>
+      <p class="bill-paid">
+        <span class="chip">Оплачено</span>
+        <span>Задолженности нет — оплачено до конца 2-й четверти</span>
+      </p>
+    </section>
+
+    <section class="sec" aria-label="История платежей">
+      <h2 class="label">История платежей</h2>
+      <table class="grid pay">
+        <thead>
+          <tr>
+            <th class="label">Дата</th>
+            <th class="label">Период</th>
+            <th class="label">Сумма</th>
+            <th class="label">Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="date num">15.11.2026</td>
+            <td class="period">1-я четверть (сентябрь–октябрь)</td>
+            <td class="sum num">9 000,00 ₽</td>
+            <td><span class="chip">Оплачен</span></td>
+          </tr>
+          <tr>
+            <td class="date num">12.10.2026</td>
+            <td class="period">Возврат</td>
+            <td class="sum num">2 000,00 ₽</td>
+            <td><span class="chip">Возврат</span></td>
+          </tr>
+          <tr>
+            <td class="date num">30.09.2026</td>
+            <td class="period">Сентябрь</td>
+            <td class="sum num">9 000,00 ₽</td>
+            <td><span class="chip">Оплачен</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="content-footer">
+      <span>Онлайн-гимназия — единый портал академического сопровождения</span>
+      <span><a href="notifications.html">Уведомления</a> · <a href="profile.html">Профиль</a></span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

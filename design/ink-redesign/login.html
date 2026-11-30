@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:Вход, error:Неверные данные">
+<title>Вход · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* Вход: слева тихая презентация портала, справа форма и демо-доступ. */
+  .login { display: grid; grid-template-columns: 1fr 440px; min-height: 100vh; }
+  .login-side {
+    padding: 56px 64px 40px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+  }
+  .login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .login-mark { width: 12px; height: 12px; background: var(--acc-deep); flex: none; }
+  .login-side .label { display: block; margin: 48px 0 10px; }
+  .login-statement { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; max-width: 480px; }
+  .login-statement em { font-style: normal; color: var(--acc); }
+  .login-lead { color: var(--muted); max-width: 440px; margin-top: 14px; }
+  .login-facts {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .login-facts i { font-style: normal; color: var(--acc-deep); margin-right: 9px; }
+  .login-copy { margin-top: auto; padding-top: 40px; font-size: 12px; color: var(--faint); }
+
+  .login-main { display: flex; flex-direction: column; }
+  .login-tools { display: flex; justify-content: flex-end; padding: 22px 24px 0; }
+  .login-form { width: 100%; max-width: 344px; margin: auto; padding: 0 48px 40px; }
+  .login-form > .label { display: block; margin-bottom: 22px; }
+  .field { display: block; margin-bottom: 16px; }
+  .field > .label { display: block; margin-bottom: 8px; }
+  .field-password { position: relative; }
+  .field-password .input { padding-right: 48px; }
+  .reveal {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: var(--faint);
+    border-radius: 6px;
+  }
+  .reveal:hover { color: var(--ink); }
+  .form-error {
+    display: none;
+    font-size: 14px;
+    color: var(--danger);
+    margin: -4px 0 14px;
+  }
+  [data-state='error'] .form-error { display: block; }
+  [data-state='error'] .field-password .input,
+  [data-state='error'] .field-email .input { border-color: var(--danger); }
+  .login-submit { width: 100%; justify-content: center; margin-top: 6px; }
+  .login-note { font-size: 12px; color: var(--faint); margin-top: 12px; }
+
+  .login-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 26px 0 18px;
+    color: var(--faint);
+  }
+  .login-divider::before, .login-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .demo-list { display: flex; flex-direction: column; gap: 8px; }
+  .demo-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .demo-btn:hover { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 6%, transparent); }
+  .demo-btn:active { transform: scale(0.98); }
+  .demo-btn b { font-size: 14px; font-weight: 700; }
+  .demo-btn small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .demo-btn .role-mark { color: var(--acc); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .login { grid-template-columns: 1fr; }
+    .login-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 48px 20px 32px; }
+    .login-side .label { margin-top: 32px; }
+    .login-statement { font-size: 20px; }
+    .login-lead { font-size: 14px; }
+    .login-copy { display: none; }
+    .login-form { padding: 32px 20px 40px; }
+    .login-form > .label { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="login">
+  <section class="login-side">
+    <a class="login-brand" href="home.html">
+      <span class="login-mark" aria-hidden="true"></span>
+      Онлайн-гимназия
+    </a>
+    <span class="label">Академический портал · 2026/27</span>
+    <p class="login-statement">Учебный день — <em>как на ладони</em>: уроки, задания и оценки в одном месте.</p>
+    <p class="login-lead">Расписание и дневник, домашние задания с проверкой, учебная умная ручка, документы и счета — для учеников, родителей и учителей.</p>
+    <p class="login-facts">
+      <span><i aria-hidden="true">·</i>Расписание</span>
+      <span><i aria-hidden="true">·</i>Дневник</span>
+      <span><i aria-hidden="true">·</i>Домашние задания</span>
+      <span><i aria-hidden="true">·</i>Умная ручка</span>
+    </p>
+    <p class="login-copy num">Онлайн-гимназия · 2026/27 учебный год · Екатеринбург, UTC+5</p>
+  </section>
+
+  <main class="login-main">
+    <div class="login-tools">
+      <button class="icon-btn" type="button" aria-label="Переключить тему" title="Переключить тему">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+    <form class="login-form" action="#" method="post">
+      <span class="label">Вход в портал</span>
+      <label class="field field-email">
+        <span class="label">Email</span>
+        <input class="input" type="email" name="email" autocomplete="username" placeholder="имя@школа.рф">
+      </label>
+      <label class="field field-password">
+        <span class="label">Пароль</span>
+        <input class="input" type="password" name="password" autocomplete="current-password" placeholder="••••••••">
+        <button class="reveal" type="button" aria-label="Показать пароль">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </label>
+      <p class="form-error" role="alert">Email или пароль не подошли</p>
+      <button class="btn btn-primary login-submit" type="submit">Войти</button>
+      <p class="login-note">Забыли пароль — восстановьте через классного руководителя.</p>
+
+      <div class="login-divider"><span class="label" style="margin: 0;">Демо-доступ</span></div>
+      <div class="demo-list">
+        <a class="demo-btn" href="home-teacher.html">
+          <span><b>Учитель</b><small>А. С. Кузнецов · математика</small></span>
+          <span class="role-mark">Войти →</span>
+        </a>
+        <a class="demo-btn" href="home.html">
+          <span><b>Ученик</b><small>Артём Морозов · 7А</small></span>
+          <span class="role-mark">Войти →</span>
+        </a>
+        <a class="demo-btn" href="diary.html">
+          <span><b>Родитель</b><small>Сергей Морозов · сын в 7А</small></span>
+          <span class="role-mark">Войти →</span>
+        </a>
+      </div>
+    </form>
+  </main>
+</div>
+</body>
+</html>

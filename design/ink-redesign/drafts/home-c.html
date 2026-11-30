@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ru" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:Янтарь, aqua:Бирюза, ice:Лёд, sage:Шалфей">
+<title>Направление C · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  /* C — «Протокол»: страница как аккуратный технический документ.
+     Гротеск плюс моношрифт для кодов времени и меток, штампы статусов,
+     поля с линиями-подчёркиваниями, акцентная линия полей тетради. */
+  :root {
+    --bg: #0e0e12;
+    --ink: #e7e5e0;
+    --muted: #8e8c87;
+    --faint: #847f79;
+    --line: rgba(231, 229, 224, 0.12);
+    --line-strong: rgba(231, 229, 224, 0.26);
+    --acc: #edbd7c;
+    --acc-deep: #cfa04f;
+    --on-acc: #1b1408;
+    --sans: 'Manrope', system-ui, sans-serif;
+    --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas,
+      'DejaVu Sans Mono', monospace;
+    --ease: cubic-bezier(0.25, 0.8, 0.3, 1);
+    --dur: 200ms;
+  }
+  /* Варианты акцента — переключаются состоянием экрана (панель справа). */
+  [data-state='aqua'] { --acc: #37e0d0; --acc-deep: #22c2b2; --on-acc: #062522; }
+  [data-state='ice'] { --acc: #9cc7ff; --acc-deep: #6fa6e6; --on-acc: #0a1526; }
+  [data-state='sage'] { --acc: #b7d6a5; --acc-deep: #8cbe73; --on-acc: #111f0c; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--acc-deep); color: var(--on-acc); }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .mono, .time, .stamp { font-family: var(--mono); }
+  .num, .time { font-variant-numeric: tabular-nums; }
+
+  /* ── Верхняя планка ────────────────────────────── */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    z-index: 10;
+  }
+  .topbar-row {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    padding: 10px 0;
+  }
+  .brand-mark { width: 9px; height: 9px; background: var(--acc-deep); flex: none; }
+  .topbar-meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--faint);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .topbar-nav {
+    display: flex;
+    gap: 22px;
+    margin-left: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .topbar-nav a {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 0;
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease);
+  }
+  .topbar-nav a:hover { color: var(--ink); }
+  .topbar-nav a[aria-current] { color: var(--acc); }
+  .tools { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .icon-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .icon-btn:active { transform: scale(0.92); }
+  .bell { position: relative; }
+  .bell-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--acc-deep);
+    border: 2px solid var(--bg);
+  }
+
+  /* ── Лист документа ────────────────────────────── */
+  .sheet {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 44px 24px 24px 96px;
+    position: relative;
+  }
+  /* акцентная линия полей, как у школьной тетради */
+  .sheet::before {
+    content: '';
+    position: absolute;
+    left: 56px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--acc) 38%, transparent);
+  }
+  .doc-head { padding-bottom: 26px; }
+  .doc-meta {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .doc-meta .live { color: var(--acc); }
+  h1 {
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-top: 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  h1 small {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+    text-transform: uppercase;
+  }
+
+  /* ── Секции протокола ──────────────────────────── */
+  .sec { border-top: 1px solid var(--line); padding: 26px 0 30px; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .sec-idx {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--acc);
+    letter-spacing: 0.06em;
+  }
+  .sec-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .sec-note {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--faint);
+    letter-spacing: 0.05em;
+  }
+
+  .focus-subject { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 14px 24px;
+    margin-top: 18px;
+  }
+  .kv dt {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .kv dd {
+    font-family: var(--mono);
+    font-size: 14px;
+    margin-top: 3px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kv dd.hl { color: var(--acc); }
+
+  .stamp {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .stamp.hl { border-color: var(--acc-deep); color: var(--acc); }
+  .stamp.hl::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--acc-deep);
+    margin-right: 7px;
+    vertical-align: 1px;
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+
+  .focus-hw {
+    margin-top: 20px;
+    max-width: 620px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .focus-hw .task { font-size: 16px; }
+  .focus-hw .task u {
+    text-decoration: none;
+    border-bottom: 1.5px solid color-mix(in srgb, var(--acc) 55%, transparent);
+  }
+  .focus-hw .due { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .focus-actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 20px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 120ms var(--ease), background var(--dur) var(--ease),
+      border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--acc-deep); color: var(--on-acc); }
+  .btn-primary:hover { background: var(--acc); }
+  .btn-ghost { border-color: var(--line-strong); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--ink); }
+
+  /* строки расписания */
+  .rows { display: flex; flex-direction: column; }
+  .row {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr) auto;
+    gap: 22px;
+    align-items: center;
+    padding: 13px 10px 13px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background var(--dur) var(--ease);
+  }
+  .row:hover { background: rgba(231, 229, 224, 0.03); }
+  .row-time { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .row-time .no { color: var(--faint); display: block; font-size: 12px; letter-spacing: 0.08em; }
+  .row-subject { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .row-meta .hw { color: var(--ink); }
+  .row-meta .hw b { color: var(--acc); font-weight: 700; }
+  .row-stamps { display: flex; gap: 8px; align-items: center; }
+  .row.is-past .row-subject, .row.is-past .row-meta, .row.is-past .row-time { color: var(--muted); }
+  .row.is-canceled .row-subject,
+  .row.is-canceled .row-meta,
+  .row.is-canceled .row-time { color: var(--muted); }
+  .row.is-canceled .row-subject {
+    text-decoration: line-through;
+    text-decoration-color: rgba(231, 229, 224, 0.4);
+  }
+  .row.is-focus {
+    box-shadow: inset 2px 0 0 var(--acc-deep);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 6%, transparent), transparent 55%);
+    padding-left: 16px;
+  }
+
+  .deadlines .row { grid-template-columns: 168px minmax(0, 1fr) auto; }
+  .due-col { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+  .due-col.urgent { color: var(--acc); }
+  .d-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .sec-more {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 12px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--acc);
+  }
+  .sec-more:hover { color: var(--ink); }
+
+  footer {
+    max-width: 980px;
+    margin: 40px auto 0;
+    padding: 18px 24px 26px 96px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--faint);
+    flex-wrap: wrap;
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .topbar-row { gap: 16px; padding: 46px 16px 10px; flex-wrap: wrap; height: auto; }
+    .topbar-meta { display: none; }
+    .topbar-nav { order: 3; width: 100%; margin: 0; }
+    .topbar-nav a { padding: 12px 0; }
+    .tools .icon-btn { width: 44px; height: 44px; }
+    .sheet { padding: 32px 20px 20px 20px; }
+    .sheet::before { left: 16px; }
+    .kv-grid { grid-template-columns: repeat(2, 1fr); }
+    .row { grid-template-columns: 104px minmax(0, 1fr); }
+    .row-stamps { grid-column: 2; justify-self: start; }
+    .row.is-focus { padding-left: 12px; }
+    .deadlines .row { grid-template-columns: 104px minmax(0, 1fr); }
+    footer { padding: 16px 20px 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="brand" href="#">
+      <span class="brand-mark" aria-hidden="true"></span>
+      Онлайн-гимназия
+    </a>
+    <span class="topbar-meta num">7А · 2026/27 · UTC+5</span>
+    <nav class="topbar-nav" aria-label="Основные разделы">
+      <a href="#" aria-current="page">Сегодня</a>
+      <a href="#">Расписание</a>
+      <a href="#">Домашние задания</a>
+      <a href="#">Дневник</a>
+      <a href="#">Оплата</a>
+    </nav>
+    <div class="tools">
+      <a class="icon-btn bell" href="#" aria-label="Уведомления, 2 непрочитанных">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="bell-dot" aria-hidden="true"></span>
+      </a>
+      <button class="icon-btn" aria-label="Переключить тему" title="Переключить тему">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="sheet">
+  <header class="doc-head">
+    <p class="doc-meta num">
+      <span>ВТ · 01.12.2026</span>
+      <span>II ЧЕТВЕРТЬ</span>
+      <span>НЕДЕЛЯ 10</span>
+      <span class="live">10:12 · ИДЁТ УРОК 2</span>
+    </p>
+    <h1>Сегодня <small class="num">6 записей · 1 отмена</small></h1>
+  </header>
+
+  <section class="sec" aria-labelledby="s1">
+    <div class="sec-head">
+      <span class="sec-idx">01</span>
+      <h2 class="sec-title" id="s1">Ближайший урок</h2>
+      <span class="sec-note num">ЛИТЕРАТУРА · 11:00</span>
+    </div>
+    <p class="focus-subject">Литература</p>
+    <dl class="kv-grid num">
+      <div class="kv">
+        <dt>Время</dt>
+        <dd>11:00–11:45</dd>
+      </div>
+      <div class="kv">
+        <dt>Урок</dt>
+        <dd>№3</dd>
+      </div>
+      <div class="kv">
+        <dt>Преподаватель</dt>
+        <dd>Е. В. Соколова</dd>
+      </div>
+      <div class="kv">
+        <dt>Класс</dt>
+        <dd class="hl">Через 48 мин</dd>
+      </div>
+    </dl>
+    <div class="focus-hw">
+      <span class="stamp hl">Требуется сдача</span>
+      <span class="task"><u>§ 12, вопросы 1–5</u></span>
+      <span class="due num">СДАТЬ ДО 10:50</span>
+      <a href="#" style="display: inline-block; font-size: 14px; font-weight: 700; color: var(--acc); padding: 12px 0;">Сдать работу →</a>
+    </div>
+    <div class="focus-actions">
+      <a class="btn btn-primary" href="#">Открыть урок</a>
+      <a class="btn btn-ghost" href="#">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Умная ручка
+      </a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="s2">
+    <div class="sec-head">
+      <span class="sec-idx">02</span>
+      <h2 class="sec-title" id="s2">Расписание</h2>
+      <span class="sec-note num">7 ПЕРИОДОВ · СЕТКА ДНЯ</span>
+    </div>
+    <div class="rows">
+      <a class="row is-past num" href="#">
+        <span class="row-time">09:00–09:45<span class="no">УРОК 01</span></span>
+        <span>
+          <span class="row-subject">Математика</span>
+          <span class="row-meta">А. С. Кузнецов</span>
+        </span>
+        <span class="row-stamps"></span>
+      </a>
+      <a class="row num" href="#">
+        <span class="row-time">09:55–10:40<span class="no">УРОК 02</span></span>
+        <span>
+          <span class="row-subject">Русский язык</span>
+          <span class="row-meta">И. Н. Попов</span>
+        </span>
+        <span class="row-stamps"><span class="stamp hl">Сейчас</span></span>
+      </a>
+      <a class="row is-focus num" href="#">
+        <span class="row-time">11:00–11:45<span class="no">УРОК 03</span></span>
+        <span>
+          <span class="row-subject">Литература</span>
+          <span class="row-meta">Е. В. Соколова · <span class="hw"><b>ДЗ</b> до 10:50</span></span>
+        </span>
+        <span class="row-stamps"><span class="stamp">ДЗ</span></span>
+      </a>
+      <a class="row num" href="#">
+        <span class="row-time">11:55–12:40<span class="no">УРОК 04</span></span>
+        <span>
+          <span class="row-subject">История</span>
+          <span class="row-meta">П. А. Новиков</span>
+        </span>
+        <span class="row-stamps"></span>
+      </a>
+      <a class="row num" href="#">
+        <span class="row-time">13:00–13:45<span class="no">УРОК 05</span></span>
+        <span>
+          <span class="row-subject">Физика</span>
+          <span class="row-meta">М. Ю. Васильев</span>
+        </span>
+        <span class="row-stamps"></span>
+      </a>
+      <a class="row is-canceled num" href="#" aria-label="Английский язык, отменён">
+        <span class="row-time">13:55–14:40<span class="no">УРОК 06</span></span>
+        <span>
+          <span class="row-subject">Английский язык</span>
+          <span class="row-meta">Т. И. Волкова</span>
+        </span>
+        <span class="row-stamps"><span class="stamp">Отменён</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec deadlines" aria-labelledby="s3">
+    <div class="sec-head">
+      <span class="sec-idx">03</span>
+      <h2 class="sec-title" id="s3">Дедлайны</h2>
+      <span class="sec-note">НЕСДАННЫЕ ЗАДАНИЯ</span>
+    </div>
+    <div class="rows">
+      <a class="row num" href="#">
+        <span class="due-col urgent">Сегодня · 10:50</span>
+        <span>
+          <span class="row-subject">Литература</span>
+          <span class="d-desc">§ 12, вопросы 1–5</span>
+        </span>
+        <span class="row-stamps"><span class="stamp hl">Срочно</span></span>
+      </a>
+      <a class="row num" href="#">
+        <span class="due-col">Завтра · 23:59</span>
+        <span>
+          <span class="row-subject">Математика</span>
+          <span class="d-desc">§ 15, задачи 3–7</span>
+        </span>
+        <span class="row-stamps"></span>
+      </a>
+      <a class="row num" href="#">
+        <span class="due-col">СР · 02.12 · 23:59</span>
+        <span>
+          <span class="row-subject">История</span>
+          <span class="d-desc">§ 8, вопросы 2–4</span>
+        </span>
+        <span class="row-stamps"></span>
+      </a>
+    </div>
+    <a class="sec-more" href="#">Все задания →</a>
+  </section>
+</main>
+
+<footer>
+  <span>Онлайн-гимназия — единый портал академического сопровождения</span>
+  <span><a href="#">Уведомления</a> · <a href="#">Профиль</a></span>
+</footer>
+</body>
+</html>

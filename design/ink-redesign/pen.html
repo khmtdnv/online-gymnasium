@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:Онлайн, offline:Нет связи">
+<title>Умная ручка · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* «Умная ручка»: полноэкранное полотно без рельса и оболочки. */
+  .pen { min-height: 100vh; display: flex; flex-direction: column; }
+  .pen-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+    padding: 0 32px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .pen-back { justify-self: start; }
+  .pen-title { justify-self: center; text-align: center; }
+  .pen-conn { justify-self: end; display: flex; align-items: center; gap: 12px; }
+  .pen-queue { font-size: 12px; color: var(--muted); }
+  .pen-queue.q-off { display: none; color: var(--acc); }
+  .pen-conn .chip-off { display: none; }
+  [data-state='offline'] .pen-queue.q-on { display: none; }
+  [data-state='offline'] .pen-queue.q-off { display: inline; }
+  [data-state='offline'] .pen-conn .chip-on { display: none; }
+  [data-state='offline'] .pen-conn .chip-off { display: inline-block; }
+
+  .pen-main { flex: 1; display: flex; flex-direction: column; padding: 24px 32px 32px; }
+  .canvas {
+    flex: 1;
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    background: rgba(233, 231, 226, 0.03);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  [data-state='offline'] .canvas { border-color: color-mix(in srgb, var(--acc) 40%, transparent); }
+  .canvas-art { flex: 1; min-height: 0; display: flex; }
+  .canvas-art svg { width: 100%; height: 100%; }
+  .canvas-art .ink { stroke: var(--ink); }
+  .canvas-art .acc { stroke: var(--acc-deep); }
+  .canvas-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    margin-top: 18px;
+    padding-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .canvas-status .resend { display: none; }
+  [data-state='offline'] .canvas-status .resend { display: inline-flex; }
+
+  @media (max-width: 860px) {
+    .pen-top {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      gap: 10px;
+      min-height: 0;
+      padding: 0 24px 14px;
+    }
+    .pen-title { justify-self: start; text-align: left; }
+    .pen-conn { justify-self: start; flex-wrap: wrap; }
+    .pen-main { padding: 20px 24px 24px; }
+  }
+  @media (max-width: 620px) {
+    .pen-top { padding: 46px 20px 14px; }
+    .pen-main { padding: 20px 20px 24px; }
+    .canvas { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="pen">
+  <header class="pen-top">
+    <a class="link-acc pen-back" href="lesson.html">‹ К уроку</a>
+    <span class="label pen-title">Умная ручка · Литература · урок 3</span>
+    <div class="pen-conn">
+      <span class="chip live chip-on">Связь: подключена</span>
+      <span class="chip chip-off">Нет связи</span>
+      <span class="pen-queue q-on num">Очередь: 0</span>
+      <span class="pen-queue q-off num">Очередь: 3</span>
+    </div>
+  </header>
+
+  <main class="pen-main">
+    <section class="canvas" aria-label="Рабочее полотно конспекта">
+      <div class="canvas-art">
+        <svg viewBox="0 0 860 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Рукописный конспект по литературе">
+          <g class="ink" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 40 64 C 130 34 224 94 316 66 S 486 44 578 74 C 640 94 712 60 792 78"/>
+            <path d="M 40 118 C 140 92 232 140 332 112 S 498 94 608 124 C 668 138 738 108 812 122"/>
+            <path d="M 40 170 C 112 156 186 186 258 168 S 380 156 446 178"/>
+            <path d="M 40 224 C 136 198 230 244 326 218 S 492 198 588 226 C 652 242 724 210 800 226"/>
+            <path d="M 40 276 C 108 264 178 288 248 272 S 356 262 420 282"/>
+            <path d="M 40 318 C 100 306 160 330 224 312"/>
+          </g>
+          <g class="acc" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 120 196 C 180 186 244 186 304 194"/>
+            <path d="M 610 258 C 640 244 674 246 702 258"/>
+          </g>
+        </svg>
+      </div>
+      <div class="canvas-status">
+        <span class="num">Штрихи сохраняются автоматически · несохранённых: 0</span>
+        <a class="btn btn-ghost resend" href="#">Повторить отправку штрихов</a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

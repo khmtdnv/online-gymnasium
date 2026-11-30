@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>Нагрузка · Онлайн-гимназия</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* Нагрузка преподавателей: реестр часов, метка у наибольшей. */
+  .load { margin-top: 32px; }
+  table.load-table th:nth-child(2) { width: 172px; }
+  table.load-table th:nth-child(3) { width: 168px; }
+  table.load-table th:nth-child(4) { width: 152px; }
+  .t-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .t-subject, .t-classes { font-size: 14px; color: var(--muted); }
+  tr.is-max td:first-child { box-shadow: inset 2px 0 0 var(--acc); }
+  .load-note { margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .cell-label { display: none; }
+
+  @media (max-width: 620px) {
+    table.load-table tr { grid-template-columns: 128px minmax(0, 1fr); row-gap: 6px; }
+    table.load-table td:nth-child(1) { grid-column: 1 / -1; grid-row: 1; }
+    table.load-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
+    table.load-table td:nth-child(3) { grid-column: 2; grid-row: 2; }
+    table.load-table td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .cell-label { display: block; }
+    tr.is-max td:first-child { box-shadow: none; }
+    tr.is-max { box-shadow: inset 2px 0 0 var(--acc); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <c-rail active="workload" role="admin" name="О. П. Алексеева" who="Операционный отдел" />
+
+  <main class="content">
+    <header class="page-head">
+      <div>
+        <span class="label page-kicker">Преподаватели · I полугодие</span>
+        <h1 class="page-title">Нагрузка</h1>
+      </div>
+    </header>
+
+    <section class="load" aria-label="Нагрузка преподавателей">
+      <table class="grid load-table">
+        <thead>
+          <tr>
+            <th class="label">Преподаватель</th>
+            <th class="label">Предмет</th>
+            <th class="label">Классы</th>
+            <th class="label">Часов в неделю</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="is-max">
+            <td class="t-name">А. С. Кузнецов</td>
+            <td class="t-subject">математика</td>
+            <td class="t-classes num">7А, 7Б, 8В</td>
+            <td class="t-hours"><span class="cell-label label">Часов в неделю</span><b class="num">24</b></td>
+          </tr>
+          <tr>
+            <td class="t-name">И. Н. Попов</td>
+            <td class="t-subject">русский язык</td>
+            <td class="t-classes num">7А, 7Б</td>
+            <td class="t-hours"><span class="cell-label label">Часов в неделю</span><b class="num">18</b></td>
+          </tr>
+          <tr>
+            <td class="t-name">Е. В. Соколова</td>
+            <td class="t-subject">литература</td>
+            <td class="t-classes num">7А</td>
+            <td class="t-hours"><span class="cell-label label">Часов в неделю</span><b class="num">12</b></td>
+          </tr>
+          <tr>
+            <td class="t-name">П. А. Новиков</td>
+            <td class="t-subject">история</td>
+            <td class="t-classes num">7А, 8В</td>
+            <td class="t-hours"><span class="cell-label label">Часов в неделю</span><b class="num">16</b></td>
+          </tr>
+          <tr>
+            <td class="t-name">М. Ю. Васильев</td>
+            <td class="t-subject">физика</td>
+            <td class="t-classes num">7А, 7Б</td>
+            <td class="t-hours"><span class="cell-label label">Часов в неделю</span><b class="num">14</b></td>
+          </tr>
+          <tr>
+            <td class="t-name">Т. И. Волкова</td>
+            <td class="t-subject">английский язык</td>
+            <td class="t-classes num">7А</td>
+            <td class="t-hours"><span class="cell-label label">Часов в неделю</span><b class="num">12</b></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="load-note num">6 преподавателей · 96 часов в неделю</p>
+    </section>
+
+    <footer class="content-footer">
+      <span>Онлайн-гимназия — единый портал академического сопровождения</span>
+      <span><a href="notifications.html">Уведомления</a> · <a href="profile.html">Профиль</a></span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
