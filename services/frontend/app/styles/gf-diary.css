@@ -1,1 +1,286 @@
-/* «Графит» — стили экранов: diary (пополняется при переносе макетов). */
+/* ============================================================
+   Графит — дневник: неделя, сводка четверти, динамика, пропуски.
+   Имена .diary-* оставлены от Кварто, стили перебиты здесь.
+   ============================================================ */
+
+.diary-page .page-head {
+  margin-bottom: 8px;
+}
+.diary-nav {
+  margin-top: 18px;
+}
+.diary-week-label {
+  font-size: 15px;
+}
+.diary-cutoff {
+  margin: 12px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* --- Родитель: выбор ребёнка --- */
+.diary-parent-bar {
+  margin: 16px 0 4px;
+}
+.day-child-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.day-child-tab {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.day-child-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.day-child-tab.is-active {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.day-child-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.day-child-tab.is-active .day-child-dot {
+  background: var(--accent-fill);
+}
+
+/* --- Сетка недели: 6 колонок дней --- */
+.diary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.diary-day {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.diary-day-header {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.diary-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--faint);
+}
+.diary-lesson {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.diary-lesson:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+.diary-lesson-cancelled {
+  color: var(--faint);
+}
+.diary-lesson-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.diary-lesson-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.diary-grades {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.diary-grade {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.diary-grade small {
+  font-weight: 500;
+  color: var(--muted);
+}
+.diary-grade.grade-2,
+.diary-grade.grade-3 {
+  color: var(--muted);
+}
+.diary-grade.grade-4,
+.diary-grade.grade-5 {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.diary-attendance,
+.diary-homework {
+  font-size: 12px;
+  color: var(--muted);
+}
+.diary-attendance.attendance-absent {
+  color: var(--faint);
+}
+
+/* --- Сводка четверти --- */
+.diary-summary-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 34px;
+}
+.diary-quarter-select {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.diary-quarter-select select {
+  font-family: inherit;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  min-width: 170px;
+}
+.diary-summary {
+  margin-top: 26px;
+}
+.diary-summary h3 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.diary-summary h4,
+.diary-dynamics h4 {
+  margin: 26px 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.diary-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.diary-summary-table th,
+.diary-summary-table td {
+  padding: 11px 14px 11px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+  font-size: 15px;
+}
+.diary-summary-table thead th {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+.diary-summary-table tbody tr:hover th,
+.diary-summary-table tbody tr:hover td {
+  background: rgba(233, 231, 226, 0.03);
+}
+.diary-summary-table tbody th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.diary-summary-table td small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.diary-summary-table .quarter-grade-4,
+.diary-summary-table .quarter-grade-5 {
+  color: var(--accent);
+  font-weight: 700;
+}
+.diary-table-wrap {
+  overflow-x: auto;
+}
+.diary-dynamics-table td:not(:has(.num)) {
+  font-variant-numeric: tabular-nums;
+}
+.diary-summary > p,
+.diary-dynamics > p {
+  font-size: 15px;
+  color: var(--muted);
+}
+.diary-absences ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 28px;
+}
+.diary-absences li {
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  break-inside: avoid;
+}
+
+/* --- Адаптив --- */
+@media (max-width: 1080px) {
+  .diary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .diary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diary-absences ul {
+    columns: 1;
+  }
+  .diary-summary-table {
+    min-width: 560px;
+  }
+  .diary-summary h3 {
+    font-size: 18px;
+  }
+}

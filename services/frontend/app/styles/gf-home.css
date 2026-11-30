@@ -426,3 +426,143 @@ tr.is-focus td:first-child {
     white-space: normal;
   }
 }
+
+/* ============================================================
+   Родительский «Сегодня» (без отдельного макета — по языку
+   home.html): счёт фокус-панелью, уведомления, дневник справа.
+   ============================================================ */
+.parent-day .head {
+  margin-bottom: 0;
+}
+.parent-day .clock-info .page-title {
+  margin: 10px 0 6px;
+}
+.parent-day .clock-info small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.parent-day .day-child-switch {
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding-bottom: 6px;
+}
+.parent-grid {
+  margin-top: 12px;
+}
+.parent-invoice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 28px;
+  margin-top: 0;
+}
+.parent-invoice .focus-strong {
+  font-size: 44px;
+  font-weight: 200;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0 2px;
+}
+.parent-invoice .focus-note {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+.parent-main .sec {
+  margin-top: 32px;
+}
+.sec-head-right {
+  margin: -22px 0 14px;
+  text-align: right;
+}
+.day-notif-list {
+  display: grid;
+  gap: 18px;
+  margin-top: 6px;
+}
+.day-notif {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.day-notif:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+.day-notif-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.day-notif-meta time {
+  font-size: 12px;
+  color: var(--faint);
+}
+.day-notif strong {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.day-notif p {
+  margin: 6px 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 64ch;
+}
+.day-diary p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ============================================================
+   Админский «Сегодня» (макета нет): карточки-ссылки.
+   ============================================================ */
+.admin-home .page-head {
+  margin-bottom: 10px;
+}
+.admin-section {
+  display: block;
+  margin: 30px 0 16px;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color var(--dur) var(--ease);
+}
+.admin-card:hover {
+  border-color: var(--accent-border);
+}
+.admin-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 3.2em;
+}
+.admin-card .link-acc {
+  margin-top: auto;
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .parent-day .day-child-switch {
+    justify-content: flex-start;
+    padding-bottom: 0;
+  }
+  .parent-invoice {
+    padding: 18px 16px;
+  }
+}

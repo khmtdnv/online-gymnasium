@@ -118,7 +118,7 @@ test('ученик: неделя со статусами, навигация и 
   await expect(page.getByTestId('diary-summary')).toContainText('предварительно');
   await expect(page.getByTestId('diary-dynamics')).toContainText('4.25');
 
-  await page.getByRole('button', { name: 'Следующая →' }).click();
+  await page.getByRole('button', { name: 'Следующая неделя' }).click();
   await expect(page.getByText('Пн 23 ноября')).toBeVisible();
   expect(diaryRequests.at(-1)).toBe('?week_start=2026-11-23');
 

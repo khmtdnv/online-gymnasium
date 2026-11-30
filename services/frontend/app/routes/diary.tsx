@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { PageHeader } from '../components/page-header';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
@@ -84,11 +83,16 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
   }
 
   return (
-    <div className="workspace-page diary-page">
-      <PageHeader
-        title="Дневник"
-        description="Учебные дни с оценками за урок, посещаемостью и домашними заданиями."
-      />
+    <div className="diary-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Оценки · посещаемость · задания</span>
+          <h1 className="page-title">Дневник</h1>
+          <p className="page-sub">
+            Учебные дни с оценками за урок, посещаемостью и домашними заданиями.
+          </p>
+        </div>
+      </header>
       {role === 'parent' && (
         <div className="diary-parent-bar">
           {children.isPending && <p role="status">Загружаем список детей…</p>}
@@ -195,19 +199,33 @@ function WeekNavigation({
   onChange: (week: string | undefined) => void;
 }) {
   return (
-    <div className="diary-nav">
-      <Button variant="secondary" onClick={() => onChange(addSchoolDays(weekStart, -7))}>
-        ← Предыдущая
-      </Button>
+    <div className="week-switch diary-nav">
+      <button
+        type="button"
+        className="week-switch-arrow"
+        aria-label="Предыдущая неделя"
+        onClick={() => onChange(addSchoolDays(weekStart, -7))}
+      >
+        ←
+      </button>
       <span className="diary-week-label">
         Неделя {formatSchoolDay(weekStart, { day: 'numeric', month: 'long' })}
       </span>
-      <Button variant="secondary" onClick={() => onChange(addSchoolDays(weekStart, 7))}>
-        Следующая →
-      </Button>
-      <Button variant="secondary" onClick={() => onChange(undefined)}>
+      <button
+        type="button"
+        className="week-switch-arrow"
+        aria-label="Следующая неделя"
+        onClick={() => onChange(addSchoolDays(weekStart, 7))}
+      >
+        →
+      </button>
+      <button
+        type="button"
+        className="week-switch-today"
+        onClick={() => onChange(undefined)}
+      >
         Последняя заполненная
-      </Button>
+      </button>
     </div>
   );
 }
