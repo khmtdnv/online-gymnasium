@@ -119,7 +119,7 @@ export default function NotificationsPage() {
       </div>
       <nav className="list-foot notif-pager" aria-label="Постраничный выбор уведомлений">
         <span className="shown num" role="status">
-          {list.data
+          {list.data && list.data.length > 0
             ? `Показано ${offset + 1}–${offset + list.data.length}`
             : `Страница ${page}`}
         </span>
