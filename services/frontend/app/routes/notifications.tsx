@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { PageHeader } from '../components/page-header';
 import { AsyncState } from '../components/async-state';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
@@ -59,20 +58,29 @@ export default function NotificationsPage() {
     }
   };
   return (
-    <div className="workspace-page notification-page">
-      <PageHeader
-        eyebrow="Личный кабинет"
-        title="Уведомления"
-        description="Проверка домашних заданий, оплата и готовность документов. Только сообщения для вашего аккаунта."
-        action={
-          <Link to="/" className="button button-secondary notif-back">
-            На главную
+    <div className="notifications-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Личный кабинет</span>
+          <h1 className="page-title">Уведомления</h1>
+          <p className="page-sub">
+            Проверка домашних заданий, оплата и готовность документов. Только сообщения для вашего
+            аккаунта.
+          </p>
+        </div>
+        <div className="page-side">
+          <Link to="/" className="link-acc notif-back">
+            ← На главную
           </Link>
-        }
-      />
-      <section className="notification-toolbar">
-        {count.data && <p role="status">Непрочитанных: {count.data.unread}</p>}
-        <div className="notification-toolbar-actions">
+        </div>
+      </header>
+      <section className="notif-toolbar" aria-label="Действия с уведомлениями">
+        {count.data && (
+          <p role="status" className="notif-count num">
+            Непрочитанных: {count.data.unread}
+          </p>
+        )}
+        <div className="notif-toolbar-actions">
           <Button
             variant="secondary"
             disabled={markingAll || pendingId !== null || !unreadIds.length || list.isFetching}
@@ -118,7 +126,7 @@ export default function NotificationsPage() {
         >
           Назад
         </Button>
-        <span role="status">
+        <span role="status" className="notif-pagination-info num">
           {list.data
             ? `Показаны уведомления с ${offset + 1} по ${offset + list.data.length}`
             : `Страница ${Math.floor(offset / PAGE_SIZE) + 1}`}

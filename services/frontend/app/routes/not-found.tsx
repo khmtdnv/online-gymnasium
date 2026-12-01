@@ -1,20 +1,15 @@
 import { Link } from 'react-router';
-import { AsyncState } from '../components/async-state';
 
 /** 404: единый шаблон состояний с ссылкой возврата. */
 export default function NotFound() {
   return (
-    <div className="workspace-page state-page">
-      <AsyncState
-        state="empty"
-        title="Страница не найдена"
-        message="Возможно, адрес изменился. Вернитесь к доступным разделам."
-      />
-      <div className="form-actions">
-        <Link to="/" className="button button-primary">
-          На главную
-        </Link>
-      </div>
+    <div className="nf-page">
+      <span className="label page-kicker">404</span>
+      <h1 className="nf-title">Страница не найдена</h1>
+      <p className="page-sub">Возможно, адрес изменился. Вернитесь к доступным разделам.</p>
+      <Link to="/" className="link-acc nf-back">
+        ← На главную
+      </Link>
     </div>
   );
 }

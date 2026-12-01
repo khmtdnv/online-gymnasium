@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { AtSign, BadgeCheck, ChevronDown, LogOut, ShieldCheck } from 'lucide-react';
-import { PageHeader } from '../components/page-header';
 import { roleLabels } from '../components/app-shell';
 import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
@@ -39,92 +37,96 @@ export default function Profile() {
     }
   }
   return (
-    <div className="workspace-page profile-page">
-      <PageHeader
-        eyebrow="Академический реестр"
-        title="Личное дело"
-        description="Учётная запись и данные пользователя портала."
-      />
-      <div className="profile-layout">
-        <div className="profile-rail">
-          <section className="profile-pass">
-            <span className="profile-pass-bar" aria-hidden="true" />
-            <div className="profile-avatar" aria-hidden="true">
-              {initials}
-            </div>
-            <span className="profile-kicker">{roleLabels[user.role]}</span>
-            <h2>{displayName}</h2>
+    <div className="profile-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Академический реестр</span>
+          <h1 className="page-title">Личное дело</h1>
+          <p className="page-sub">Учётная запись и данные пользователя портала.</p>
+        </div>
+      </header>
+
+      <section className="sec" aria-label="Удостоверение">
+        <h2 className="label">Удостоверение</h2>
+        <div className="profile-pass">
+          <span className="profile-avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <div className="profile-pass-body">
+            <h3>{displayName}</h3>
             <p className="profile-pass-email">{user.email}</p>
-          </section>
-          <section className="profile-notice">
-            <ShieldCheck size={20} aria-hidden="true" />
-            <div>
-              <h3>Порядок изменения данных</h3>
-              <p>
-                Если ФИО или email указаны неверно, обратитесь к администратору школы: изменения
-                вносит учебная часть через Backoffice.
-              </p>
-            </div>
-          </section>
-          {logoutError && (
-            <p role="alert" className="profile-logout-error">
-              Не удалось выйти из учётной записи. Повторите ещё раз.
-            </p>
-          )}
-          <Button variant="secondary" className="profile-logout" onClick={logout} disabled={leaving}>
-            <LogOut size={18} aria-hidden="true" />
-            {leaving ? 'Выходим…' : 'Выйти из учетной записи'}
-          </Button>
+            <span className="chip">{roleLabels[user.role]}</span>
+          </div>
         </div>
-        <div className="profile-ledger">
-          <section className="workspace-panel profile-sheet">
-            <div className="profile-sheet-head">
-              <h3>Учетные данные</h3>
-              <span className="profile-sheet-index">Лист 1 // Идентификация</span>
-            </div>
-            <div className="profile-tile profile-tile--wide">
-              <span>Фамилия, имя и отчество полностью</span>
-              <strong>{fullName || user.email}</strong>
-            </div>
-            <div className="profile-tiles">
-              <div className="profile-tile">
-                <div className="profile-tile-head">
-                  <span>Школьный email</span>
-                  <AtSign size={16} aria-hidden="true" />
-                </div>
-                <strong>{user.email}</strong>
-                <small>Единая учётная запись портала</small>
-              </div>
-              <div className="profile-tile">
-                <div className="profile-tile-head">
-                  <span>Роль в системе</span>
-                  <BadgeCheck size={16} aria-hidden="true" />
-                </div>
-                <strong>{roleLabels[user.role]}</strong>
-                <small>{roleHints[user.role]}</small>
-              </div>
-            </div>
-          </section>
-          <details className="profile-technical">
-            <summary>
-              <span className="profile-technical-heading">
-                <strong>Технические сведения учетной записи</strong>
-                <small>Служебные идентификаторы вашей записи</small>
-              </span>
-              <span className="profile-technical-toggle">
-                <span className="toggle-collapsed">Развернуть</span>
-                <span className="toggle-open">Свернуть</span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </span>
-            </summary>
-            <div className="profile-technical-body">
-              <div className="profile-technical-row">
-                <span>ID пользователя</span>
-                <code>{user.id}</code>
-              </div>
-            </div>
-          </details>
+      </section>
+
+      <section className="sec" aria-label="Учетные данные">
+        <h2 className="label">
+          Учетные данные <span className="profile-sheet-index num">· Лист 1 // Идентификация</span>
+        </h2>
+        <div className="frow">
+          <span className="label">Фамилия, имя и отчество полностью</span>
+          <span className="v">{fullName || user.email}</span>
         </div>
+        <div className="frow">
+          <span className="label">Школьный email</span>
+          <span className="v">
+            {user.email}
+            <small className="f-note">Единая учётная запись портала</small>
+          </span>
+        </div>
+        <div className="frow">
+          <span className="label">Роль в системе</span>
+          <span className="v">
+            {roleLabels[user.role]}
+            <small className="f-note">{roleHints[user.role]}</small>
+          </span>
+        </div>
+      </section>
+
+      <section className="sec" aria-label="Порядок изменения данных">
+        <h2 className="label">Порядок изменения данных</h2>
+        <p className="profile-note">
+          Если ФИО или email указаны неверно, обратитесь к администратору школы: изменения вносит
+          учебная часть через Backoffice.
+        </p>
+      </section>
+
+      <section className="sec" aria-label="Технические сведения">
+        <details className="profile-technical">
+          <summary>
+            <span className="profile-technical-heading">
+              <strong>Технические сведения учетной записи</strong>
+              <small>Служебные идентификаторы вашей записи</small>
+            </span>
+            <span className="profile-technical-toggle num">
+              <span className="toggle-collapsed">Развернуть</span>
+              <span className="toggle-open">Свернуть</span>
+              <span className="toggle-chevron" aria-hidden="true">
+                ⌄
+              </span>
+            </span>
+          </summary>
+          <div className="profile-technical-body">
+            <div className="frow">
+              <span className="label">ID пользователя</span>
+              <span className="v">
+                <code className="num">{user.id}</code>
+              </span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <div className="profile-exit">
+        <Button variant="danger" onClick={logout} disabled={leaving}>
+          {leaving ? 'Выходим…' : 'Выйти из учетной записи'}
+        </Button>
+        {logoutError && (
+          <p role="alert" className="profile-logout-error">
+            Не удалось выйти из учётной записи. Повторите ещё раз.
+          </p>
+        )}
       </div>
     </div>
   );

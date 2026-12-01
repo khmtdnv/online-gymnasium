@@ -45,10 +45,10 @@ export function PenCanvas({
   }
   const queueTone = pen.queue >= 50 ? ' pen-queue--full' : pen.queue > 0 ? ' pen-queue--busy' : '';
   return (
-    <section className="workspace-panel pen-workspace">
+    <section className="pen-workspace" aria-label="Рабочая область">
       <div className="pen-workspace-heading">
         <div>
-          <span className="workspace-kicker">Рабочая область</span>
+          <span className="label">Рабочая область</span>
           <h2>{readonly ? 'Записи ученика' : 'Мои записи'}</h2>
         </div>
         <div className="pen-status-panel">
@@ -59,7 +59,7 @@ export function PenCanvas({
           {readonly ? (
             <span className="pen-queue">Только просмотр</span>
           ) : (
-            <span className={`pen-queue${queueTone}`}>{queueLabel(pen.queue)}</span>
+            <span className={`pen-queue num${queueTone}`}>{queueLabel(pen.queue)}</span>
           )}
         </div>
       </div>

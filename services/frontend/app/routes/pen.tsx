@@ -1,9 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ArrowLeft, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { Alert } from '../components/ui/alert';
-import { PageHeader } from '../components/page-header';
 import { useSession } from '../features/auth/session-context';
 import { PenCanvas } from '../features/pen/pen-canvas';
 import { useFeatures } from '../lib/api/context';
@@ -55,27 +53,27 @@ export default function PenPage() {
       ? 'Выберите ученика и читайте его записи во время урока.'
       : 'Пишите мышью, пальцем или стилусом — преподаватель увидит ваши записи.';
   return (
-    <div className="workspace-page pen-page">
-      <Link className="workspace-back" to={`/lessons/${lessonId}`}>
-        <ArrowLeft size={16} /> Вернуться в урок
-      </Link>
-      <PageHeader title="Умная ручка" description={description} />
+    <div className="pen-page">
+      <header className="page-head pen-head">
+        <div>
+          <Link className="link-acc pen-back" to={`/lessons/${lessonId}`}>
+            ← Вернуться в урок
+          </Link>
+          <h1 className="page-title">Умная ручка</h1>
+          <p className="page-sub">{description}</p>
+        </div>
+      </header>
       {teacher && (
-        <section className="workspace-panel pen-student-picker">
-          <div className="workspace-panel-head">
-            <div>
-              <h2>Состав класса</h2>
-              <p>
-                {students.data
-                  ? students.data.length
-                    ? `Выберите ученика · ${studentsLabel(students.data.length)}`
-                    : 'В классе нет учеников'
-                  : 'Кто пишет на этом уроке'}
-              </p>
-            </div>
-            <span className="workspace-icon">
-              <Users size={20} />
-            </span>
+        <section className="pen-student-picker" aria-label="Состав класса">
+          <div className="pen-student-picker-head">
+            <h2 className="label">Состав класса</h2>
+            <p className="pen-student-picker-note">
+              {students.data
+                ? students.data.length
+                  ? `Выберите ученика · ${studentsLabel(students.data.length)}`
+                  : 'В классе нет учеников'
+                : 'Кто пишет на этом уроке'}
+            </p>
           </div>
           <label className="pen-picker-label">
             Ученик{' '}

@@ -1,4 +1,3 @@
-import { ArrowRight, CheckCheck } from 'lucide-react';
 import { Link } from 'react-router';
 
 /** Категория выводится из реальной ссылки уведомления; отдельного поля в API нет. */
@@ -58,17 +57,18 @@ export function NotificationRow({
       <div className="notif-item-body">
         <div className="notif-item-meta">
           <span className="notif-chip">{notificationCategory(item.link)}</span>
-          <time dateTime={item.created_at}>{formatNotificationTime(item.created_at)}</time>
+          <time className="num" dateTime={item.created_at}>
+            {formatNotificationTime(item.created_at)}
+          </time>
         </div>
         <h3>{item.title}</h3>
         <p>{item.body}</p>
         <div className="notif-item-actions">
-          <Link className="notif-open" to={item.link} onClick={onOpen}>
+          <Link className="notif-open link-acc" to={item.link} onClick={onOpen}>
             Открыть
-            <ArrowRight size={15} aria-hidden="true" />
           </Link>
           {!item.read_at && (
-            <button type="button" disabled={busy} onClick={() => onMarkRead(item.id)}>
+            <button type="button" className="notif-mark" disabled={busy} onClick={() => onMarkRead(item.id)}>
               Отметить прочитанным
             </button>
           )}
@@ -82,9 +82,6 @@ export function NotificationRow({
 export function NotificationsEmpty({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`notif-empty${compact ? ' is-compact' : ''}`} aria-live="polite">
-      <span className="notif-empty-icon" aria-hidden="true">
-        <CheckCheck size={26} />
-      </span>
       <h3>Все прочитано</h3>
       <p>Новых уведомлений нет. Задания и оценки ищите в журнале.</p>
     </div>
