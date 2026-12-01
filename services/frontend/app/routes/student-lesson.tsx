@@ -31,7 +31,7 @@ export default function StudentLessonPage() {
           ← Моё расписание
         </Link>
         <div className="lesson-top-actions">
-          <Link className="btn-ghost" to={`/pen/lessons/${id}`}>
+          <Link className="button button-ghost" to={`/pen/lessons/${id}`}>
             Умная ручка
           </Link>
           <Button variant="ghost" disabled={query.isFetching} onClick={() => void query.refetch()}>
