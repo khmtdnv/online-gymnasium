@@ -80,7 +80,7 @@ export default function StudentLessonPage() {
                   )}
                   <div className="tlesson-task-actions">
                     <Link className="link-acc" to={`/homework/${task.id}`}>
-                      Открыть задание →
+                      Открыть задание
                     </Link>
                   </div>
                 </article>

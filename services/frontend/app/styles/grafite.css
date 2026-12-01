@@ -889,3 +889,47 @@ table.grid tr:hover td {
 .link-acc:hover {
   color: var(--text);
 }
+
+/* Футер: тач-зона ссылок ≥24px */
+.site-footer-links {
+  gap: 8px;
+}
+.site-footer-links a {
+  display: inline-block;
+  padding: 6px 8px;
+  margin: -6px -4px;
+  min-height: 24px;
+}
+
+/* Бейдж непрочитанных в рельсе: янтарный, читаемый размер */
+.header-notifications-count {
+  min-width: 20px;
+  height: 20px;
+  top: -6px;
+  right: -6px;
+  border: 2px solid var(--sidebar);
+  background: var(--accent-fill);
+  color: var(--on-acc);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Базовая шкала заголовков: убирает остаточные 23px/42px Кварто */
+h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
