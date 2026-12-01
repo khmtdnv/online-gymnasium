@@ -10,7 +10,11 @@ import { explainError } from '../lib/api/errors';
 
 const PAGE_SIZE = 50;
 
-/** Полная страница уведомлений по макету g02: состояния, отметки, пусто, пагинация. */
+/**
+ * Полная страница уведомлений по макету notifications.html (ink-redesign):
+ * строки с линиями, янтарная точка непрочитанных, отметки и постраничный выбор.
+ * Логика запросов, отметок и пагинации прежняя.
+ */
 export default function NotificationsPage() {
   const { notifications } = useFeatures();
   const [offset, setOffset] = useState(0);
@@ -57,50 +61,45 @@ export default function NotificationsPage() {
       setMarkingAll(false);
     }
   };
+  const page = Math.floor(offset / PAGE_SIZE) + 1;
   return (
-    <div className="notifications-page">
+    <div className="notif-page">
       <header className="page-head">
         <div>
-          <span className="label page-kicker">Личный кабинет</span>
+          {count.data && (
+            <span className="label page-kicker num" role="status">
+              Непрочитанных: {count.data.unread}
+            </span>
+          )}
           <h1 className="page-title">Уведомления</h1>
-          <p className="page-sub">
-            Проверка домашних заданий, оплата и готовность документов. Только сообщения для вашего
-            аккаунта.
-          </p>
         </div>
         <div className="page-side">
-          <Link to="/" className="link-acc notif-back">
-            ← На главную
-          </Link>
-        </div>
-      </header>
-      <section className="notif-toolbar" aria-label="Действия с уведомлениями">
-        {count.data && (
-          <p role="status" className="notif-count num">
-            Непрочитанных: {count.data.unread}
-          </p>
-        )}
-        <div className="notif-toolbar-actions">
-          <Button
-            variant="secondary"
+          <button
+            type="button"
+            className="link-acc notif-mark-all"
             disabled={markingAll || pendingId !== null || !unreadIds.length || list.isFetching}
             onClick={() => {
               void markAllShown();
             }}
           >
             {markingAll ? 'Отмечаем…' : 'Отметить все как прочитанные'}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={list.isFetching || count.isFetching}
-            onClick={() => {
-              void refresh();
-            }}
-          >
-            Обновить уведомления
-          </Button>
+          </button>
+          <span className="page-side-tools">
+            <Button
+              variant="ghost"
+              disabled={list.isFetching || count.isFetching}
+              onClick={() => {
+                void refresh();
+              }}
+            >
+              Обновить уведомления
+            </Button>
+            <Link to="/" className="notif-back">
+              На главную
+            </Link>
+          </span>
         </div>
-      </section>
+      </header>
       {error && <Alert tone="error">{error}</Alert>}
       {count.error && <Alert tone="error">Счётчик недоступен: {explainError(count.error)}</Alert>}
       {list.isPending && <AsyncState state="loading" title="Загружаем уведомления" />}
@@ -118,26 +117,33 @@ export default function NotificationsPage() {
           />
         ))}
       </div>
-      <nav className="notif-pagination" aria-label="Постраничный выбор уведомлений">
-        <Button
-          variant="secondary"
-          disabled={offset === 0 || list.isFetching}
-          onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-        >
-          Назад
-        </Button>
-        <span role="status" className="notif-pagination-info num">
+      <nav className="list-foot notif-pager" aria-label="Постраничный выбор уведомлений">
+        <span className="shown num" role="status">
           {list.data
-            ? `Показаны уведомления с ${offset + 1} по ${offset + list.data.length}`
-            : `Страница ${Math.floor(offset / PAGE_SIZE) + 1}`}
+            ? `Показано ${offset + 1}–${offset + list.data.length}`
+            : `Страница ${page}`}
         </span>
-        <Button
-          variant="secondary"
-          disabled={!list.data || list.data.length < PAGE_SIZE || list.isFetching}
-          onClick={() => setOffset(offset + PAGE_SIZE)}
-        >
-          Дальше
-        </Button>
+        <span className="pg">
+          <button
+            type="button"
+            className="pg-btn"
+            disabled={offset === 0 || list.isFetching}
+            onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          >
+            Назад
+          </button>
+          <span className="pg-cur num" aria-current="page">
+            {page}
+          </span>
+          <button
+            type="button"
+            className="pg-btn"
+            disabled={!list.data || list.data.length < PAGE_SIZE || list.isFetching}
+            onClick={() => setOffset(offset + PAGE_SIZE)}
+          >
+            Дальше
+          </button>
+        </span>
       </nav>
     </div>
   );

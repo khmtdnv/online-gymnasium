@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
+import { isLessonRunning } from '../features/dashboard/student-day';
 import { HomeworkForm } from '../features/homework/homework-form';
 import { HomeworkFiles } from '../features/homework/homework-files';
 import { displayHomeworkDescription } from '../features/homework/display-description';
@@ -16,7 +17,9 @@ import {
   schoolDay,
   schoolDatetime,
   schoolTime,
+  schoolWeek,
 } from '../features/schedule/school-dates';
+import { matchPeriod } from '../features/schedule/school-periods';
 
 function studentsLabel(count: number) {
   const mod10 = count % 10;
@@ -58,8 +61,18 @@ function TeacherLesson() {
     enabled: valid && query.isSuccess,
     queryFn: ({ signal }) => pen.listStudents(id, signal),
   });
+  // Номер урока по звонкам: периоды недели, к которой относится урок.
+  const week = query.data ? schoolWeek(schoolDay(new Date(query.data.lesson.starts_at))) : '';
+  const weekSchedule = useQuery({
+    queryKey: ['my-schedule', week],
+    enabled: !!week,
+    queryFn: ({ signal }) => schedule.getMySchedule(week, signal),
+  });
   if (!valid) return <Alert tone="error">Некорректный номер урока.</Alert>;
   const lesson = query.data?.lesson;
+  const lessonNumber = lesson
+    ? matchPeriod(lesson.starts_at, lesson.ends_at, weekSchedule.data?.periods ?? [])?.number
+    : undefined;
   return (
     <div className="tlesson">
       <div className="lesson-top">
@@ -67,7 +80,7 @@ function TeacherLesson() {
           ← Моё расписание
         </Link>
         <div className="lesson-top-actions">
-          <Link className="btn btn-ghost" to={`/pen/lessons/${id}`}>
+          <Link className="button button-ghost" to={`/pen/lessons/${id}`}>
             Умная ручка
           </Link>
           <Button
@@ -86,6 +99,7 @@ function TeacherLesson() {
           <header className="page-head">
             <div>
               <span className="label page-kicker num">
+                {lessonNumber ? `Урок ${lessonNumber} · ` : ''}
                 {schoolTime(lesson.starts_at)}–{schoolTime(lesson.ends_at)} ·{' '}
                 {formatSchoolDay(schoolDay(new Date(lesson.starts_at)), {
                   weekday: 'long',
@@ -97,8 +111,10 @@ function TeacherLesson() {
             <div className="page-side">
               {lesson.status === 'canceled' ? (
                 <span className="chip">Урок отменён</span>
+              ) : isLessonRunning(lesson) ? (
+                <span className="chip live">Сейчас идёт</span>
               ) : (
-                <span className="chip live">{lesson.class_name}</span>
+                <span className="chip">{lesson.class_name}</span>
               )}
             </div>
           </header>

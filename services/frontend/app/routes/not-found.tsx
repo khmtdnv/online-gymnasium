@@ -1,15 +1,19 @@
 import { Link } from 'react-router';
 
-/** 404: единый шаблон состояний с ссылкой возврата. */
+/** 404 по макету states.html (01 · Не найдено): центрированная колонка и путь назад. */
 export default function NotFound() {
   return (
-    <div className="nf-page">
-      <span className="label page-kicker">404</span>
-      <h1 className="nf-title">Страница не найдена</h1>
-      <p className="page-sub">Возможно, адрес изменился. Вернитесь к доступным разделам.</p>
-      <Link to="/" className="link-acc nf-back">
-        ← На главную
-      </Link>
-    </div>
+    <section className="state-view" aria-label="Страница не найдена">
+      <span className="label state-kicker">
+        <span className="num">01</span> · Не найдено
+      </span>
+      <h1 className="state-title">Страница не найдена</h1>
+      <p className="state-sub">Такой страницы нет или она переехала</p>
+      <div className="state-act">
+        <Link to="/" className="button button-secondary">
+          На главную
+        </Link>
+      </div>
+    </section>
   );
 }

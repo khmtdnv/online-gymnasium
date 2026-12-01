@@ -86,9 +86,13 @@ export function TeacherReviews() {
         ? Date.parse(b.submitted_at) - Date.parse(a.submitted_at)
         : Date.parse(a.submitted_at) - Date.parse(b.submitted_at),
     );
-  const subjectsLine = subjects.length
-    ? subjects.map(([, name]) => name).join(' · ')
-    : 'Работы учеников по вашим заданиям';
+  const queueTitle = [
+    subjects.map(([, name]) => name).join(', '),
+    classes.map(([, name]) => name).join(', '),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const subjectsLine = queueTitle || 'Работы учеников по вашим заданиям';
   const labels = { submitted: 'На проверке', graded: 'Проверено', returned: 'Возвращено' };
   const openLabel = (status: string) =>
     status === 'submitted' ? 'Проверить →' : 'Открыть →';
@@ -126,17 +130,28 @@ export function TeacherReviews() {
       </nav>
 
       <div className="reviews-filters">
-        <label>
+        <div className="f-block">
           <span className="label">Класс</span>
-          <select className="input" value={classId} onChange={(event) => setClassId(event.target.value)}>
-            <option value="">Все классы</option>
+          <nav className="f-row" aria-label="Фильтр по классу">
+            <button
+              type="button"
+              className={classId === '' ? 'is-on' : ''}
+              onClick={() => setClassId('')}
+            >
+              Все
+            </button>
             {classes.map(([id, name]) => (
-              <option key={id} value={id}>
+              <button
+                key={id}
+                type="button"
+                className={classId === String(id) ? 'is-on' : ''}
+                onClick={() => setClassId(String(id))}
+              >
                 {name}
-              </option>
+              </button>
             ))}
-          </select>
-        </label>
+          </nav>
+        </div>
         <label>
           <span className="label">Предмет</span>
           <select
@@ -207,7 +222,7 @@ export function TeacherReviews() {
                 <th className="label">Предмет</th>
                 <th className="label">Класс</th>
                 <th className="label">Сдано</th>
-                <th className="label">Работа</th>
+                <th className="label">Действие</th>
               </tr>
             </thead>
             <tbody>

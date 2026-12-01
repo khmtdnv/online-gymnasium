@@ -1,7 +1,9 @@
-import { Inbox, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { Button } from './ui/button';
 
-/** Пустая выборка, загрузка и ошибка не выглядят как один успешный результат. */
+/**
+ * Шаблон состояний по макету states.html (ink-redesign): загрузка — скелетон,
+ * ошибка и пусто — узкая колонка с заголовком 30px и действием. Пропсы прежние.
+ */
 export function AsyncState({
   state,
   title,
@@ -15,21 +17,35 @@ export function AsyncState({
   requestId?: string;
   onRetry?: () => void;
 }) {
-  const Icon = state === 'loading' ? LoaderCircle : state === 'error' ? TriangleAlert : Inbox;
   return (
     <section
-      className="async-state"
+      className={`async-state is-${state}`}
       role={state === 'error' ? 'alert' : 'status'}
       aria-live="polite"
     >
-      <Icon size={38} className={state === 'loading' ? 'spinner' : undefined} aria-hidden="true" />
-      <h2>{title}</h2>
-      {message && <p>{message}</p>}
-      {requestId && <p className="request-id">ID запроса: {requestId}</p>}
-      {onRetry && (
-        <Button variant="secondary" onClick={onRetry}>
-          Повторить
-        </Button>
+      {state === 'loading' ? (
+        <>
+          <h2 className="sr-only">{title}</h2>
+          <div className="skeleton" aria-hidden="true">
+            <span className="bar" />
+            <span className="bar" />
+            <span className="bar" />
+          </div>
+          <p className="st-loading">Загружаем данные…</p>
+        </>
+      ) : (
+        <>
+          <h2 className="st-title">{title}</h2>
+          {message && <p className="st-sub">{message}</p>}
+          {requestId && <p className="request-id">ID запроса: {requestId}</p>}
+          {onRetry && (
+            <div className="st-act">
+              <Button variant="secondary" onClick={onRetry}>
+                Повторить
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
