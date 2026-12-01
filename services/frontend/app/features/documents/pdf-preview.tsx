@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { Download, ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AsyncState } from '../../components/async-state';
 import { useFeatures } from '../../lib/api/context';
@@ -41,19 +40,18 @@ export function PdfPreview({ jobId }: { jobId: string }) {
   if (query.isPending || !preview || preview.jobId !== jobId)
     return <AsyncState state="loading" title="Загружаем PDF" />;
   return (
-    <section className="card pdf-preview">
+    <section className="pdf-preview">
       <div className="pdf-preview-head">
         <div>
-          <span className="eyebrow">Документ готов</span>
+          <span className="label">Документ готов</span>
           <h2>Учебный документ</h2>
         </div>
-        <div className="form-actions">
+        <div className="pdf-preview-actions">
           <a
             className="button button-primary"
             href={preview.url}
             download={`document-${jobId}.pdf`}
           >
-            <Download size={18} aria-hidden="true" />
             Скачать PDF
           </a>
           <a
@@ -62,7 +60,6 @@ export function PdfPreview({ jobId }: { jobId: string }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <ExternalLink size={18} aria-hidden="true" />
             Открыть отдельно
           </a>
         </div>

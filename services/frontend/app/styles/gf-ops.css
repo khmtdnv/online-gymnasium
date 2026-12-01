@@ -1,1 +1,504 @@
-/* «Графит» — стили экранов: ops (пополняется при переносе макетов). */
+/* ============================================================
+   Графит — операционные страницы: документы, аналитика, нагрузка.
+   Подключается последним в root.tsx; имена с префиксами
+   docs / doc- / job- / pdf- / an- / wl- / ops-, чтобы не
+   конфликтовать со слоями Кварто в app.css.
+   ============================================================ */
+
+/* --- Документы: каркас страницы --- */
+.docs-page .alert {
+  margin-top: 20px;
+}
+.docs-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.docs-main > .docs-create:first-child {
+  margin-top: 0;
+}
+
+/* Шаги создания: панель с рамкой */
+.docs-create {
+  margin-top: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+}
+.docs-step {
+  margin: 0 0 16px;
+}
+.docs-step + .docs-step {
+  margin-top: 26px;
+}
+.doc-types {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 10px;
+}
+.doc-types legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.doc-type {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--dur, 200ms) var(--ease, ease), background 200ms ease;
+}
+.doc-type:hover {
+  border-color: var(--border-strong);
+}
+.doc-type.is-selected {
+  border-color: var(--accent-border);
+  background: var(--accent-soft, rgba(237, 189, 124, 0.08));
+}
+.doc-type input {
+  margin: 4px 0 0;
+  accent-color: var(--accent-fill);
+  flex: none;
+}
+.doc-type-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.doc-type-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.doc-type-description {
+  font-size: 13px;
+  color: var(--muted);
+}
+.doc-type-mark {
+  flex: none;
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+}
+.docs-create .form-stack,
+.docs-create .field {
+  gap: 14px;
+}
+.docs-create .button-primary,
+.docs-open .button {
+  align-self: flex-start;
+}
+
+/* Открытие задания по UUID */
+.docs-open {
+  margin-top: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+}
+.docs-open h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.docs-open > p {
+  margin: 6px 0 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.docs-open .field > .label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* Реестр заданий в сайдбаре */
+.docs-registry {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+.docs-registry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.docs-registry-head h2 {
+  margin: 6px 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.docs-registry > p {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.docs-registry-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.doc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.doc-row:hover .doc-row-name {
+  color: var(--accent);
+}
+.doc-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.doc-row-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition: color var(--dur, 200ms) var(--ease, ease);
+}
+.doc-row-date {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.doc-row .chip {
+  margin-left: auto;
+}
+/* Статус ошибки: обводка и текст опасного тона, текст может переноситься */
+.chip-err {
+  border-color: var(--danger);
+  color: var(--danger);
+  white-space: normal;
+}
+.docs-pagination {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* --- Страница задания генерации --- */
+.doc-job-page .async-state {
+  margin-top: 28px;
+}
+.job-status-card {
+  margin-top: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  overflow: hidden;
+}
+.job-status-side {
+  border-right: 1px solid var(--border);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(233, 231, 226, 0.03);
+}
+.job-status-kind {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.job-status-body {
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.job-status-body > p {
+  margin: 0;
+}
+.job-status-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.job-id {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.job-status-body .button-primary,
+.job-status-body .button-secondary {
+  align-self: flex-start;
+}
+.job-status-body .field-hint {
+  margin: 0;
+}
+
+/* PDF-просмотр */
+.pdf-preview {
+  margin-top: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.pdf-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.pdf-preview-head h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.pdf-preview-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pdf-preview .pdf-frame {
+  display: block;
+  width: 100%;
+  height: 72vh;
+  min-height: 420px;
+  border: 0;
+  background: var(--surface, #16161b);
+}
+.pdf-preview .field-hint {
+  margin: 0;
+  padding: 12px 24px 16px;
+  font-size: 12px;
+}
+
+/* --- Аналитика --- */
+.an-page .alert {
+  margin-top: 20px;
+}
+.ops-filters {
+  margin-top: 28px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px 18px;
+  flex-wrap: wrap;
+}
+.ops-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ops-filters .input {
+  min-width: 150px;
+}
+.ops-filters .button {
+  flex-shrink: 0;
+}
+
+/* Успеваемость: таблица в сетке «Графит» */
+.an-progress table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.an-progress table.data-table th {
+  text-align: left;
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+.an-progress table.data-table td {
+  padding: 13px 12px 13px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.an-progress table.data-table tbody tr:hover th,
+.an-progress table.data-table tbody tr:hover td {
+  background: rgba(233, 231, 226, 0.03);
+}
+.an-progress table.data-table tbody th {
+  text-align: left;
+  padding: 13px 12px 13px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.an-progress table.data-table caption {
+  caption-side: bottom;
+  text-align: left;
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.an-progress table.data-table td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Журнал аудита: сетка «Графит» поверх полей a06 */
+.an-audit .audit-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.an-audit .audit-table th {
+  text-align: left;
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+.an-audit .audit-table td {
+  padding: 13px 12px 13px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.an-audit .audit-table caption {
+  caption-side: bottom;
+  text-align: left;
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.audit-pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.audit-page {
+  font-size: 13px;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+/* --- Нагрузка --- */
+.wl-page .filters {
+  margin-top: 26px;
+  margin-bottom: 0;
+}
+.wl-page .async-state {
+  margin-top: 26px;
+}
+.wl-page .workload-sheet {
+  margin-top: 26px;
+}
+
+/* --- Экран «нет прав» операционного раздела --- */
+.ops-denied-text {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 15px;
+  color: var(--muted);
+}
+.ops-denied-actions {
+  margin-top: 18px;
+}
+
+/* --- Адаптив операционных страниц --- */
+@media (max-width: 1080px) {
+  .docs-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+@media (max-width: 860px) {
+  .job-status-card {
+    grid-template-columns: 1fr;
+  }
+  .job-status-side {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 620px) {
+  .docs-create,
+  .docs-registry,
+  .docs-open {
+    padding: 18px 16px;
+  }
+  .doc-row {
+    flex-wrap: wrap;
+  }
+  /* Успеваемость и аудит: строки карточками, без горизонтального скролла */
+  .an-progress div[style] {
+    overflow-x: visible;
+  }
+  .an-progress table.data-table,
+  .an-audit .audit-table {
+    display: block;
+  }
+  .an-progress table.data-table thead,
+  .an-audit .audit-table thead {
+    display: none;
+  }
+  .an-progress table.data-table tbody,
+  .an-progress table.data-table tr,
+  .an-progress table.data-table th,
+  .an-progress table.data-table td,
+  .an-audit .audit-table tbody,
+  .an-audit .audit-table tr,
+  .an-audit .audit-table th,
+  .an-audit .audit-table td {
+    display: block;
+  }
+  .an-progress table.data-table tr,
+  .an-audit .audit-table tr {
+    padding: 14px 0 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .an-progress table.data-table th,
+  .an-progress table.data-table td,
+  .an-audit .audit-table th,
+  .an-audit .audit-table td {
+    padding: 3px 0;
+    border-bottom: none;
+    white-space: normal;
+    width: auto;
+  }
+  .an-progress table.data-table tbody th {
+    padding-bottom: 8px;
+    font-size: 17px;
+  }
+  .an-audit .audit-toggle {
+    margin-top: 4px;
+  }
+  .an-audit .audit-payload-row > td {
+    padding: 10px 0 14px;
+  }
+  .ops-filters label,
+  .ops-filters .input {
+    width: 100%;
+  }
+  .ops-filters .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .pdf-preview .pdf-frame {
+    height: 56vh;
+    min-height: 320px;
+  }
+}

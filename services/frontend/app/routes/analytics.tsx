@@ -1,6 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
-import { PageHeader } from '../components/page-header';
+import { Fragment, useEffect, useState } from 'react';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -28,15 +27,25 @@ function AuditJournal({ events }: { events: AuditEvent[] }) {
   if (!events.length) return <p>Событий на этой странице нет.</p>;
   return (
     <div className="audit-table-wrap">
-      <table className="data-table audit-table">
+      <table className="audit-table">
         <caption>Журнал действий за выбранный период</caption>
         <thead>
           <tr>
-            <th scope="col">Время (UTC+5 / UTC)</th>
-            <th scope="col">Инициатор</th>
-            <th scope="col">Событие</th>
-            <th scope="col">Источник</th>
-            <th scope="col">Данные</th>
+            <th scope="col" className="label">
+              Время (UTC+5 / UTC)
+            </th>
+            <th scope="col" className="label">
+              Инициатор
+            </th>
+            <th scope="col" className="label">
+              Событие
+            </th>
+            <th scope="col" className="label">
+              Источник
+            </th>
+            <th scope="col" className="label">
+              Данные
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -102,14 +111,22 @@ export default function AnalyticsPage() {
   const classId = Number(selection || choices[0]?.id || 0);
   const days = (Date.parse(to) - Date.parse(from)) / 86400000;
   const valid = Number.isFinite(days) && days >= 0 && days < 366;
+  const [armed, setArmed] = useState(false);
+  /* StrictMode в dev сразу перемонтирует страницу и прерывает начатый
+     запрос; старт чтений отложен на макрозадачу, чтобы ушёл один запрос
+     после окончательного монтирования (на проде задержка незаметна). */
+  useEffect(() => {
+    const timer = window.setTimeout(() => setArmed(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const progress = useQuery({
     queryKey: ['progress', classId, from, to],
-    enabled: valid && classId > 0,
+    enabled: valid && classId > 0 && armed,
     queryFn: ({ signal }) => analytics.getProgress(classId, from, to, signal),
   });
   const audit = useQuery({
     queryKey: ['audit', from, to, offset],
-    enabled: valid,
+    enabled: valid && armed,
     queryFn: ({ signal }) => analytics.getAudit(from, to, offset, signal),
   });
   const changePeriod = (update: () => void) => {
@@ -118,18 +135,23 @@ export default function AnalyticsPage() {
   };
   const page = offset / AUDIT_PAGE_SIZE + 1;
   return (
-    <>
-      <PageHeader
-        title="Успеваемость и аудит"
-        description="История действий и оценки проверенных работ. Период — по датам событий UTC."
-      />
+    <div className="an-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Отчёты · Данные аудита</span>
+          <h1 className="page-title">Успеваемость и аудит</h1>
+          <p className="page-sub">
+            История действий и оценки проверенных работ. Период — по датам событий UTC.
+          </p>
+        </div>
+      </header>
       <Alert>
         Отчёт включает события после подключения аудита. Старые оценки автоматически в историю не
         переносились.
       </Alert>
-      <section className="card form-grid">
+      <section className="ops-filters" aria-label="Фильтры отчёта">
         <label>
-          С даты
+          <span className="label">С даты</span>
           <Input
             type="date"
             value={from}
@@ -137,7 +159,7 @@ export default function AnalyticsPage() {
           />
         </label>
         <label>
-          По дату
+          <span className="label">По дату</span>
           <Input
             type="date"
             value={to}
@@ -145,7 +167,7 @@ export default function AnalyticsPage() {
           />
         </label>
         <label>
-          Класс
+          <span className="label">Класс</span>
           <select
             className="input"
             value={classId || ''}
@@ -181,22 +203,22 @@ export default function AnalyticsPage() {
       </section>
       {!valid && <Alert tone="error">Выберите период от1до366дней.</Alert>}
       {classes.isError && <Alert tone="error">{explainError(classes.error)}</Alert>}
-      <section className="card">
-        <h2>Успеваемость класса</h2>
+      <section className="sec an-progress">
+        <h2 className="label">Успеваемость класса</h2>
         {progress.isFetching && <p role="status">Загружаем оценки…</p>}
         {progress.isError && <Alert tone="error">{explainError(progress.error)}</Alert>}
         {valid && !progress.isError && progress.data && <ProgressTable rows={progress.data} />}
         {!classId && !classes.isFetching && <p>Для отчёта нужен класс.</p>}
       </section>
-      <section className="card">
-        <h2>Общий журнал действий</h2>
+      <section className="sec an-audit" aria-label="Общий журнал действий">
+        <h2 className="label">Общий журнал действий</h2>
         {audit.isFetching && <p role="status">Загружаем события…</p>}
         {audit.isError && <Alert tone="error">{explainError(audit.error)}</Alert>}
         {valid && !audit.isError && audit.data && (
           <>
             <AuditJournal events={audit.data} />
-            <div className="form-actions audit-pagination">
-              <span className="audit-page" aria-live="polite">
+            <div className="audit-pagination">
+              <span className="audit-page num" aria-live="polite">
                 Страница {page}
               </span>
               <Button
@@ -217,6 +239,6 @@ export default function AnalyticsPage() {
           </>
         )}
       </section>
-    </>
+    </div>
   );
 }

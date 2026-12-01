@@ -1,6 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
-import { PageHeader } from '../components/page-header';
 import { AsyncState } from '../components/async-state';
 import { Button } from '../components/ui/button';
 import { DayFilters, useDaySelection } from '../features/schedule/day-filters';
@@ -20,12 +18,16 @@ export default function Workload() {
     queryFn: ({ signal }) => workload.getWorkload(selection.classId!, selection.day, signal),
   });
   return (
-    <div className="workspace-page workload-page">
-      <PageHeader
-        title="Нагрузка расписания"
-        eyebrow="Реестр администрирования"
-        description="Один день класса в цифрах: плановые уроки и минуты из готового расчёта Analytics."
-        action={
+    <div className="wl-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Реестр администрирования</span>
+          <h1 className="page-title">Нагрузка расписания</h1>
+          <p className="page-sub">
+            Один день класса в цифрах: плановые уроки и минуты из готового расчёта Analytics.
+          </p>
+        </div>
+        <div className="page-side">
           <Button
             variant="secondary"
             onClick={() => {
@@ -33,11 +35,10 @@ export default function Workload() {
             }}
             disabled={selection.classId === null || query.isFetching}
           >
-            <RefreshCw size={18} aria-hidden="true" />
             Обновить
           </Button>
-        }
-      />
+        </div>
+      </header>
       <DayFilters
         classIdText={selection.classIdText}
         day={selection.day}

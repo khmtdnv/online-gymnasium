@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { AsyncState } from '../components/async-state';
-import { PageHeader } from '../components/page-header';
 import { JobStatus } from '../features/documents/job-status';
 import { documentNames } from '../features/documents/names';
 import { PdfPreview } from '../features/documents/pdf-preview';
@@ -19,10 +18,20 @@ function JobPage({ jobId }: { jobId: string }) {
   const [visible, setVisible] = useState(
     () => typeof document === 'undefined' || document.visibilityState !== 'hidden',
   );
+  const [armed, setArmed] = useState(false);
+  /* StrictMode в dev перемонтирует страницу сразу после первого монтирования
+     и прерывает уже начатый запрос. Откладываем старт на макрозадачу: запрос
+     уходит один раз, после окончательного монтирования (на проде задержка
+     неотличима от нуля). */
+  useEffect(() => {
+    const timer = window.setTimeout(() => setArmed(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const query = useQuery({
     queryKey: ['document-job', jobId],
-    enabled: valid && visible,
+    enabled: valid && visible && armed,
     queryFn: ({ signal }) => documents.getDocument(jobId, signal),
+    staleTime: 60_000,
     refetchInterval: (query) =>
       !visible || paused || query.state.error
         ? false
@@ -48,21 +57,23 @@ function JobPage({ jobId }: { jobId: string }) {
     return () => document.removeEventListener('visibilitychange', changed);
   }, [valid, query.refetch]);
   return (
-    <div className="workspace-page document-job-page">
-      <PageHeader
-        title="Ваш документ"
-        eyebrow="Задание генерации"
-        description={
-          query.data
-            ? `${documentNames[query.data.document_type]} · Сохраните адрес этой страницы, чтобы вернуться к результату.`
-            : 'Сохраните адрес этой страницы, чтобы вернуться к результату.'
-        }
-        action={
+    <div className="doc-job-page">
+      <header className="page-head">
+        <div>
+          <span className="label page-kicker">Задание генерации</span>
+          <h1 className="page-title">Ваш документ</h1>
+          <p className="page-sub">
+            {query.data
+              ? `${documentNames[query.data.document_type]} · Сохраните адрес этой страницы, чтобы вернуться к результату.`
+              : 'Сохраните адрес этой страницы, чтобы вернуться к результату.'}
+          </p>
+        </div>
+        <div className="page-side">
           <Link to="/documents" className="button button-secondary">
             К документам
           </Link>
-        }
-      />
+        </div>
+      </header>
       {!valid ? (
         <AsyncState
           state="error"
