@@ -154,7 +154,7 @@ export function HomeworkForm({
 
   return (
     <section className="issue" aria-label="Домашнее задание урока">
-      <h2 className="label">{saved ? 'Задано на этом уроке' : 'Задать домашнее задание'}</h2>
+      <h2 className="label">{saved ? 'Задано на этом уроке' : 'Выдать домашнее задание'}</h2>
       {error && <Alert tone="error">{error}</Alert>}
       {saved ? (
         <>

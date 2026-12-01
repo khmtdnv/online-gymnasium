@@ -1,68 +1,113 @@
+import { Link } from 'react-router';
 import { formatSchoolDay } from '../schedule/school-dates';
 import type { DiarySummary } from './api';
 import { absenceReasonLabel } from './labels';
 
 const QUARTERS = [1, 2, 3, 4] as const;
 
+/** Средний балл четверти: взвешенное среднее предметных средних. */
+function quarterAverage(summary: DiarySummary): number | null {
+  const grades = summary.subject_averages.reduce((sum, subject) => sum + subject.grade_count, 0);
+  if (grades === 0) return null;
+  return (
+    summary.subject_averages.reduce(
+      (sum, subject) => sum + subject.average * subject.grade_count,
+      0,
+    ) / grades
+  );
+}
+
+/** Крупная цифра сводки: запятая, без лишних нулей («4,5», «4,25»). */
+const formatAverage = (value: number) => value.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+
 /**
- * Сводка четверти дневника: средние по предметам, четвертная оценка
- * («предварительно» для текущей четверти — среднее вместо округления),
- * динамика средних по всем четвертям и список пропусков с причинами.
- * Прочерк вместо данных, нулей нет.
+ * Сводка четверти дневника: средний балл и легенда четвертных оценок,
+ * средние по предметам («предварительно» для текущей четверти — среднее
+ * вместо округления), пропуски с причинами. Прочерк вместо данных, нулей нет.
  */
 export function QuarterSummary({
   summary,
   isCurrentQuarter,
-  dynamics,
 }: {
   summary: DiarySummary;
   isCurrentQuarter: boolean;
-  /** Средние четырёх четвертей подряд; отсутствующие данные — прочерк. */
-  dynamics?: DiarySummary[];
 }) {
+  const average = quarterAverage(summary);
+  const gradeCounts = [5, 4, 3].map(
+    (grade) => summary.subject_averages.filter((subject) => subject.quarter_grade === grade).length,
+  );
+  const excused = summary.absences.filter((absence) => absence.reason === 'excused').length;
   return (
-    <div className="diary-summary" data-testid="diary-summary">
-      <h3>
+    <div className="diary-summary summary" data-testid="diary-summary">
+      <h3 className="summary-quarter">
         Четверть {summary.quarter} (
         {formatSchoolDay(summary.quarter_from, { day: 'numeric', month: 'short' })} —{' '}
         {formatSchoolDay(summary.quarter_to, { day: 'numeric', month: 'short' })})
         {isCurrentQuarter && ' — текущая'}
       </h3>
+      <div className="avg">
+        <span className="label">Средний балл</span>
+        <b className="num">{average === null ? '—' : formatAverage(average)}</b>
+      </div>
       {summary.subject_averages.length > 0 ? (
-        <div className="diary-table-wrap">
-          <table className="diary-summary-table">
-            <thead>
-              <tr>
-                <th scope="col">Предмет</th>
-                <th scope="col">Средняя</th>
-                <th scope="col">Четвертная</th>
-                <th scope="col">Оценок</th>
-              </tr>
-            </thead>
-            <tbody>
-              {summary.subject_averages.map((subject) => (
-                <tr key={subject.subject_id}>
-                  <th scope="row">Предмет {subject.subject_id}</th>
-                  <td>{subject.average.toFixed(2)}</td>
-                  <td className={`quarter-grade-${subject.quarter_grade}`}>
-                    {isCurrentQuarter ? (
-                      <>
-                        {subject.average.toFixed(2)} <small>(предварительно)</small>
-                      </>
-                    ) : (
-                      subject.quarter_grade
-                    )}
-                  </td>
-                  <td>{subject.grade_count}</td>
+        <>
+          <ul className="legend">
+            <li>
+              <span>Отлично</span>
+              <b className="num">{gradeCounts[0]}</b>
+            </li>
+            <li>
+              <span>Хорошо</span>
+              <b className="num">{gradeCounts[1]}</b>
+            </li>
+            <li>
+              <span>Удовлетворительно</span>
+              <b className="num">{gradeCounts[2]}</b>
+            </li>
+          </ul>
+          <div className="diary-table-wrap">
+            <table className="diary-summary-table">
+              <thead>
+                <tr>
+                  <th scope="col">Предмет</th>
+                  <th scope="col">Средняя</th>
+                  <th scope="col">Четвертная</th>
+                  <th scope="col">Оценок</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {summary.subject_averages.map((subject) => (
+                  <tr key={subject.subject_id}>
+                    <th scope="row">Предмет {subject.subject_id}</th>
+                    <td>{subject.average.toFixed(2)}</td>
+                    <td className={`quarter-grade-${subject.quarter_grade}`}>
+                      {isCurrentQuarter ? (
+                        <>
+                          {subject.average.toFixed(2)} <small>(предварительно)</small>
+                        </>
+                      ) : (
+                        subject.quarter_grade
+                      )}
+                    </td>
+                    <td>{subject.grade_count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : (
         <p>Нет оценок за эту четверть. Это не нулевая успеваемость.</p>
       )}
-      {dynamics && <DynamicsTable dynamics={dynamics} />}
+      <p className="misses">
+        Пропуски: <b className="num">{summary.absences.length}</b>
+        {excused > 0 && (
+          <>
+            {' '}
+            (уважительная <b className="num">{excused}</b>)
+          </>
+        )}
+      </p>
       {summary.absences.length > 0 && (
         <div className="diary-absences">
           <h4>Пропуски с причинами</h4>
@@ -76,12 +121,15 @@ export function QuarterSummary({
           </ul>
         </div>
       )}
+      <Link className="link-acc" to="/billing">
+        Оплата и биллинг →
+      </Link>
     </div>
   );
 }
 
 /** «Динамика»: средние всех четвертей рядом, по одной строке на предмет. */
-function DynamicsTable({ dynamics }: { dynamics: DiarySummary[] }) {
+export function DynamicsTable({ dynamics }: { dynamics: DiarySummary[] }) {
   const subjects = new Set<number>();
   for (const quarter of dynamics) {
     for (const subject of quarter.subject_averages) subjects.add(subject.subject_id);

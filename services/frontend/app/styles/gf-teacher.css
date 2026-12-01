@@ -208,6 +208,42 @@
 .reviews-filters .input {
   min-width: 150px;
 }
+/* Фильтр по классу — ссылки-переключатели, как в макете очереди проверки. */
+.reviews-filters .f-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.reviews-filters .f-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.reviews-filters .f-row button {
+  display: inline-block;
+  padding: 8px 10px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+.reviews-filters .f-row button:hover {
+  color: var(--text);
+}
+.reviews-filters .f-row button.is-on {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.reviews-filters .f-row button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .reviews-none {
   margin-top: 18px;
   font-size: 15px;
@@ -433,7 +469,8 @@ table.grid.review .link-acc {
     margin-left: 0;
   }
   .reviews-filters label,
-  .reviews-filters .input {
+  .reviews-filters .input,
+  .reviews-filters .f-block {
     width: 100%;
   }
   .lesson-record-table {

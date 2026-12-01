@@ -30,7 +30,7 @@ export default function Profile() {
       <header className="page-head">
         <div>
           <span className="label page-kicker">Личный кабинет</span>
-          <h1 className="page-title">Профиль</h1>
+          <h1 className="page-title">Личное дело</h1>
         </div>
       </header>
 

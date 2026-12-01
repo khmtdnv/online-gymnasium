@@ -24,8 +24,15 @@ createServer(async (request, response) => {
     } catch {
       path = resolve(root, 'index.html');
     }
+    let body;
+    try {
+      body = await readFile(path);
+    } catch {
+      path = resolve(root, 'index.html');
+      body = await readFile(path);
+    }
     response.writeHead(200, { 'Content-Type': types[extname(path)] ?? 'application/octet-stream' });
-    response.end(await readFile(path));
+    response.end(body);
   } catch {
     response.writeHead(500).end('Build frontend first');
   }

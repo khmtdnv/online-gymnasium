@@ -1,4 +1,4 @@
-import { addSchoolDays, formatSchoolDay, schoolTime } from '../schedule/school-dates';
+import { addSchoolDays, formatSchoolDay, schoolDay } from '../schedule/school-dates';
 import type { DiaryLessonSlot, DiaryWeek } from './api';
 import { absenceReasonLabel, gradeKindLabel, homeworkStatusLabel } from './labels';
 
@@ -15,15 +15,16 @@ export function WeekGrid({ week }: { week: DiaryWeek }) {
     };
   });
   return (
-    <div className="diary-grid" data-testid="diary-grid">
+    <>
       {days.map((day) => (
-        <DayColumn key={day.date} {...day} />
+        <DayBlock key={day.date} date={day.date} weekday={day.weekday} lessons={day.lessons} />
       ))}
-    </div>
+    </>
   );
 }
 
-function DayColumn({
+/** День недели блоком: заголовок с датой и строки уроков (макет diary.html). */
+function DayBlock({
   date,
   weekday,
   lessons,
@@ -32,57 +33,75 @@ function DayColumn({
   weekday: string;
   lessons: DiaryLessonSlot[];
 }) {
+  const isToday = date === schoolDay();
   return (
-    <div className="diary-day" data-date={date}>
-      <h3 className="diary-day-header">
-        {weekday} {formatSchoolDay(date)}
-      </h3>
-      {lessons.length === 0 && <p className="diary-empty">Нет уроков</p>}
+    <section className="day-block" data-date={date}>
+      <div className="day-head">
+        <span className="label num">
+          {weekday} {formatSchoolDay(date)}
+        </span>
+        {isToday && (
+          <span className="day-today">
+            <i aria-hidden="true" />
+            Сегодня
+          </span>
+        )}
+      </div>
+      {lessons.length === 0 && <p className="no-lessons">Нет уроков</p>}
       {lessons.map((lesson) => (
         <LessonRow key={lesson.lesson_id} lesson={lesson} />
       ))}
-    </div>
+    </section>
   );
 }
 
+/** Урок строкой: предмет, домашнее задание и отметка справа. */
 function LessonRow({ lesson }: { lesson: DiaryLessonSlot }) {
   if (lesson.status === 'canceled') {
     return (
-      <div
-        className="diary-lesson diary-lesson-cancelled"
-        data-testid={`lesson-${lesson.lesson_id}`}
-      >
-        <span className="diary-lesson-time">{schoolTime(lesson.starts_at)}</span>
-        <span>Урок отменён</span>
+      <div className="day-lesson is-canceled" data-testid={`lesson-${lesson.lesson_id}`}>
+        <span className="l-subject">Предмет {lesson.subject_id}</span>
+        <span className="l-hw">—</span>
+        <span className="l-mark">
+          <span className="chip">Урок отменён</span>
+        </span>
       </div>
     );
   }
   return (
-    <div className="diary-lesson" data-testid={`lesson-${lesson.lesson_id}`}>
-      <span className="diary-lesson-time">{schoolTime(lesson.starts_at)}</span>
-      <div className="diary-lesson-body">
-        {lesson.grades.length > 0 && (
-          <div className="diary-grades">
-            {lesson.grades.map(([grade, kind], index) => (
-              <span key={index} className={`diary-grade grade-${grade}`}>
-                {grade} <small>({gradeKindLabel[kind]})</small>
-              </span>
-            ))}
-          </div>
-        )}
+    <div className="day-lesson" data-testid={`lesson-${lesson.lesson_id}`}>
+      <span className="l-subject">Предмет {lesson.subject_id}</span>
+      <span className="l-notes">
+        <span className="l-hw">
+          {lesson.homework_status
+            ? `${homeworkStatusLabel[lesson.homework_status]}${
+                lesson.homework_grade != null ? ` — ${lesson.homework_grade}` : ''
+              }`
+            : '—'}
+        </span>
         {lesson.attendance !== 'present' && (
-          <span className={`diary-attendance attendance-${lesson.attendance}`}>
+          <span className="l-att">
             {lesson.attendance === 'absent' ? 'не был' : 'не отмечено'}
             {lesson.absence_reason && ` (${absenceReasonLabel[lesson.absence_reason]})`}
           </span>
         )}
-        {lesson.homework_status && (
-          <span className={`diary-homework homework-${lesson.homework_status}`}>
-            {homeworkStatusLabel[lesson.homework_status]}
-            {lesson.homework_grade != null && ` — ${lesson.homework_grade}`}
-          </span>
+      </span>
+      <span className="l-mark">
+        {lesson.attendance === 'absent' ? (
+          <b className="na num">н</b>
+        ) : (
+          lesson.grades.length > 0 && (
+            <span className="marks">
+              {lesson.grades.map(([grade, kind], index) => (
+                <span key={index} className="mark">
+                  <b className="num">{grade}</b>
+                  <small>({gradeKindLabel[kind]})</small>
+                </span>
+              ))}
+            </span>
+          )
         )}
-      </div>
+      </span>
     </div>
   );
 }

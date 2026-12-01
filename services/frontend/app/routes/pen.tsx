@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { Alert } from '../components/ui/alert';
 import { useSession } from '../features/auth/session-context';
@@ -20,6 +20,11 @@ function studentsLabel(count: number) {
   return `${count} ${word}`;
 }
 
+/**
+ * Умная ручка по макету pen.html (ink-redesign): полноэкранная композиция
+ * без рельса, верхняя планка со статусом связи и очередью штрихов.
+ * Логика выбора урока и ученика прежняя.
+ */
 export default function PenPage() {
   const { state } = useSession();
   const { pen, schedule } = useFeatures();
@@ -33,8 +38,8 @@ export default function PenPage() {
     enabled: valid && teacher,
     queryFn: ({ signal }) => pen.listStudents(lessonId, signal),
   });
-  // Строка «предмет · класс · дата» в шапке — витрина: сбой чтения урока
-  // не должен прятать само полотно, поэтому ошибки здесь не показываем.
+  // Строка «предмет · дата» в планке — витрина: сбой чтения урока не должен
+  // прятать само полотно, поэтому ошибки здесь не показываем.
   const lesson = useQuery({
     queryKey: ['pen-lesson', lessonId],
     enabled: valid && (teacher || student),
@@ -47,62 +52,60 @@ export default function PenPage() {
     student && state.status === 'authenticated'
       ? state.user.id
       : (students.data?.find((row) => row.id === selected)?.id ?? students.data?.[0]?.id);
-  const description = lesson.data
-    ? `${lesson.data.lesson.subject_name} · ${lesson.data.lesson.class_name} · ${schoolDatetime(lesson.data.lesson.starts_at)}`
-    : teacher
-      ? 'Выберите ученика и читайте его записи во время урока.'
-      : 'Пишите мышью, пальцем или стилусом — преподаватель увидит ваши записи.';
+  const title = lesson.data
+    ? `Умная ручка · ${lesson.data.lesson.subject_name} · ${schoolDatetime(lesson.data.lesson.starts_at)}`
+    : 'Умная ручка';
+  const picker: ReactNode = teacher ? (
+    <section className="pen-picker" aria-label="Состав класса">
+        <h2 className="label">Состав класса</h2>
+        <p className="pen-picker-note">
+          {students.data
+            ? students.data.length
+              ? `Выберите ученика · ${studentsLabel(students.data.length)}`
+              : 'В классе нет учеников'
+            : 'Кто пишет на этом уроке'}
+        </p>
+        <label className="pen-picker-label">
+          Ученик{' '}
+          <select
+            className="input"
+            value={studentId ?? ''}
+            onChange={(event) => setSelected(event.target.value)}
+            disabled={!students.data?.length}
+          >
+            {!students.data?.length && <option value="">Нет доступных учеников</option>}
+            {students.data?.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {students.isPending && <p role="status">Загружаем состав класса…</p>}
+        {students.isError && <Alert tone="error">{explainError(students.error)}</Alert>}
+      </section>
+    ) : null;
+  if (studentId) {
+    return (
+      <PenCanvas
+        key={`${lessonId}:${studentId}`}
+        lessonId={lessonId}
+        studentId={studentId}
+        readonly={teacher}
+        title={title}
+        aside={picker}
+      />
+    );
+  }
   return (
-    <div className="pen-page">
-      <header className="page-head pen-head">
-        <div>
-          <Link className="link-acc pen-back" to={`/lessons/${lessonId}`}>
-            ← Вернуться в урок
-          </Link>
-          <h1 className="page-title">Умная ручка</h1>
-          <p className="page-sub">{description}</p>
-        </div>
+    <div className="pen">
+      <header className="pen-top">
+        <Link className="link-acc pen-back" to={`/lessons/${lessonId}`}>
+          ‹ К уроку
+        </Link>
+        <span className="label pen-title">{title}</span>
       </header>
-      {teacher && (
-        <section className="pen-student-picker" aria-label="Состав класса">
-          <div className="pen-student-picker-head">
-            <h2 className="label">Состав класса</h2>
-            <p className="pen-student-picker-note">
-              {students.data
-                ? students.data.length
-                  ? `Выберите ученика · ${studentsLabel(students.data.length)}`
-                  : 'В классе нет учеников'
-                : 'Кто пишет на этом уроке'}
-            </p>
-          </div>
-          <label className="pen-picker-label">
-            Ученик{' '}
-            <select
-              className="input"
-              value={studentId ?? ''}
-              onChange={(event) => setSelected(event.target.value)}
-              disabled={!students.data?.length}
-            >
-              {!students.data?.length && <option value="">Нет доступных учеников</option>}
-              {students.data?.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {students.isPending && <p role="status">Загружаем состав класса…</p>}
-          {students.isError && <Alert tone="error">{explainError(students.error)}</Alert>}
-        </section>
-      )}
-      {studentId && (
-        <PenCanvas
-          key={`${lessonId}:${studentId}`}
-          lessonId={lessonId}
-          studentId={studentId}
-          readonly={teacher}
-        />
-      )}
+      <main className="pen-main">{picker}</main>
     </div>
   );
 }

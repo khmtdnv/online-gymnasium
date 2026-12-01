@@ -5,12 +5,13 @@ import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
 import { addSchoolDays, formatSchoolDay } from '../features/schedule/school-dates';
 import type { DiarySummary } from '../features/diary/api';
-import { QuarterSummary } from '../features/diary/quarter-summary';
+import { DynamicsTable, QuarterSummary } from '../features/diary/quarter-summary';
 import { WeekGrid } from '../features/diary/week-grid';
 import { useFeatures } from '../lib/api/context';
 import { explainError } from '../lib/api/errors';
 
 const QUARTERS = [1, 2, 3, 4] as const;
+const QUARTER_ROMAN = ['', 'I', 'II', 'III', 'IV'] as const;
 
 export default function DiaryPage() {
   const { state } = useSession();
@@ -24,9 +25,9 @@ export default function DiaryPage() {
 /** Режимы: ученик читает свои данные, родитель — выбранного ребёнка. */
 function Diary({ role }: { role: 'student' | 'parent' }) {
   const { diary, billing } = useFeatures();
+  const [childSelection, setChildSelection] = useState('');
   const [week, setWeek] = useState<string | undefined>(undefined);
   const [quarterOverride, setQuarterOverride] = useState<number | null>(null);
-  const [childSelection, setChildSelection] = useState('');
 
   const children = useQuery({
     queryKey: ['diary-children'],
@@ -86,12 +87,16 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
     <div className="diary-page">
       <header className="page-head">
         <div>
-          <span className="label page-kicker">Оценки · посещаемость · задания</span>
+          {data && (
+            <span className="label page-kicker num">{QUARTER_ROMAN[data.quarter]} четверть</span>
+          )}
           <h1 className="page-title">Дневник</h1>
-          <p className="page-sub">
-            Учебные дни с оценками за урок, посещаемостью и домашними заданиями.
-          </p>
         </div>
+        {data && (
+          <div className="page-side">
+            <WeekNavigation weekStart={data.week_start} onChange={setWeek} />
+          </div>
+        )}
       </header>
       {role === 'parent' && (
         <div className="diary-parent-bar">
@@ -142,49 +147,59 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
       )}
       {data && (
         <>
-          <WeekNavigation weekStart={data.week_start} onChange={setWeek} />
           {data.demo_cutoff && (
             <p className="diary-cutoff" role="note">
               Демо-срез на дату {formatSchoolDay(data.demo_cutoff)}
             </p>
           )}
-          <WeekGrid week={data} />
-          <div className="diary-summary-bar">
-            <label className="diary-quarter-select">
-              Четверть сводки
-              <select
-                value={selectedQuarter ?? data.quarter}
-                onChange={(event) => setQuarterOverride(Number(event.target.value))}
-              >
-                {QUARTERS.map((quarter) => (
-                  <option key={quarter} value={quarter}>
-                    {quarter}
-                    {quarter === currentQuarter ? ' (текущая)' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className="diary-grid" data-testid="diary-grid">
+            <div className="days-col">
+              <section className="days" aria-label="Учебная неделя">
+                <WeekGrid week={data} />
+              </section>
+              {summary && summaries.data && (
+                <DynamicsTable dynamics={QUARTERS.map((quarter) => summaries.data![quarter])} />
+              )}
+            </div>
+            <aside className="side-col" aria-label="Сводка четверти">
+              <h2 className="summary-title">Сводка четверти</h2>
+              <div className="diary-summary-bar">
+                <label className="diary-quarter-select">
+                  Четверть сводки
+                  <select
+                    value={selectedQuarter ?? data.quarter}
+                    onChange={(event) => setQuarterOverride(Number(event.target.value))}
+                  >
+                    {QUARTERS.map((quarter) => (
+                      <option key={quarter} value={quarter}>
+                        {quarter}
+                        {quarter === currentQuarter ? ' (текущая)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {summary ? (
+                <QuarterSummary
+                  summary={summary}
+                  isCurrentQuarter={selectedQuarter === currentQuarter}
+                />
+              ) : summaries.isError ? (
+                <Alert tone="error">
+                  Не удалось загрузить сводку четверти.{' '}
+                  <Button
+                    variant="secondary"
+                    disabled={summaries.isFetching}
+                    onClick={() => void summaries.refetch()}
+                  >
+                    Повторить
+                  </Button>
+                </Alert>
+              ) : (
+                <p role="status">Загружаем сводку…</p>
+              )}
+            </aside>
           </div>
-          {summary ? (
-            <QuarterSummary
-              summary={summary}
-              isCurrentQuarter={selectedQuarter === currentQuarter}
-              dynamics={summaries.data ? QUARTERS.map((q) => summaries.data![q]) : undefined}
-            />
-          ) : summaries.isError ? (
-            <Alert tone="error">
-              Не удалось загрузить сводку четверти.{' '}
-              <Button
-                variant="secondary"
-                disabled={summaries.isFetching}
-                onClick={() => void summaries.refetch()}
-              >
-                Повторить
-              </Button>
-            </Alert>
-          ) : (
-            <p role="status">Загружаем сводку…</p>
-          )}
         </>
       )}
     </div>
@@ -198,18 +213,19 @@ function WeekNavigation({
   weekStart: string;
   onChange: (week: string | undefined) => void;
 }) {
+  const shortDate = (day: string) => formatSchoolDay(day, { day: '2-digit', month: '2-digit' });
   return (
-    <div className="week-switch diary-nav">
+    <nav className="week-switch diary-nav" aria-label="Переключение недели">
       <button
         type="button"
         className="week-switch-arrow"
         aria-label="Предыдущая неделя"
         onClick={() => onChange(addSchoolDays(weekStart, -7))}
       >
-        ←
+        ‹
       </button>
-      <span className="diary-week-label">
-        Неделя {formatSchoolDay(weekStart, { day: 'numeric', month: 'long' })}
+      <span className="week-range num">
+        {shortDate(weekStart)} — {shortDate(addSchoolDays(weekStart, 6))}
       </span>
       <button
         type="button"
@@ -217,15 +233,11 @@ function WeekNavigation({
         aria-label="Следующая неделя"
         onClick={() => onChange(addSchoolDays(weekStart, 7))}
       >
-        →
+        ›
       </button>
-      <button
-        type="button"
-        className="week-switch-today"
-        onClick={() => onChange(undefined)}
-      >
+      <button type="button" className="week-switch-today" onClick={() => onChange(undefined)}>
         Последняя заполненная
       </button>
-    </div>
+    </nav>
   );
 }
