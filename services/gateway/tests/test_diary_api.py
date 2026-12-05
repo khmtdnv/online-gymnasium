@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from gateway_service.api.diary import router
 from gateway_service.api.security import get_authenticated_user
 from gateway_service.application.auth import GetCurrentUserResult
+from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.domain.user import Role
 
 STUDENT_ID = UUID(int=1)
@@ -87,6 +88,17 @@ def make_journal(
     )
 
 
+def make_calendar_lesson() -> SimpleNamespace:
+    """Собирает урок для сетки дневника."""
+    return SimpleNamespace(
+        id=42,
+        subject_id=3,
+        starts_at=datetime(2026, 11, 26, 9, 0, tzinfo=UTC),
+        ends_at=datetime(2026, 11, 26, 9, 45, tzinfo=UTC),
+        status="planned",
+    )
+
+
 def make_schedule() -> SimpleNamespace:
     """Собирает фейковый клиент Schedule с уроком недели."""
     return SimpleNamespace(
@@ -102,6 +114,7 @@ def make_schedule() -> SimpleNamespace:
                 version=1,
             )
         ),
+        get_subject_names=AsyncMock(return_value={}),
         list_calendar_lessons=AsyncMock(return_value=[]),
     )
 
@@ -158,6 +171,77 @@ def test_student_gets_own_diary_week() -> None:
     assert schedule.list_calendar_lessons.await_args.kwargs["teacher_id"] is None
 
 
+def test_graded_homework_appears_in_diary() -> None:
+    """Оценка за проверенное ДЗ возвращается в записи соответствующего урока."""
+    schedule = make_schedule()
+    schedule.list_calendar_lessons.return_value = [make_calendar_lesson()]
+    schedule.get_subject_names.return_value = {3: "Математика"}
+    homework = make_homework()
+    homework.list_my_homework.return_value = SimpleNamespace(
+        items=[
+            SimpleNamespace(
+                due_lesson_id=42,
+                latest_answer_status="graded",
+                grade=5,
+            )
+        ],
+        total=1,
+        date_from=date(2026, 11, 23),
+        date_to=date(2026, 11, 28),
+    )
+    app = make_app(
+        make_user(STUDENT_ID, Role.STUDENT),
+        journal=make_journal(),
+        schedule=schedule,
+        homework=homework,
+    )
+
+    response = call(app, "GET", "/api/v1/diary")
+
+    assert response.status_code == 200
+    lesson = response.json()["lessons"][0]
+    assert lesson["homework_status"] == "graded"
+    assert lesson["homework_grade"] == 5
+    assert lesson["subject_name"] == "Математика"
+    schedule.get_subject_names.assert_awaited_once_with([3])
+
+
+def test_missing_subject_name_keeps_diary_available() -> None:
+    """Неизвестный предмет возвращает null, а не скрывает уроки."""
+    schedule = make_schedule()
+    schedule.list_calendar_lessons.return_value = [make_calendar_lesson()]
+    app = make_app(
+        make_user(STUDENT_ID, Role.STUDENT),
+        journal=make_journal(),
+        schedule=schedule,
+        homework=make_homework(),
+    )
+
+    response = call(app, "GET", "/api/v1/diary")
+
+    assert response.status_code == 200
+    assert response.json()["lessons"][0]["subject_name"] is None
+    schedule.get_subject_names.assert_awaited_once_with([3])
+
+
+def test_subject_lookup_failure_keeps_diary_available() -> None:
+    """Сбой необязательного lookup не ломает дневник и его основные данные."""
+    schedule = make_schedule()
+    schedule.list_calendar_lessons.return_value = [make_calendar_lesson()]
+    schedule.get_subject_names.side_effect = ScheduleUnavailableError
+    app = make_app(
+        make_user(STUDENT_ID, Role.STUDENT),
+        journal=make_journal(),
+        schedule=schedule,
+        homework=make_homework(),
+    )
+
+    response = call(app, "GET", "/api/v1/diary")
+
+    assert response.status_code == 200
+    assert response.json()["lessons"][0]["subject_name"] is None
+
+
 def test_classless_student_gets_empty_grid() -> None:
     """Без текущего класса — пустая сетка, сводка из Journal живёт."""
     app = make_app(
@@ -200,17 +284,21 @@ def test_parent_requires_student_id() -> None:
 
 
 def test_parent_reads_linked_child_diary() -> None:
-    """Родитель связанного ученика получает дневник."""
+    """Родитель связанного ученика получает дневник с именем предмета."""
+    schedule = make_schedule()
+    schedule.list_calendar_lessons.return_value = [make_calendar_lesson()]
+    schedule.get_subject_names.return_value = {3: "Математика"}
     app = make_app(
         make_user(PARENT_ID, Role.PARENT),
         journal=make_journal(),
-        schedule=make_schedule(),
+        schedule=schedule,
         homework=make_homework(),
         linked=True,
     )
     response = call(app, "GET", "/api/v1/diary", params={"student_id": str(STUDENT_ID)})
     assert response.status_code == 200
     assert response.json()["quarter"] == 2
+    assert response.json()["lessons"][0]["subject_name"] == "Математика"
 
 
 def test_parent_unlinked_child_denied() -> None:

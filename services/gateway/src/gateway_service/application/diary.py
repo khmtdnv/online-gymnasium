@@ -1,5 +1,6 @@
 """Композиторы страницы дневника: сетка недели и сводка четверти."""
 
+import logging
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal, Self
 from uuid import UUID
@@ -8,6 +9,7 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from gateway_service.application.homework_list import ListMyHomeworkQuery
+from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.infrastructure.homework_client import HomeworkClient
 from gateway_service.infrastructure.journal_client import (
     AttendanceStatus,
@@ -15,6 +17,8 @@ from gateway_service.infrastructure.journal_client import (
     JournalClient,
     SubjectAverageEntry,
 )
+
+logger = logging.getLogger(__name__)
 
 SCHOOL_TIMEZONE = ZoneInfo("Asia/Yekaterinburg")
 MAX_LESSON_ID = 2147483647
@@ -42,6 +46,7 @@ class LessonSlot(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     lesson_id: int
     subject_id: int
+    subject_name: str | None = None
     date: date
     starts_at: datetime
     ends_at: datetime
@@ -180,6 +185,17 @@ class GetDiaryHandler:
             )
         )
 
+        subject_names: dict[int, str | None] = {}
+        if lessons:
+            try:
+                subject_names = await self._schedule.get_subject_names(
+                    sorted({lesson.subject_id for lesson in lessons})
+                )
+            except ScheduleUnavailableError:
+                logger.warning(
+                    "Diary subject-name lookup failed; using numeric fallback"
+                )
+
         week_entries = await self._journal.list_student_entries(
             query.student_id,
             date_from=week_start,
@@ -206,7 +222,9 @@ class GetDiaryHandler:
             absences=self._collect_absences(quarter_entries),
         )
 
-        slots = self._build_slots(lessons, week_entries, homework.items)
+        slots = self._build_slots(
+            lessons, week_entries, homework.items, subject_names
+        )
         return DiaryWeekResult(
             week_start=week_start,
             demo_cutoff=anchor.last_entry_date,
@@ -238,14 +256,19 @@ class GetDiaryHandler:
         return absences
 
     def _build_slots(
-        self, lessons, entries: DiaryEntriesResult, homework_items
-    ) -> list:
+        self,
+        lessons,
+        entries: DiaryEntriesResult,
+        homework_items,
+        subject_names: dict[int, str | None],
+    ) -> list[LessonSlot]:
         """Собирает слоты уроков с записями и ДЗ.
 
         Args:
             lessons: Уроки недели от Schedule.
             entries: Записи ученика за неделю.
             homework_items: ДЗ ученика за неделю от Homework.
+            subject_names: Имена предметов; пустая карта сохраняет ID-fallback.
 
         Returns:
             Слоты уроков с оценками, посещаемостью и статусами ДЗ.
@@ -290,6 +313,7 @@ class GetDiaryHandler:
                 LessonSlot(
                     lesson_id=lesson.id,
                     subject_id=lesson.subject_id,
+                    subject_name=subject_names.get(lesson.subject_id),
                     date=lesson_date,
                     starts_at=lesson.starts_at,
                     ends_at=lesson.ends_at,
