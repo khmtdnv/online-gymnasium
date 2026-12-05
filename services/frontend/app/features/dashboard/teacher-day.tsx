@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { PenLine } from 'lucide-react';
 import { Link } from 'react-router';
+import { Button } from '../../components/ui/button';
 import { useSession } from '../auth/session-context';
 import { useFeatures } from '../../lib/api/context';
 import { displayHomeworkDescription } from '../homework/display-description';
@@ -21,7 +23,15 @@ import {
 export function TeacherDay() {
   const { state } = useSession();
   const { schedule, homework } = useFeatures();
-  const today = schoolDay();
+  const [now, setNow] = useState(() => Date.now());
+  const [retryingLessons, setRetryingLessons] = useState(false);
+  const [retryingReviews, setRetryingReviews] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const nowDate = new Date(now);
+  const today = schoolDay(nowDate);
   const week = schoolWeek(today);
   const lessons = useQuery({
     queryKey: ['my-schedule', week],
@@ -31,10 +41,26 @@ export function TeacherDay() {
     queryKey: ['teacher-reviews-preview'],
     queryFn: ({ signal }) => homework.listTeacherReviews(0, signal),
   });
+  const retryLessons = async () => {
+    setRetryingLessons(true);
+    try {
+      await lessons.refetch();
+    } finally {
+      setRetryingLessons(false);
+    }
+  };
+  const retryReviews = async () => {
+    setRetryingReviews(true);
+    try {
+      await reviews.refetch();
+    } finally {
+      setRetryingReviews(false);
+    }
+  };
   const todayLessons = lessons.data?.days.find((day) => day.date === today)?.lessons ?? [];
   const periods = lessons.data?.periods ?? [];
-  const active = nearestLesson(todayLessons);
-  const activeRunning = active ? isLessonRunning(active) : false;
+  const active = nearestLesson(todayLessons, now);
+  const activeRunning = active ? isLessonRunning(active, now) : false;
   const submitted = reviews.data?.items.filter((item) => item.status === 'submitted') ?? [];
   const plannedCount = todayLessons.filter((lesson) => lesson.status !== 'canceled').length;
   const user = state.status === 'authenticated' ? state.user : null;
@@ -43,12 +69,10 @@ export function TeacherDay() {
   const lessonNumber = (lesson: { starts_at: string; ends_at: string }) =>
     matchPeriod(lesson.starts_at, lesson.ends_at, periods)?.number;
 
-  // Шапка «Сейчас», реестр дня и очередь — состояние на момент отрисовки, без таймеров.
+  // Текущий статус и ближайший урок обновляются, пока экран остаётся открытым.
   const next = [...todayLessons]
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-    .find(
-      (lesson) => lesson.status !== 'canceled' && Date.parse(lesson.starts_at) > Date.now(),
-    );
+    .find((lesson) => lesson.status !== 'canceled' && Date.parse(lesson.starts_at) > now);
   const canceledCount = todayLessons.filter((lesson) => lesson.status === 'canceled').length;
   const dayNote = [
     pluralRu(plannedCount, 'урок', 'урока', 'уроков'),
@@ -66,10 +90,10 @@ export function TeacherDay() {
 
   return (
     <>
-      <header className="head">
+      <header className="head" aria-label="Сегодня">
         <h1 className="sr-only">Сегодня</h1>
         <div className="clock">
-          <b className="num">{schoolTime(new Date().toISOString())}</b>
+          <b className="num">{schoolTime(nowDate.toISOString())}</b>
           <div className="clock-info">
             {(activeRunning || next) && (
               <>
@@ -142,16 +166,28 @@ export function TeacherDay() {
 
       <div className="day-grid">
         <section aria-label="Уроки сегодня">
-          {lessons.isPending && (
+          {lessons.isPending && !retryingLessons && (
             <div className="sec">
               <span className="label">Уроки сегодня</span>
               <p role="status">Загружаем расписание…</p>
             </div>
           )}
-          {lessons.isError && (
+          {(lessons.isError || retryingLessons) && (
             <div className="sec">
               <span className="label">Уроки сегодня</span>
-              <p role="alert">Не удалось загрузить расписание.</p>
+              <p role={retryingLessons ? 'status' : 'alert'} aria-busy={retryingLessons}>
+                {retryingLessons
+                  ? 'Повторяем загрузку расписания…'
+                  : 'Не удалось загрузить расписание.'}{' '}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={retryingLessons}
+                  onClick={() => void retryLessons()}
+                >
+                  {retryingLessons ? 'Повторяем…' : 'Повторить'}
+                </Button>
+              </p>
             </div>
           )}
           {lessons.data && !todayLessons.length && (
@@ -176,8 +212,8 @@ export function TeacherDay() {
                   {todayLessons.map((lesson, index) => {
                     const number = lessonNumber(lesson);
                     const canceled = lesson.status === 'canceled';
-                    const past = Date.parse(lesson.ends_at) <= Date.now();
-                    const running = !canceled && isLessonRunning(lesson);
+                    const past = Date.parse(lesson.ends_at) <= now;
+                    const running = !canceled && isLessonRunning(lesson, now);
                     return (
                       <tr
                         key={lesson.id}
@@ -221,14 +257,33 @@ export function TeacherDay() {
         <aside className="deadlines" aria-label="Очередь проверки">
           <h2>Очередь проверки</h2>
           {queueSub && <p className="sub">{queueSub}</p>}
-          {reviews.isPending && <p role="status">Загружаем работы…</p>}
-          {reviews.isError && <p role="alert">Не удалось загрузить работы.</p>}
-          {reviews.data && !submitted.length && (
-            <p className="empty-queue">
-              {reviews.data.next_cursor
-                ? 'В первых записях работ на проверке нет. Посмотрите полный список.'
-                : 'Нет работ на проверке.'}
+          {reviews.isPending && !retryingReviews && <p role="status">Загружаем работы…</p>}
+          {(reviews.isError || retryingReviews) && (
+            <p role={retryingReviews ? 'status' : 'alert'} aria-busy={retryingReviews}>
+              {retryingReviews ? 'Повторяем загрузку работ…' : 'Не удалось загрузить работы.'}{' '}
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={retryingReviews}
+                onClick={() => void retryReviews()}
+              >
+                {retryingReviews ? 'Повторяем…' : 'Повторить'}
+              </Button>
             </p>
+          )}
+          {reviews.data && !submitted.length && (
+            <>
+              <p className="empty-queue">
+                {reviews.data.next_cursor
+                  ? 'В первых записях работ на проверке нет. Посмотрите полный список.'
+                  : 'Нет работ на проверке.'}
+              </p>
+              {reviews.data.next_cursor && (
+                <Link className="link-acc" to="/homework">
+                  Вся очередь →
+                </Link>
+              )}
+            </>
           )}
           {submitted.length > 0 && (
             <>

@@ -31,7 +31,11 @@ function diaryWeek(weekStart: string) {
     demo_cutoff: '2026-11-19',
     quarter: 2,
     lessons: [
-      diaryLesson({ grades: [[5, 'oral']], homework_status: 'submitted' }),
+      diaryLesson({
+        subject_name: 'Математика',
+        grades: [[5, 'oral']],
+        homework_status: 'submitted',
+      }),
       diaryLesson({
         lesson_id: 502,
         starts_at: '2026-11-16T05:00:00Z',
@@ -41,6 +45,7 @@ function diaryWeek(weekStart: string) {
       diaryLesson({
         lesson_id: 503,
         subject_id: 1001,
+        subject_name: null,
         date: '2026-11-17',
         starts_at: '2026-11-17T04:00:00Z',
         ends_at: '2026-11-17T04:45:00Z',
@@ -51,6 +56,7 @@ function diaryWeek(weekStart: string) {
       diaryLesson({
         lesson_id: 504,
         subject_id: 1002,
+        subject_name: 'Физика',
         date: '2026-11-17',
         starts_at: '2026-11-17T05:00:00Z',
         ends_at: '2026-11-17T05:45:00Z',
@@ -107,6 +113,10 @@ test('ученик: неделя со статусами, навигация и 
   });
   await page.goto('/diary');
   await expect(page.getByTestId('diary-grid')).toBeVisible();
+  await expect(page.getByTestId('lesson-501')).toContainText('Математика');
+  await expect(page.getByTestId('lesson-502')).toContainText('Предмет 1000');
+  await expect(page.getByTestId('lesson-503')).toContainText('Предмет 1001');
+  await expect(page.getByTestId('lesson-504')).toContainText('Физика');
   // Дефолт — якорная неделя сервера: запрос ушёл без week_start.
   expect(diaryRequests.at(-1)).toBe('');
   await expect(page.getByText('Пн 16 ноября')).toBeVisible();
@@ -268,10 +278,95 @@ test('родитель: переключает ребёнка и читает е
   await expect(page.getByTestId('diary-grid')).toBeVisible();
   expect(diaryRequests.at(-1)).toBe(maria);
   expect(diaryRequests).toHaveLength(2);
-  // С домашней страницы родителя ведёт ссылка «Дневник ребёнка».
+  // Выбор ребёнка на главной сохраняется при переходе в дневник.
   await page.goto('/');
-  await expect(page.locator('.day-diary').getByRole('link', { name: 'Открыть' })).toHaveAttribute(
-    'href',
-    '/diary',
+  const homeChild = page.locator('.day-child-switch').getByRole('button', { name: 'Мария Петрова' });
+  await expect(homeChild).toBeVisible();
+  await homeChild.click();
+  const diaryLink = page.locator('.day-diary').getByRole('link', { name: 'Открыть' });
+  await expect(diaryLink).toHaveAttribute('href', `/diary?student_id=${maria}`);
+  await diaryLink.click();
+  await expect(page.getByTestId('diary-grid')).toBeVisible();
+  expect(diaryRequests.at(-1)).toBe(maria);
+  await expect(page.getByRole('button', { name: 'Мария Петрова' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
   );
+});
+
+test('родитель: повторяет загрузку главной после сбоев', async ({ page, context }) => {
+  let studentRequests = 0;
+  let orderRequests = 0;
+  let notificationRequests = 0;
+  const notificationOffsets: string[] = [];
+  await context.route('**/api/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/v1/auth/refresh')
+      return route.fulfill({ json: { access_token: 'mock' } });
+    if (path === '/api/v1/auth/me')
+      return route.fulfill({
+        json: {
+          id: '00000000-0000-4000-8000-000000000004',
+          role: 'parent',
+          email: 'parent@example.test',
+        },
+      });
+    if (path === '/api/v1/notifications/count') return route.fulfill({ json: { unread: 0 } });
+    if (path === '/api/v1/notifications') {
+      notificationRequests += 1;
+      notificationOffsets.push(new URL(route.request().url()).searchParams.get('offset') ?? '');
+      if (notificationRequests === 1)
+        return route.fulfill({
+          status: 400,
+          json: {
+            error: { code: 'temporarily_unavailable', message: 'Try again', request_id: 'retry' },
+          },
+        });
+      return route.fulfill({ json: [] });
+    }
+    if (path === '/api/v1/billing/students') {
+      studentRequests += 1;
+      if (studentRequests === 1)
+        return route.fulfill({
+          status: 400,
+          json: {
+            error: { code: 'temporarily_unavailable', message: 'Try again', request_id: 'retry' },
+          },
+        });
+      return route.fulfill({ json: [{ id: ivan, name: 'Иван Петров' }] });
+    }
+    if (path === '/api/v1/billing/orders') {
+      orderRequests += 1;
+      if (orderRequests === 1)
+        return route.fulfill({
+          status: 400,
+          json: {
+            error: { code: 'temporarily_unavailable', message: 'Try again', request_id: 'retry' },
+          },
+        });
+      return route.fulfill({ json: [] });
+    }
+    return route.fulfill({ json: [] });
+  });
+  await page.goto('/');
+  const errorAlert = page.getByRole('alert').filter({ hasText: 'Не удалось загрузить список детей.' });
+  await expect(errorAlert).toBeVisible();
+  await errorAlert.getByRole('button', { name: 'Повторить' }).click();
+  await expect(errorAlert).toHaveCount(0);
+  expect(studentRequests).toBe(2);
+
+  const orderAlert = page.getByRole('alert').filter({ hasText: 'Не удалось загрузить счета.' });
+  await expect(orderAlert).toBeVisible();
+  await orderAlert.getByRole('button', { name: 'Повторить' }).click();
+  await expect(orderAlert).toHaveCount(0);
+  expect(orderRequests).toBe(2);
+
+  const notificationAlert = page
+    .getByRole('alert')
+    .filter({ hasText: 'Не удалось загрузить уведомления.' });
+  await expect(notificationAlert).toBeVisible();
+  await notificationAlert.getByRole('button', { name: 'Повторить' }).click();
+  await expect(notificationAlert).toHaveCount(0);
+  expect(notificationRequests).toBe(2);
+  expect(notificationOffsets).toEqual(['0', '0']);
 });

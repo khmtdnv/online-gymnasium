@@ -422,8 +422,8 @@ table.week td.week-sheet-offgrid-label strong {
 }
 
 /* --- Мобильная раскладка --- */
-@media (max-width: 900px) {
-  /* Сетка скрыта вместе с .week-sheet (app.css); день показывает список ниже. */
+@media (max-width: 1100px) {
+  /* На планшете и телефоне сетка скрыта: день показывает список ниже. */
   .week-scroll {
     display: none;
   }

@@ -102,6 +102,34 @@ table.schedule th:last-child,
 table.lessons th:last-child {
   width: 92px;
 }
+/* На десктопе реестр сохраняет все шесть колонок, но текст переносится,
+   чтобы длинные имена и задания не выталкивали соседние ячейки. */
+.day-grid table.grid.schedule {
+  table-layout: fixed;
+}
+.day-grid table.grid.schedule :is(th, td):nth-child(1) {
+  width: 8%;
+  padding-left: 6px;
+}
+.day-grid table.grid.schedule :is(th, td):nth-child(2) {
+  width: 18%;
+}
+.day-grid table.grid.schedule :is(th, td):nth-child(3) {
+  width: 16%;
+}
+.day-grid table.grid.schedule :is(th, td):nth-child(4) {
+  width: 21%;
+}
+.day-grid table.grid.schedule :is(th, td):nth-child(5) {
+  width: 20%;
+}
+.day-grid table.grid.schedule :is(th, td):nth-child(6) {
+  width: 17%;
+}
+.day-grid table.grid.schedule td:is(.subject, .teacher, .hw-cell) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .pnum {
   font-size: 12px;
   font-weight: 700;
@@ -314,6 +342,15 @@ tr.is-focus td:first-child {
 .day-billing {
   grid-template-columns: 1fr;
 }
+/* Узкая колонка 264px: nowrap-чип «Счёт выставлен» должен переноситься,
+   иначе панель выталкивается за экран (1280px). */
+.day-billing .focus-top {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.day-billing .focus-top .chip {
+  margin-left: 0;
+}
 .day-billing-amount {
   font-size: 44px;
   font-weight: 200;
@@ -337,6 +374,12 @@ tr.is-focus td:first-child {
 }
 
 /* --- Адаптив: сайдбар под реестром, шапка без правой колонки, таблица карточками --- */
+@media (min-width: 1081px) and (max-width: 1280px) {
+  .day-grid {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 24px;
+  }
+}
 @media (max-width: 1080px) {
   .day-grid {
     grid-template-columns: 1fr;
@@ -354,6 +397,12 @@ tr.is-focus td:first-child {
   }
 }
 @media (max-width: 620px) {
+  .day-grid table.grid.schedule :is(th, td):nth-child(n) {
+    width: auto;
+  }
+  .day-grid table.grid.schedule :is(th, td):nth-child(1) {
+    padding-left: 0;
+  }
   .clock b {
     font-size: 56px;
   }

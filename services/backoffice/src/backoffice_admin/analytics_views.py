@@ -132,6 +132,16 @@ def analytics_view(request: HttpRequest) -> HttpResponse:
             report = read_analytics(form.cleaned_data)
         except httpx.HTTPError, ValidationError, ValueError:
             form.add_error(None, "Не удалось загрузить аналитику. Попробуйте позже.")
+    selected_class = (report or {}).get("selected_class") or form.cleaned_data.get("class_id")
+    class_offset = form.cleaned_data.get("class_offset") or 0
+    classes = (report or {}).get("classes", [])
+    selected_class_missing = bool(
+        selected_class
+        and not any(
+            (item.get("id") if isinstance(item, dict) else item.id) == selected_class
+            for item in classes
+        )
+    )
     return render(
         request,
         "backoffice_admin/analytics.html",
@@ -140,5 +150,8 @@ def analytics_view(request: HttpRequest) -> HttpResponse:
             "title": "Успеваемость и аудит",
             "form": form,
             "report": report,
+            "selected_class": selected_class,
+            "class_offset": class_offset,
+            "selected_class_missing": selected_class_missing,
         },
     )

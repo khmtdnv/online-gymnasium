@@ -57,10 +57,11 @@ function DayBlock({
 
 /** Урок строкой: предмет, домашнее задание и отметка справа. */
 function LessonRow({ lesson }: { lesson: DiaryLessonSlot }) {
+  const subjectName = lesson.subject_name ?? `Предмет ${lesson.subject_id}`;
   if (lesson.status === 'canceled') {
     return (
       <div className="day-lesson is-canceled" data-testid={`lesson-${lesson.lesson_id}`}>
-        <span className="l-subject">Предмет {lesson.subject_id}</span>
+        <span className="l-subject">{subjectName}</span>
         <span className="l-hw">—</span>
         <span className="l-mark">
           <span className="chip">Урок отменён</span>
@@ -70,7 +71,7 @@ function LessonRow({ lesson }: { lesson: DiaryLessonSlot }) {
   }
   return (
     <div className="day-lesson" data-testid={`lesson-${lesson.lesson_id}`}>
-      <span className="l-subject">Предмет {lesson.subject_id}</span>
+      <span className="l-subject">{subjectName}</span>
       <span className="l-notes">
         <span className="l-hw">
           {lesson.homework_status

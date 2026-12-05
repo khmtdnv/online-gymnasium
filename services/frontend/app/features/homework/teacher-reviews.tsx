@@ -4,7 +4,6 @@ import { Link, useSearchParams } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { useFeatures } from '../../lib/api/context';
 import { schoolDatetime } from '../schedule/school-dates';
-import { displayHomeworkDescription } from './display-description';
 import { HomeworkAnswerCard } from './homework-answer-form';
 import { ReviewForm } from './homework-answer-review';
 
@@ -13,17 +12,33 @@ type QueueSort = 'new' | 'old';
 /** Выбранная работа: карточка попытки + форма решения рядом. */
 function SelectedAnswer({ homeworkId, answerId }: { homeworkId: number; answerId: number }) {
   const { homework } = useFeatures();
+  const [retrying, setRetrying] = useState(false);
   const query = useQuery({
     queryKey: ['homework', 'answers', homeworkId, 'selected', answerId],
     queryFn: ({ signal }) => homework.getAnswer(homeworkId, answerId, signal),
   });
+  const retry = async () => {
+    setRetrying(true);
+    try {
+      await query.refetch();
+    } finally {
+      setRetrying(false);
+    }
+  };
   return (
     <section className="review-open" aria-label="Выбранная работа">
       <Link className="link-acc" to="/homework">
         ← Все работы
       </Link>
-      {query.isPending && <p role="status">Загружаем работу…</p>}
-      {query.isError && <p role="alert">Не удалось открыть работу.</p>}
+      {query.isPending && !retrying && <p role="status">Загружаем работу…</p>}
+      {(query.isError || retrying) && (
+        <div role={retrying ? 'status' : 'alert'} aria-busy={retrying}>
+          <p>{retrying ? 'Повторно загружаем работу…' : 'Не удалось открыть работу.'}</p>
+          <Button variant="secondary" disabled={retrying} onClick={() => void retry()}>
+            {retrying ? 'Повторяем…' : 'Повторить'}
+          </Button>
+        </div>
+      )}
       {query.data && (
         <div className="review-open-grid">
           <HomeworkAnswerCard answer={query.data} api={homework} />

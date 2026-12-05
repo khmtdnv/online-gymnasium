@@ -80,6 +80,132 @@ async function login(page: Page, heading = 'Онлайн-гимназия') {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
 }
 
+async function mockDashboardSchedule(
+  context: BrowserContext,
+  includeLesson: boolean,
+  failedRequests = 0,
+  successGate?: Promise<void>,
+) {
+  let requestCount = 0;
+  await context.route('**/api/v1/my-schedule*', async (route) => {
+    requestCount++;
+    if (requestCount <= failedRequests) {
+      await route.fulfill({
+        status: 503,
+        json: { error: { code: 'temporary', message: 'Temporary failure', request_id: 'qa' } },
+      });
+      return;
+    }
+    const requestUrl = new URL(route.request().url());
+    const weekStart = requestUrl.searchParams.get('week_start') ?? '2026-09-28';
+    const start = new Date(`${weekStart}T12:00:00Z`);
+    const dates = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(start);
+      date.setUTCDate(date.getUTCDate() + index);
+      return date.toISOString().slice(0, 10);
+    });
+    const lessonDayDate = new Date(`${weekStart}T12:00:00Z`);
+    lessonDayDate.setUTCDate(lessonDayDate.getUTCDate() + 5);
+    const lessonDay = lessonDayDate.toISOString().slice(0, 10);
+    if (successGate) await successGate;
+    await route.fulfill({
+      json: {
+        week_start: weekStart,
+        timezone: 'Asia/Yekaterinburg',
+        has_class: true,
+        days: dates.map((date) => ({
+          date,
+          lessons:
+            includeLesson && date === lessonDay
+              ? [
+                  {
+                    id: 901,
+                    class_id: 21,
+                    class_name: '5А',
+                    teacher_id: '8df96b7a-7d30-44e7-b577-f6581300e101',
+                    teacher_name: 'Мария Ивановна',
+                    subject_id: 41,
+                    subject_name: 'Алгебра',
+                    starts_at: `${date}T04:00:00Z`,
+                    ends_at: `${date}T04:45:00Z`,
+                    status: 'planned',
+                    version: 1,
+                  },
+                ]
+              : [],
+        })),
+        periods: [{ number: 1, start_at: '09:00', end_at: '09:45' }],
+      },
+    });
+  });
+}
+
+async function mockStudentDashboardData(
+  context: BrowserContext,
+  failedHomeworkRequests = 0,
+  successGate?: Promise<void>,
+) {
+  let homeworkRequestCount = 0;
+  await context.route('**/api/v1/my-homework*', async (route) => {
+    homeworkRequestCount++;
+    if (homeworkRequestCount <= failedHomeworkRequests) {
+      await route.fulfill({
+        status: 503,
+        json: { error: { code: 'temporary', message: 'Temporary failure', request_id: 'qa' } },
+      });
+      return;
+    }
+    const requestUrl = new URL(route.request().url());
+    if (successGate) await successGate;
+    await route.fulfill({
+      json: {
+        date_from: requestUrl.searchParams.get('date_from') ?? '2026-10-03',
+        date_to: requestUrl.searchParams.get('date_to') ?? '2026-11-02',
+        timezone: 'Asia/Yekaterinburg',
+        total: 0,
+        items: [],
+      },
+    });
+  });
+  await context.route('**/api/v1/billing/students', async (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await context.route('**/api/v1/notifications/count', async (route) =>
+    route.fulfill({ json: { unread: 0 } }),
+  );
+}
+
+test('UI mock: родитель сохраняет ребёнка при переходе к оплате', async ({ page, context }) => {
+  const first = '11111111-1111-4111-8111-111111111111';
+  const second = '22222222-2222-4222-8222-222222222222';
+  const unknown = '33333333-3333-4333-8333-333333333333';
+  const requested: string[] = [];
+  await mockBackend(context, 'parent');
+  await context.route('**/api/v1/billing/students', (route) => route.fulfill({ json: [
+    { id: first, name: 'Первый ученик' }, { id: second, name: 'Второй ученик' },
+  ] }));
+  await context.route('**/api/v1/billing/config', (route) => route.fulfill({ json: {
+    configured: true, test_only: true, price_kopecks: 100000, currency: 'RUB',
+  } }));
+  await context.route('**/api/v1/billing/orders*', (route) => {
+    const id = new URL(route.request().url()).searchParams.get('student_id') ?? '';
+    requested.push(id);
+    return route.fulfill({ json: [{ id: 1, student_id: id, study_month: '2026-09-01',
+      amount_kopecks: 100000, currency: 'RUB', status: 'unpaid', payment: null }] });
+  });
+  await context.route('**/api/v1/notifications*', (route) => route.fulfill({ json:
+    new URL(route.request().url()).pathname.endsWith('/count') ? { unread: 0 } : [] }));
+  await login(page, 'Личный кабинет родителя');
+  await page.getByRole('button', { name: 'Второй ученик' }).click();
+  await expect.poll(() => requested.includes(second)).toBe(true);
+  await page.getByRole('link', { name: 'Перейти к оплате' }).click();
+  await expect(page.getByRole('combobox', { name: 'Ученик' })).toHaveValue(second);
+  await expect.poll(() => requested.filter((id) => id === second).length).toBeGreaterThan(1);
+  await page.goto(`/billing?student_id=${unknown}`);
+  await expect(page.getByRole('combobox', { name: 'Ученик' })).toHaveValue(first);
+  expect(requested).not.toContain(unknown);
+});
+
 test('UI mock: login/reload/logout и память без persisted JWT', async ({ page, context }) => {
   await mockBackend(context);
   await login(page);
@@ -145,6 +271,173 @@ test('UI mock: мобильное меню закрывается Escape и во
   await expect(trigger).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+test('UI mock: статус урока обновляется на открытом экране ученика', async ({
+  page,
+  context,
+}) => {
+  await page.clock.install({ time: new Date('2026-10-03T03:59:30.000Z') });
+  await mockBackend(context, 'student');
+  await mockDashboardSchedule(context, true);
+  await mockStudentDashboardData(context);
+  await login(page, 'Сегодня');
+  await expect(page.getByText('Начнётся через 1 минуту')).toBeVisible();
+  await page.clock.runFor(30_000);
+  await expect(page.getByText('Идёт сейчас', { exact: true })).toBeVisible();
+  await expect(page.getByText('Алгебра — до 09:45')).toBeVisible();
+});
+
+test('UI mock: ученик повторяет загрузку расписания и заданий', async ({ page, context }) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  await mockBackend(context, 'student');
+  let releaseScheduleSuccess = () => {};
+  const scheduleSuccessGate = new Promise<void>((resolve) => {
+    releaseScheduleSuccess = resolve;
+  });
+  let releaseHomeworkSuccess = () => {};
+  const homeworkSuccessGate = new Promise<void>((resolve) => {
+    releaseHomeworkSuccess = resolve;
+  });
+  await mockDashboardSchedule(context, false, 2, scheduleSuccessGate);
+  await mockStudentDashboardData(context, 2, homeworkSuccessGate);
+  await login(page, 'Сегодня');
+
+  const scheduleAlert = page
+    .getByRole('alert')
+    .filter({ hasText: 'Не удалось загрузить расписание.' });
+  const homeworkAlert = page.getByRole('alert').filter({ hasText: 'Не удалось загрузить задания.' });
+  const scheduleRetry = scheduleAlert.getByRole('button', { name: 'Повторить' });
+  const homeworkRetry = homeworkAlert.getByRole('button', { name: 'Повторить' });
+  await expect(scheduleRetry).toBeVisible();
+  await expect(homeworkRetry).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+
+  await scheduleRetry.click();
+  try {
+    await expect(page.getByRole('button', { name: 'Повторяем…' })).toBeDisabled();
+  } finally {
+    releaseScheduleSuccess();
+  }
+  await expect(page.getByText('На сегодня уроков нет', { exact: true })).toBeVisible();
+
+  await homeworkRetry.click();
+  try {
+    await expect(page.getByRole('button', { name: 'Повторяем…' })).toBeDisabled();
+  } finally {
+    releaseHomeworkSuccess();
+  }
+  await expect(page.getByText('На ближайшие 30 дней заданий нет.', { exact: true })).toBeVisible();
+});
+
+test('UI mock: учитель может открыть следующую страницу очереди', async ({ page, context }) => {
+  await mockBackend(context, 'teacher');
+  await mockDashboardSchedule(context, false);
+  await context.route('**/api/v1/homework/review-queue*', async (route) =>
+    route.fulfill({ json: { items: [], next_cursor: 2 } }),
+  );
+  await context.route('**/api/v1/notifications/count', async (route) =>
+    route.fulfill({ json: { unread: 0 } }),
+  );
+  await login(page, 'Сегодня');
+  await expect(
+    page.getByText('В первых записях работ на проверке нет. Посмотрите полный список.'),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Вся очередь →' })).toHaveAttribute(
+    'href',
+    '/homework',
+  );
+});
+
+test('UI mock: учитель повторяет загрузку расписания и очереди проверки', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  let scheduleRequests = 0;
+  let reviewRequests = 0;
+  await mockBackend(context, 'teacher');
+  let releaseScheduleSuccess = () => {};
+  const scheduleSuccessGate = new Promise<void>((resolve) => {
+    releaseScheduleSuccess = resolve;
+  });
+  let releaseReviewSuccess = () => {};
+  const reviewSuccessGate = new Promise<void>((resolve) => {
+    releaseReviewSuccess = resolve;
+  });
+  await context.route('**/api/v1/my-schedule*', async (route) => {
+    scheduleRequests++;
+    if (scheduleRequests <= 2) {
+      await route.fulfill({
+        status: 503,
+        json: { error: { code: 'temporary', message: 'Temporary failure', request_id: 'qa' } },
+      });
+      return;
+    }
+    const requestUrl = new URL(route.request().url());
+    const weekStart = requestUrl.searchParams.get('week_start') ?? '2026-09-28';
+    const startDate = new Date(`${weekStart}T12:00:00Z`);
+    const days = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(startDate);
+      date.setUTCDate(date.getUTCDate() + index);
+      return { date: date.toISOString().slice(0, 10), lessons: [] };
+    });
+    await scheduleSuccessGate;
+    await route.fulfill({
+      json: {
+        week_start: weekStart,
+        timezone: 'Asia/Yekaterinburg',
+        has_class: true,
+        days,
+        periods: [],
+      },
+    });
+  });
+  await context.route('**/api/v1/homework/review-queue*', async (route) => {
+    reviewRequests++;
+    if (reviewRequests <= 2) {
+      await route.fulfill({
+        status: 503,
+        json: { error: { code: 'temporary', message: 'Temporary failure', request_id: 'qa' } },
+      });
+      return;
+    }
+    await reviewSuccessGate;
+    await route.fulfill({ json: { items: [], next_cursor: null } });
+  });
+  await login(page, 'Сегодня');
+
+  const scheduleAlert = page
+    .getByRole('alert')
+    .filter({ hasText: 'Не удалось загрузить расписание.' });
+  const reviewAlert = page.getByRole('alert').filter({ hasText: 'Не удалось загрузить работы.' });
+  await expect(scheduleAlert).toContainText('Повторить');
+  await expect(reviewAlert).toContainText('Повторить');
+  await expect.poll(() => scheduleRequests).toBe(2);
+  await expect.poll(() => reviewRequests).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+
+  await scheduleAlert.getByRole('button', { name: 'Повторить' }).click();
+  try {
+    await expect(page.getByRole('button', { name: 'Повторяем…' })).toBeDisabled();
+  } finally {
+    releaseScheduleSuccess();
+  }
+  await expect(page.getByText('На сегодня уроков нет.', { exact: true })).toBeVisible();
+  await expect.poll(() => scheduleRequests).toBe(3);
+
+  await reviewAlert.getByRole('button', { name: 'Повторить' }).click();
+  try {
+    await expect(page.getByRole('button', { name: 'Повторяем…' })).toBeDisabled();
+  } finally {
+    releaseReviewSuccess();
+  }
+  await expect(page.getByText('Нет работ на проверке.', { exact: true })).toBeVisible();
+  await expect.poll(() => reviewRequests).toBe(3);
+});
+
 test('UI mock: ширины 360/768/1440 и reduced motion без горизонтального скролла', async ({
   page,
   context,

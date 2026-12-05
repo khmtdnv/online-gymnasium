@@ -59,13 +59,13 @@ it('inline-скрипт темы стоит в head раньше бандла и
   expect(THEME_BOOTSTRAP_SCRIPT).toContain("setAttribute('data-theme'");
 });
 
-it('токены содержат значения «Графит» (графит/бумага/янтарь) для тёмной темы', () => {
+it('тёмная тема сохраняет учебную палитру: сине-чернильную основу и бирюзовый акцент', () => {
   expect(tokensSource).toContain("[data-theme='dark']");
-  const dark = tokensSource.slice(tokensSource.indexOf('[data-theme=', 1));
-  expect(dark).toContain('--canvas: #111115');
-  expect(dark).toContain('--text: #e9e7e2');
-  expect(dark).toContain('--accent: #edbd7c');
-  expect(dark).toContain('--accent-fill: #cfa04f');
+  const dark = tokensSource.slice(tokensSource.indexOf("[data-theme='dark']"));
+  expect(dark).toContain('--canvas: #172236');
+  expect(dark).toContain('--text: #fff7e9');
+  expect(dark).toContain('--accent: #7dd0c2');
+  expect(dark).toContain('--accent-fill: #f26a55');
 });
 
 it('applyTheme обновляет атрибут и localStorage, выбор читается обратно', () => {

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
@@ -25,7 +26,8 @@ export default function DiaryPage() {
 /** Режимы: ученик читает свои данные, родитель — выбранного ребёнка. */
 function Diary({ role }: { role: 'student' | 'parent' }) {
   const { diary, billing } = useFeatures();
-  const [childSelection, setChildSelection] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [childSelection, setChildSelection] = useState(searchParams.get('student_id') ?? '');
   const [week, setWeek] = useState<string | undefined>(undefined);
   const [quarterOverride, setQuarterOverride] = useState<number | null>(null);
 
@@ -35,7 +37,11 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
     queryFn: ({ signal }) => billing.students(signal),
   });
   const studentId =
-    role === 'parent' ? childSelection || children.data?.[0]?.id || '' : undefined;
+    role === 'parent'
+      ? children.data?.some((child) => child.id === childSelection)
+        ? childSelection
+        : children.data?.[0]?.id || ''
+      : undefined;
 
   const weekQuery = useQuery({
     queryKey: ['diary', week, studentId],
@@ -79,6 +85,11 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
 
   function switchChild(childId: string) {
     setChildSelection(childId);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set('student_id', childId);
+      return next;
+    }, { replace: true });
     setWeek(undefined);
     setQuarterOverride(null);
   }

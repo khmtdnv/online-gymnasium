@@ -41,6 +41,7 @@ export type DiarySummary = z.infer<typeof diarySummarySchema>;
 const diaryLessonSlotSchema = z.strictObject({
   lesson_id: positiveId,
   subject_id: positiveId,
+  subject_name: z.string().min(1).max(100).nullable().optional(),
   date: daySchema,
   starts_at: instantSchema,
   ends_at: instantSchema,

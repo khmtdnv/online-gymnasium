@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { PenLine } from 'lucide-react';
+import { Button } from '../../components/ui/button';
 import { Link } from 'react-router';
 import { useFeatures } from '../../lib/api/context';
 import { displayHomeworkDescription } from '../homework/display-description';
@@ -96,7 +98,15 @@ export function studyPeriodLabel(month: string, period: 'month' | 'quarter'): st
 
 export function StudentDay() {
   const { schedule, homework, billing } = useFeatures();
-  const today = schoolDay();
+  const [now, setNow] = useState(() => Date.now());
+  const [retryingLessons, setRetryingLessons] = useState(false);
+  const [retryingTasks, setRetryingTasks] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const nowDate = new Date(now);
+  const today = schoolDay(nowDate);
   const week = schoolWeek(today);
   const lessons = useQuery({
     queryKey: ['my-schedule', week],
@@ -107,6 +117,22 @@ export function StudentDay() {
     queryFn: ({ signal }) =>
       homework.listMyHomework(today, addSchoolDays(today, 30), 'needs_action', 0, signal),
   });
+  const retryLessons = async () => {
+    setRetryingLessons(true);
+    try {
+      await lessons.refetch();
+    } finally {
+      setRetryingLessons(false);
+    }
+  };
+  const retryTasks = async () => {
+    setRetryingTasks(true);
+    try {
+      await tasks.refetch();
+    } finally {
+      setRetryingTasks(false);
+    }
+  };
   const todayLessons = lessons.data?.days.find((day) => day.date === today)?.lessons ?? [];
   const periods = lessons.data?.periods ?? [];
   const focus = nearestLesson(todayLessons);
@@ -130,12 +156,12 @@ export function StudentDay() {
   const taskFor = (lessonId: number) =>
     tasks.data?.items.find((task) => task.due_lesson_id === lessonId);
 
-  // Шапка «Сейчас» и реестр дня — состояние на момент отрисовки, без таймеров.
-  const focusRunning = focus ? isLessonRunning(focus) : false;
+  // Обновляем состояние уроков по таймеру, пока экран остаётся открытым.
+  const focusRunning = focus ? isLessonRunning(focus, now) : false;
   const next = [...todayLessons]
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
     .find(
-      (lesson) => lesson.status !== 'canceled' && Date.parse(lesson.starts_at) > Date.now(),
+      (lesson) => lesson.status !== 'canceled' && Date.parse(lesson.starts_at) > now,
     );
   const canceledCount = todayLessons.filter((lesson) => lesson.status === 'canceled').length;
   const hwLessons = todayLessons.filter((lesson) => taskFor(lesson.id));
@@ -153,10 +179,10 @@ export function StudentDay() {
 
   return (
     <>
-      <header className="head">
+      <header className="head" aria-label="Сегодня">
         <h1 className="sr-only">Сегодня</h1>
         <div className="clock">
-          <b className="num">{schoolTime(new Date().toISOString())}</b>
+          <b className="num">{schoolTime(nowDate.toISOString())}</b>
           <div className="clock-info">
             {(focusRunning || next) && (
               <>
@@ -202,7 +228,7 @@ export function StudentDay() {
           <div className="focus-body">
             <div className="focus-top">
               <span className="label">Ближайший урок</span>
-              <span className="note num">{lessonCountdown(focus)}</span>
+              <span className="note num">{lessonCountdown(focus, now)}</span>
             </div>
             <div className="focus-subject">{focus.subject_name}</div>
             <div className="focus-meta">
@@ -248,17 +274,27 @@ export function StudentDay() {
 
       <div className="day-grid">
         <section aria-label="Уроки сегодня">
-          {lessons.isPending && (
+          {lessons.isPending && !retryingLessons && (
             <div className="sec">
               <span className="label">Уроки сегодня</span>
               <p role="status">Загружаем расписание…</p>
             </div>
           )}
-          {lessons.isError && (
+          {(lessons.isError || retryingLessons) && (
             <div className="sec">
               <span className="label">Уроки сегодня</span>
-              <p role="alert">
-                Не удалось загрузить расписание. <Link to="/schedule">Открыть расписание</Link>
+              <p role={retryingLessons ? 'status' : 'alert'} aria-busy={retryingLessons}>
+                {retryingLessons
+                  ? 'Повторяем загрузку расписания…'
+                  : 'Не удалось загрузить расписание.'}{' '}
+                <Link to="/schedule">Открыть расписание</Link>{' '}
+                <Button
+                  variant="secondary"
+                  onClick={() => void retryLessons()}
+                  disabled={retryingLessons}
+                >
+                  {retryingLessons ? 'Повторяем…' : 'Повторить'}
+                </Button>
               </p>
             </div>
           )}
@@ -296,8 +332,8 @@ export function StudentDay() {
                     const number = lessonNumber(lesson);
                     const task = taskFor(lesson.id);
                     const canceled = lesson.status === 'canceled';
-                    const past = Date.parse(lesson.ends_at) <= Date.now();
-                    const running = !canceled && isLessonRunning(lesson);
+                    const past = Date.parse(lesson.ends_at) <= now;
+                    const running = !canceled && isLessonRunning(lesson, now);
                     return (
                       <tr
                         key={lesson.id}
@@ -395,8 +431,19 @@ export function StudentDay() {
           <aside className="deadlines" aria-label="Ближайшие дедлайны">
             <h2>Ближайшие дедлайны</h2>
             <p className="sub">По несданным заданиям</p>
-            {tasks.isPending && <p role="status">Загружаем задания…</p>}
-            {tasks.isError && <p role="alert">Не удалось загрузить задания.</p>}
+            {tasks.isPending && !retryingTasks && <p role="status">Загружаем задания…</p>}
+            {(tasks.isError || retryingTasks) && (
+              <p role={retryingTasks ? 'status' : 'alert'} aria-busy={retryingTasks}>
+                {retryingTasks ? 'Повторяем загрузку заданий…' : 'Не удалось загрузить задания.'}{' '}
+                <Button
+                  variant="secondary"
+                  onClick={() => void retryTasks()}
+                  disabled={retryingTasks}
+                >
+                  {retryingTasks ? 'Повторяем…' : 'Повторить'}
+                </Button>
+              </p>
+            )}
             {tasks.data && !tasks.data.items.length && (
               <p>На ближайшие 30 дней заданий нет.</p>
             )}

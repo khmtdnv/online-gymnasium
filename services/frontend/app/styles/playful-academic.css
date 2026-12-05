@@ -1,0 +1,781 @@
+/* Direction B — смелая, дружелюбная учебная система.
+   Загружается после старых экранных слоёв: поведение компонентов остаётся прежним,
+   а цвет, контур, поверхность и интерактивные состояния становятся едиными. */
+
+:root {
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--text);
+}
+
+::selection {
+  color: var(--text);
+  background: var(--lime);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: var(--focus-ring);
+}
+
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1.5px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text);
+  font-weight: 850;
+}
+
+.shell {
+  background: var(--canvas);
+}
+
+.content {
+  padding: clamp(24px, 4vw, 48px) clamp(20px, 4vw, 56px) 32px;
+}
+
+.rail {
+  background: var(--sidebar);
+  border-right: 2px solid var(--text);
+  padding: 22px 16px 24px;
+}
+
+.rail-top {
+  padding: 10px 8px 26px;
+}
+
+.brand {
+  min-height: 48px;
+  gap: 11px;
+  color: var(--text);
+  font-weight: 850;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--text);
+  border-radius: 12px 12px 12px 3px;
+  background: var(--lime);
+  box-shadow: 2px 2px 0 var(--text);
+  transform: rotate(-4deg);
+}
+
+.brand-mark::after {
+  content: '✦';
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.brand-text {
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+
+.rail-nav {
+  gap: 5px;
+}
+
+.rail-link {
+  min-height: 46px;
+  padding: 10px 11px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  color: var(--text);
+  font-weight: 700;
+  transition: background var(--dur) ease, border-color var(--dur) ease, transform var(--dur) ease;
+}
+
+.rail-link:hover {
+  color: var(--text);
+  background: var(--cream);
+  border-color: var(--text);
+}
+
+.rail-link.is-on {
+  color: var(--text);
+  background: var(--lime);
+  border-color: var(--text);
+  box-shadow: 3px 3px 0 var(--text);
+}
+
+.rail-link.is-on .idx,
+.rail-link .idx {
+  color: var(--accent);
+}
+
+.rail-account {
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+}
+
+.rail-account:hover {
+  background: var(--cream);
+  border-color: var(--text);
+}
+
+.rail-avatar {
+  border: 2px solid var(--text);
+  border-radius: 12px;
+  background: var(--lime);
+  color: var(--text);
+}
+
+.rail-foot {
+  border-top: 2px solid var(--text);
+}
+
+.rail-logout {
+  border-radius: 12px;
+}
+
+.site-footer {
+  border-top: 2px solid var(--text);
+  color: var(--muted);
+}
+
+.site-footer a {
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.page-head {
+  border-bottom: 2px solid var(--text);
+  padding-bottom: 22px;
+}
+
+.page-title {
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+}
+
+.page-kicker,
+.label,
+.eyebrow,
+.d-eyebrow {
+  color: var(--accent);
+  font-weight: 850;
+}
+
+.page-sub {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.button,
+.icon-button {
+  border: 2px solid var(--text);
+  border-radius: 12px;
+  font-weight: 850;
+  box-shadow: 3px 3px 0 var(--text);
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.button:hover:not(:disabled),
+.icon-button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--text);
+}
+
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--text);
+}
+
+.button-primary {
+  border-color: var(--text);
+  background: var(--coral);
+  color: var(--on-accent);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--accent-fill-hover);
+}
+
+.button-secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.button-secondary:hover:not(:disabled),
+.button-ghost:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--lime);
+  color: var(--text);
+}
+
+.button-ghost {
+  color: var(--text);
+}
+
+.button-danger {
+  border-color: var(--text);
+  background: var(--danger-strong);
+  color: #fffdf8;
+}
+
+.icon-button {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.input,
+.textarea,
+select {
+  min-height: 48px;
+  border: 2px solid var(--text);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 2px 2px 0 rgba(23, 38, 63, 0.12);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.9;
+}
+
+.input:hover,
+.textarea:hover,
+select:hover {
+  border-color: var(--accent);
+}
+
+.input:focus,
+.textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.input.is-invalid,
+.textarea.is-invalid {
+  border-color: var(--danger);
+}
+
+.card,
+.hero,
+.workspace-panel,
+.day-panel,
+.day-hero,
+.teacher-review-card,
+.homework-detail-panel,
+.job-status-card,
+.profile-tile,
+.day-note,
+.day-billing,
+.week-mobile-day,
+.week-day,
+.calendar-lesson,
+.homework-row,
+.lesson-link--card,
+.tlesson-task,
+.review-form,
+.login-form {
+  border: 1.5px solid var(--text);
+  border-radius: 18px;
+  background-color: var(--surface);
+  box-shadow: 4px 4px 0 var(--text);
+}
+
+.card,
+.hero,
+.workspace-panel,
+.day-panel,
+.day-hero,
+.teacher-review-card,
+.homework-detail-panel,
+.job-status-card,
+.profile-tile,
+.day-note,
+.day-billing {
+  padding: clamp(18px, 2vw, 28px);
+}
+
+.feature-card,
+.calendar-lesson,
+.homework-row,
+.lesson-link--card,
+.login-demo-btn {
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.feature-card:hover,
+.calendar-lesson:hover,
+.homework-row:hover,
+.lesson-link--card:hover,
+.login-demo-btn:hover:not(:disabled) {
+  border-color: var(--text);
+  background-color: var(--surface-raised);
+  box-shadow: 5px 5px 0 var(--text);
+  transform: translate(-1px, -1px);
+}
+
+.async-state,
+.dialog-content,
+.login-session-banner,
+.profile-technical,
+.document-preview,
+.pdf-preview,
+.diary-table-wrap,
+.pay-table-wrap {
+  border: 1.5px solid var(--text);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--text);
+}
+
+.async-state {
+  border-style: dashed;
+}
+
+.dialog-content {
+  box-shadow: var(--shadow-overlay), 5px 5px 0 var(--text);
+}
+
+.tabs {
+  border-color: var(--text);
+}
+
+.tabs a[aria-current='page'],
+.tabs button[aria-selected='true'],
+.tabs .is-active {
+  color: var(--text);
+  box-shadow: inset 0 -3px 0 var(--coral);
+  font-weight: 850;
+}
+
+.badge,
+.lesson-state,
+.week-today-label {
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--text);
+  font-weight: 850;
+}
+
+.badge-peach {
+  background: var(--cream);
+  color: var(--warn);
+}
+
+.badge-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.success,
+.text-success {
+  color: var(--success);
+}
+
+.danger,
+.text-danger {
+  color: var(--danger);
+}
+
+table {
+  border-color: var(--border);
+}
+
+thead th {
+  background: var(--cream);
+  color: var(--text);
+  border-bottom: 2px solid var(--text);
+  font-weight: 850;
+}
+
+tbody td {
+  border-color: var(--border);
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--lime) 28%, var(--surface));
+}
+
+/* Вход — главный экран нового направления: тёплая редакционная колонка,
+   яркая форма и маленькая декоративная наклейка без выдуманных данных. */
+.login {
+  grid-template-columns: minmax(0, 1.1fr) minmax(420px, 0.9fr);
+  min-height: 100svh;
+  background: var(--canvas);
+}
+
+.login-side {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+  padding: clamp(34px, 5vw, 72px);
+  border-right: 2px solid var(--text);
+  background: var(--sidebar);
+}
+
+.login-side > * {
+  position: relative;
+  z-index: 1;
+}
+
+.login-side::after {
+  content: 'РАСТИ\\AСМЕЛО!';
+  position: absolute;
+  z-index: 0;
+  right: clamp(28px, 5vw, 76px);
+  bottom: 60px;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 5px 5px 0 var(--text);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: center;
+  white-space: pre;
+  transform: rotate(8deg);
+}
+
+.login-side .brand {
+  align-self: flex-start;
+  margin-bottom: clamp(36px, 6vw, 72px);
+}
+
+.login-kicker {
+  margin: 0 0 12px;
+  color: var(--accent);
+}
+
+.login-statement {
+  max-width: 650px;
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.login-statement em {
+  color: var(--coral-dark);
+  font-style: normal;
+}
+
+.login-lead {
+  max-width: 540px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.login-facts {
+  gap: 10px 12px;
+  color: var(--text);
+}
+
+.login-facts span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--text);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.login-facts i {
+  color: var(--accent);
+}
+
+.login-copy {
+  max-width: 42ch;
+  padding-right: 128px;
+  color: var(--muted);
+}
+
+.login-main {
+  position: relative;
+  justify-content: center;
+  background: var(--canvas);
+}
+
+.login-tools {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 2;
+  padding: 0;
+}
+
+.login-column {
+  width: 100%;
+  max-width: 540px;
+  padding: 82px clamp(24px, 4vw, 56px) 40px;
+  gap: 20px;
+}
+
+.login-form {
+  max-width: none;
+  padding: clamp(22px, 3vw, 36px);
+}
+
+.login-form-title {
+  margin: 0 0 18px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.login-field {
+  margin-top: 14px;
+}
+
+.login-field > .label {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.035em;
+}
+
+.login-field .input {
+  min-height: 50px;
+}
+
+.login-reveal {
+  top: 34px;
+  right: 5px;
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+}
+
+.login-submit {
+  min-height: 52px;
+  margin-top: 16px;
+}
+
+.login-note,
+.login-footnote,
+.login-footnote a {
+  color: var(--muted);
+}
+
+.login-divider {
+  color: var(--accent);
+  font-weight: 850;
+}
+
+.login-divider::before,
+.login-divider::after {
+  height: 2px;
+  background: var(--border);
+}
+
+.login-demo-list {
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.login-demo-btn {
+  min-height: 58px;
+  border: 1.5px solid var(--text);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--text);
+}
+
+.login-demo-mark {
+  color: var(--accent);
+}
+
+.login-footnote a {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Mobile remains one calm column; the navigation controls keep their 44px targets. */
+@media (max-width: 980px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-side {
+    min-height: auto;
+    padding: 28px clamp(20px, 6vw, 48px) 26px;
+    border-right: 0;
+    border-bottom: 2px solid var(--text);
+  }
+
+  .login-side .brand {
+    margin-bottom: 28px;
+  }
+
+  .login-side::after {
+    display: none;
+  }
+
+  .login-kicker {
+    margin-top: 0;
+  }
+
+  .login-statement {
+    max-width: 720px;
+    font-size: clamp(34px, 7vw, 54px);
+  }
+
+  .login-lead {
+    max-width: 640px;
+    font-size: 14px;
+  }
+
+  .login-copy {
+    display: none;
+  }
+
+  .login-main {
+    min-height: auto;
+  }
+
+  .login-column {
+    max-width: 560px;
+    padding: 32px 24px 40px;
+  }
+
+  .login-tools {
+    top: 16px;
+    right: 16px;
+  }
+}
+
+@media (max-width: 860px) {
+  .rail {
+    border-right: 0;
+    border-bottom: 2px solid var(--text);
+    background: var(--sidebar);
+  }
+
+  .rail-top {
+    padding: 4px 6px 4px 0;
+  }
+
+  .mobile-trigger {
+    border-radius: 12px;
+  }
+
+  .content {
+    padding: 28px 20px 30px;
+  }
+}
+
+@media (max-width: 560px) {
+  .content {
+    padding: 24px 16px 28px;
+  }
+
+  .page-head {
+    gap: 16px;
+    padding-bottom: 18px;
+  }
+
+  .page-title {
+    font-size: 29px;
+  }
+
+  .card,
+  .hero,
+  .workspace-panel,
+  .day-panel,
+  .day-hero,
+  .teacher-review-card,
+  .homework-detail-panel,
+  .job-status-card,
+  .profile-tile,
+  .day-note,
+  .day-billing,
+  .login-form {
+    border-radius: 15px;
+    box-shadow: 3px 3px 0 var(--text);
+  }
+
+  .login-side {
+    padding: 24px 18px 22px;
+  }
+
+  .login-side .brand {
+    margin-bottom: 24px;
+  }
+
+  .login-statement {
+    font-size: clamp(32px, 10vw, 44px);
+  }
+
+  .login-facts {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .login-facts span {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .login-column {
+    padding: 28px 16px 34px;
+  }
+
+  .login-form {
+    padding: 20px;
+  }
+
+  .dialog-content {
+    padding: 24px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

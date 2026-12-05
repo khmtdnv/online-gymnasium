@@ -182,7 +182,7 @@ export function AppShell({
         {initials}
       </span>
       <span className="rail-account-text">
-        <strong>{accountName}</strong>
+        <strong title={accountName}>{accountName}</strong>
         <small>{roleLabels[user.role]}</small>
       </span>
     </Link>
@@ -225,11 +225,10 @@ export function AppShell({
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="dialog-overlay" />
-            <Dialog.Content className="dialog-content mobile-navigation">
-              <Dialog.Title className="sr-only">Навигация</Dialog.Title>
-              <Dialog.Description className="sr-only">
-                Разделы онлайн-гимназии
-              </Dialog.Description>
+            <Dialog.Content
+              className="dialog-content mobile-navigation"
+              aria-label="Навигация"
+            >
               <Brand />
               {navigation}
               <div className="mobile-theme-row">{account}</div>

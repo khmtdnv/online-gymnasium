@@ -37,59 +37,65 @@
 }
 
 :root {
-  /* Копия светлых токенов tokens.css портала — блока светлой темы
-     (источник истины). Радиусы и шрифты светлый блок портала
-     не переопределяет — остаются локальными. */
-  --canvas: #e7edf4;
-  --sidebar: #eff3f9;
-  --surface: #f7f9fc;
-  --surface-dim: #edf1f7;
+  /* Light tokens mirror the portal palette so staff tasks feel part of the same product. */
+  --canvas: #fff8ed;
+  --sidebar: #f8e9d1;
+  --surface: #fffdf8;
+  --surface-dim: #fff3e1;
   --surface-raised: #ffffff;
-  --text: #15233a;
-  --muted: #56637a;
-  --faint: #8794a9;
+  --text: #17263f;
+  --navy: #17263f;
+  --paper: #fff8ed;
+  --card: #fffdf8;
+  --cream: #f8e9d1;
+  --lime: #d6ef78;
+  --coral: #f26a55;
+  --coral-dark: #a93627;
+  --teal: #0c625d;
+  --muted: #647083;
+  --faint: #566276;
 
-  /* Aqua-акцент на светлом фоне: текст темнее, заливка — та же яркая. */
-  --accent: #0b8e81;
-  --accent-hover: #0aa393;
-  --accent-fill: #37e0d0;
-  --accent-fill-hover: #5ae9db;
-  --on-accent: #082730;
-  --accent-soft: rgba(11, 142, 129, 0.1);
-  --accent-border: rgba(11, 142, 129, 0.3);
+  --accent: #0c625d;
+  --accent-hover: #084e4a;
+  --accent-fill: #f26a55;
+  --accent-fill-hover: #ff806b;
+  --on-accent: #17263f;
+  --shadow-ink: 4px 4px 0 #17263f;
+  --accent-soft: #e2f0e5;
+  --accent-border: #8db4a0;
 
-  /* Семантика статусов светлой палитры. */
-  --peach: #f2e7d4;
-  --danger: #c53030;
-  --danger-strong: #c53030;
-  --danger-soft: #fbeaea;
-  --danger-border: rgba(197, 48, 48, 0.25);
-  --success: #17784a;
-  --success-soft: #e7f4ec;
-  --success-border: rgba(23, 120, 74, 0.25);
-  --warn: #96690f;
-  --warn-border: rgba(150, 105, 15, 0.3);
-  --return: #b06a2e;
+  --peach: #fff0e8;
+  --danger: #a93627;
+  --danger-strong: #a93627;
+  --danger-soft: #fff0e8;
+  --danger-border: #d98b7f;
+  --success: #0c625d;
+  --success-soft: #e2f0e5;
+  --success-border: #8db4a0;
+  --warn: #795800;
+  --warn-border: #c4a456;
+  --return: #a93627;
 
-  --border: #c9d3e0;
-  --border-inner: #d9e1eb;
-  --shadow-overlay: 0 2px 8px rgba(21, 35, 58, 0.08), 0 1px 2px rgba(21, 35, 58, 0.05);
-  --focus-ring: 0 0 0 3px rgba(11, 142, 129, 0.22);
-
-  --radius: 4px;
-  --radius-lg: 6px;
-  --font-sans: 'Manrope', system-ui, sans-serif;
+  --border: #dfd1bd;
+  --border-inner: #e8dccb;
+  --border-strong: #17263f;
+  --radius: 12px;
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --radius-lg: 20px;
+  --shadow-overlay: 0 18px 38px rgba(23, 38, 63, 0.18), 0 4px 10px rgba(23, 38, 63, 0.1);
+  --focus-ring: 0 0 0 3px rgba(12, 98, 93, 0.28);
+  --font-sans: 'Manrope', 'Trebuchet MS', 'Arial Rounded MT Bold', system-ui, sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
 
-  /* Предметные серии (совпадают с порталными закладками). */
-  --subject-math: #2b6cb0;
-  --subject-russian: #b05521;
-  --subject-literature: #6b46c1;
-  --subject-physics: #2f855a;
-  --subject-history: #975a16;
-  --subject-nature: #2f855a;
-  --subject-language: #0b8e81;
-  --subject-default: #56637a;
+  --subject-math: var(--text);
+  --subject-russian: var(--text);
+  --subject-literature: var(--text);
+  --subject-physics: var(--text);
+  --subject-history: var(--text);
+  --subject-nature: var(--text);
+  --subject-language: var(--text);
+  --subject-default: var(--muted);
 
   color-scheme: light;
 

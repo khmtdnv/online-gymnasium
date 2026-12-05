@@ -14,13 +14,13 @@ import { BrowserProviders } from './features/auth/session-context';
 import { FeaturesProvider } from './lib/api/context';
 import { AsyncState } from './components/async-state';
 
-/* --- Тема: тёмный «Графит» по умолчанию, светлая «бумага» — по переключателю. --- */
+/* --- Тема: тёмная учебная палитра по умолчанию; выбор сохраняется в браузере. --- */
 
 export type Theme = 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'og-theme';
 
-/** Inline-скрипт для <head>: ставит data-theme ДО загрузки бандла (нет FOUC).
- * Тема по умолчанию — тёмный «Графит»: графит/бумага/янтарь. */
+/** Inline-скрипт для <head>: ставит data-theme ДО загрузки бандла, без мигания темы.
+ * По умолчанию — тёмная учебная палитра; сохранённый выбор пользователя имеет приоритет. */
 export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var t=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
 
 export function readStoredTheme(): Theme | null {
@@ -72,7 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#111115" />
+        <meta name="theme-color" content="#172236" />
         {/* Тема ставится до бандла и до первой отрисовки — мигание исключено. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <Meta />

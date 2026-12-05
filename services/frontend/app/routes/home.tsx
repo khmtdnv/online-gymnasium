@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../components/ui/alert';
+import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
 import { StudentDay, dayTitle, rubles, studyPeriodLabel } from '../features/dashboard/student-day';
 import { TeacherDay } from '../features/dashboard/teacher-day';
@@ -81,6 +82,7 @@ function ParentDay() {
   });
   const [selection, setSelection] = useState('');
   const studentId = selection || students.data?.[0]?.id || '';
+  const billingLink = studentId ? `/billing?student_id=${encodeURIComponent(studentId)}` : '/billing';
   const orders = useQuery({
     queryKey: ['parent-day-orders', studentId],
     enabled: studentId !== '',
@@ -119,13 +121,29 @@ function ParentDay() {
       </header>
       {students.isError && (
         <Alert tone="error">
-          Не удалось загрузить список детей. Раздел оплаты открывается напрямую.
+          <p>Не удалось загрузить список детей. Раздел оплаты открывается напрямую.</p>
+          <Button
+            variant="secondary"
+            disabled={students.isFetching}
+            onClick={() => void students.refetch()}
+          >
+            {students.isFetching ? 'Загружаем…' : 'Повторить'}
+          </Button>
         </Alert>
       )}
       {students.data?.length === 0 && <Alert>Нет связанных учеников для оплаты.</Alert>}
       {orders.isError && (
         <Alert tone="error">
-          Не удалось загрузить счета. <Link to="/billing">Открыть раздел оплаты</Link>
+          <p>
+            Не удалось загрузить счета. <Link to={billingLink}>Открыть раздел оплаты</Link>
+          </p>
+          <Button
+            variant="secondary"
+            disabled={orders.isFetching}
+            onClick={() => void orders.refetch()}
+          >
+            {orders.isFetching ? 'Загружаем…' : 'Повторить'}
+          </Button>
         </Alert>
       )}
       <div className="day-grid parent-grid">
@@ -155,11 +173,11 @@ function ParentDay() {
                       Продолжить оплату в ЮKassa
                     </a>
                   ) : (
-                    <Link className="button button-primary" to="/billing">
+                    <Link className="button button-primary" to={billingLink}>
                       Перейти к оплате
                     </Link>
                   )}
-                  <Link className="link-acc" to="/billing">
+                  <Link className="link-acc" to={billingLink}>
                     История платежей →
                   </Link>
                 </div>
@@ -174,7 +192,7 @@ function ParentDay() {
                   Новых счетов нет. История платежей и квитанции — в разделе оплаты.
                 </p>
                 <div className="focus-actions">
-                  <Link className="link-acc" to="/billing">
+                  <Link className="link-acc" to={billingLink}>
                     История платежей →
                   </Link>
                 </div>
@@ -188,7 +206,18 @@ function ParentDay() {
               </Link>
             </div>
             {notifs.isPending && <p role="status">Загружаем уведомления…</p>}
-            {notifs.isError && <p role="alert">Не удалось загрузить уведомления.</p>}
+            {notifs.isError && (
+              <Alert tone="error">
+                <p>Не удалось загрузить уведомления.</p>
+                <Button
+                  variant="secondary"
+                  disabled={notifs.isFetching}
+                  onClick={() => void notifs.refetch()}
+                >
+                  {notifs.isFetching ? 'Загружаем…' : 'Повторить'}
+                </Button>
+              </Alert>
+            )}
             {notifs.data && !notifs.data.length && <p className="sec-note">Новых уведомлений нет.</p>}
             <div className="day-notif-list">
               {notifs.data?.slice(0, 3).map((item) => (
@@ -213,7 +242,13 @@ function ParentDay() {
           <section className="day-diary s-block" aria-labelledby="day-diary-heading">
             <span className="label" id="day-diary-heading">Дневник ребёнка</span>
             <p>Оценки за уроки, посещаемость и сводка по четвертям.</p>
-            <Link to="/diary" className="link-acc">
+            <Link
+              to={{
+                pathname: '/diary',
+                search: studentId ? `?student_id=${encodeURIComponent(studentId)}` : '',
+              }}
+              className="link-acc"
+            >
               Открыть
             </Link>
           </section>

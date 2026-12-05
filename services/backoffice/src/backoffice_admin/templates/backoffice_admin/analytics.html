@@ -6,13 +6,14 @@
   <p class="og-intro">Отчёт включает события после подключения общего аудита.</p>
   <form method="get">
     {{ form.non_field_errors }}
-    <input type="hidden" name="class_offset" value="{{ report.class_offset|default:0 }}">
+    <input type="hidden" name="class_offset" value="{{ class_offset }}">
     <p>{{ form.date_from.label_tag }} {{ form.date_from }} {{ form.date_from.errors }}</p>
     <p>{{ form.date_to.label_tag }} {{ form.date_to }} {{ form.date_to.errors }}</p>
     <p><label for="id_class_id">Класс:</label>
       <select name="class_id" id="id_class_id">
         <option value="">Первый доступный класс</option>
-        {% for item in report.classes %}<option value="{{ item.id }}" {% if item.id == report.selected_class %}selected{% endif %}>{{ item.name }} · {{ item.study_year }}</option>{% endfor %}
+        {% if selected_class_missing %}<option value="{{ selected_class }}" selected>Выбранный класс №{{ selected_class }} (нет в текущем списке)</option>{% endif %}
+        {% for item in report.classes %}<option value="{{ item.id }}" {% if item.id == selected_class %}selected{% endif %}>{{ item.name }} · {{ item.study_year }}</option>{% endfor %}
       </select>
       {{ form.class_id.errors }}
     </p>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -74,7 +74,8 @@ export default function BillingPage() {
 
 function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) {
   const { billing } = useFeatures();
-  const [selection, setSelection] = useState('');
+  const [searchParams] = useSearchParams();
+  const [selection, setSelection] = useState(() => (parent ? searchParams.get('student_id') ?? '' : ''));
   const [year, setYear] = useState(() => {
     const now = new Date();
     return now.getUTCMonth() < 5 ? now.getUTCFullYear() - 1 : now.getUTCFullYear();
@@ -121,7 +122,7 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
     enabled: !admin,
     queryFn: ({ signal }) => billing.students(signal),
   });
-  const student = selection || students.data?.[0]?.id || '';
+  const student = students.data?.find((item) => item.id === selection)?.id || students.data?.[0]?.id || '';
   const orders = useQuery({
     queryKey: ['billing-orders', student, offset],
     enabled: !admin && !!student,
@@ -289,7 +290,7 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
                 </p>
                 <a
                   className="button button-primary"
-                  href={selectedOrder!.payment!.confirmation_url}
+                  href={resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

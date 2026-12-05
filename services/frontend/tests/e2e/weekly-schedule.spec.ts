@@ -112,7 +112,7 @@ test('UI mock: неделя, мобильный день, урок и ДЗ с п
   await expect(page.locator('.week-sheet-hour', { hasText: '15:00–15:45' })).toHaveCount(1);
   for (const width of [1440, 1024, 768, 360]) {
     await page.setViewportSize({ width, height: 1000 });
-    if (width > 900) {
+    if (width > 1100) {
       // Настольный лист: шесть строк-дней, уроки в колонках периодов.
       await expect(page.locator('.week-sheet-row')).toHaveCount(6);
       await expect(page.locator('.week-day:visible')).toHaveCount(0);
