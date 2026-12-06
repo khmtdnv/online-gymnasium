@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, Boxes, CalendarDays, ChartNoAxesCombined, CircleAlert, ClipboardList, CreditCard, Database, GraduationCap, LayoutGrid, Link2, LockKeyhole, School, Settings2, ShieldCheck, UserRoundPlus, UsersRound } from 'lucide-react'
-import { auditMeta, classes, day, DEMO_DAY, href, initialRegistry } from './data.js'
+import { auditMeta, classes, day, DEMO_DAY, href, initialRegistry, schedule } from './data.js'
 import { Badge, Button, Code, MetricStrip, Note, PageHeader, Panel, RecordName, RowAction, Table, TableFoot } from './ui.jsx'
 import { AssignmentDrawer, ClassesPage, EnrollmentDrawer, LinkDrawer, StudentsPage, UserDrawer, UsersPage } from './directory.jsx'
 import { AnalyticsPage, LessonDrawer, PaymentDrawer, PaymentsPage, SchedulePage } from './operations.jsx'
@@ -20,7 +20,8 @@ const drawers = {
   'create-user': UserDrawer, 'edit-user': UserDrawer, user: UserDrawer, link: LinkDrawer,
   enroll: EnrollmentDrawer, student: EnrollmentDrawer, transfer: EnrollmentDrawer, end: EnrollmentDrawer,
   assignment: AssignmentDrawer, unassign: AssignmentDrawer,
-  payment: PaymentDrawer, reconcile: PaymentDrawer, refund: PaymentDrawer, 'payment-check': PaymentDrawer, lesson: LessonDrawer,
+  payment: PaymentDrawer, reconcile: PaymentDrawer, refund: PaymentDrawer, 'payment-check': PaymentDrawer,
+  lesson: LessonDrawer, 'create-lesson': LessonDrawer, 'edit-lesson': LessonDrawer, 'cancel-lesson': LessonDrawer,
   audit: GovernanceDrawer, 'django-audit': GovernanceDrawer, entity: GovernanceDrawer, document: GovernanceDrawer,
   group: GovernanceDrawer, 'create-group': GovernanceDrawer, 'edit-group': GovernanceDrawer, 'django-user': GovernanceDrawer, 'edit-django-user': GovernanceDrawer,
 }
@@ -86,6 +87,7 @@ function HomePage({ state, open, superuser }) {
 export default function Role({ page = 'home', id, notify }) {
   const currentPage = Object.hasOwn(pages, page) ? page : 'home'
   const [state, setState] = useState(initialRegistry)
+  const [lessons, setLessons] = useState(schedule)
   const [access, setAccess] = useState('superuser')
   const [local, setLocal] = useState(null)
   const locationKey = `${currentPage}/${id || ''}`
@@ -109,11 +111,17 @@ export default function Role({ page = 'home', id, notify }) {
     setLocal({ locationKey, popup: null })
     notify?.(result)
   }
+  const commitLesson = (lesson, result) => {
+    setLessons(rows => rows.some(row => row.id === lesson.id)
+      ? rows.map(row => row.id === lesson.id ? lesson : row) : [...rows, lesson])
+    close()
+    notify?.(result)
+  }
   const Page = pages[currentPage]
   const DrawerPage = popup ? drawers[popup.type] : null
   return <div className="ad-workspace" data-testid="admin-backoffice">
     <Rail page={currentPage} access={access} setAccess={next => { setAccess(next); close() }} />
-    <section className="ad-main" aria-label="Рабочая область Backoffice"><Page state={state} open={open} superuser={superuser} /></section>
-    {DrawerPage ? <DrawerPage key={`${locationKey}/${popup.type}/${popup.id || ''}`} popup={popup} state={state} open={open} close={close} commit={commit} superuser={superuser} /> : null}
+    <section className="ad-main" aria-label="Рабочая область Backoffice"><Page state={state} lessons={lessons} open={open} superuser={superuser} /></section>
+    {DrawerPage ? <DrawerPage key={`${locationKey}/${popup.type}/${popup.id || ''}`} popup={popup} state={state} lessons={lessons} open={open} close={close} commit={commit} commitLesson={commitLesson} superuser={superuser} /> : null}
   </div>
 }

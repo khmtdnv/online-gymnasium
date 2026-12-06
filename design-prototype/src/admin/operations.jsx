@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
-import { CalendarDays, CreditCard, FlaskConical, Gauge, LockKeyhole, RefreshCcw, Undo2 } from 'lucide-react'
-import { amount, className, dateDistance, day, decimal, DEMO_DAY, fullName, matches, PAY_STATUS, person, progress, schedule, shortName, STATUS_TONE } from './data.js'
+import { CalendarDays, CreditCard, FlaskConical, Gauge, LockKeyhole, Plus, RefreshCcw, Undo2 } from 'lucide-react'
+import { amount, classes, className, dateDistance, day, decimal, DEMO_DAY, fullName, matches, PAY_STATUS, person, progress, shortName, STATUS_TONE } from './data.js'
 import { AuditTable, Badge, Button, Check, ClassOptions, Code, Details, Drawer, Field, Form, MetricStrip, Note, PageHeader, Panel, RecordName, Restricted, RowAction, SearchBox, SelectFilter, Switcher, Table, TableFoot, Trend, usePaging } from './ui.jsx'
 
 const sampleProvider = '31d5f610-0534-4fa9-9db6-8badff3d1048'
@@ -144,21 +144,21 @@ const lessonMinutes = item => {
   const mins = value => value.split(':').reduce((hours, unit) => 60 * hours + Number(unit), 0)
   return mins(item.to) - mins(item.from)
 }
-export function SchedulePage({ state, open }) {
+export function SchedulePage({ state, open, lessons }) {
   const [tab, setTab] = useState('lessons')
   const [date, setDate] = useState(week[0][0])
   const [cls, setCls] = useState('')
-  const rows = schedule.filter(item => item.day === date && (!cls || item.classId === cls))
+  const rows = lessons.filter(item => item.day === date && (!cls || item.classId === cls)).toSorted((a, b) => a.from.localeCompare(b.from))
   const working = rows.filter(item => item.status !== 'Отменён')
   const workload = [...new Set(working.map(item => item.classId))].map(id => {
     const lessons = working.filter(item => item.classId === id)
     return { id, count: lessons.length, minutes: lessons.reduce((total, item) => total + lessonMinutes(item), 0), subjects: lessons.map(item => item.subject).join(', ') }
   })
   return <>
-    <PageHeader title="Расписание" desc="Обзор учебной недели и нагрузки класса." meta={<Badge tone="lav">Функция портала</Badge>} />
-    <Note icon={CalendarDays} title="В Backoffice нет управления уроками">Список ниже — образец данных портала. Создание, редактирование и отмена занятий относятся к порталу и не выполняются на этом стенде.</Note>
+    <PageHeader title="Расписание" desc="Управление занятиями и обзор нагрузки класса." meta={<Badge tone="lav">Инструмент портала · демо</Badge>} />
+    <Note icon={CalendarDays} title="Отдельный инструмент портала">В Django Backoffice нет редактора уроков. Ниже — прототип портального расписания: изменения действуют только в этом кабинете и сбрасываются после перезагрузки.</Note>
     <Switcher name="Разделы расписания" tabs={[["lessons", "Занятия"], ["workload", "Нагрузка класса"]]} active={tab} onChange={setTab} />
-    <Panel title={tab === 'lessons' ? 'Неделя 7–11 декабря' : 'Дневная нагрузка'} intro={tab === 'lessons' ? 'Пример портального расписания · время Екатеринбурга (UTC+5)' : 'Демонстрационный расчёт по занятиям дня. Отменённые уроки не учитываются.'}>
+    <Panel title={tab === 'lessons' ? 'Неделя 7–11 декабря' : 'Дневная нагрузка'} intro={tab === 'lessons' ? 'Время Екатеринбурга (UTC+5)' : 'Демонстрационный расчёт по занятиям дня. Отменённые уроки не учитываются.'} action={tab === 'lessons' && <Button icon={Plus} tone="primary" data-testid="admin-create-lesson" onClick={() => open({ type: 'create-lesson', date, cls })}>Создать занятие</Button>}>
       <div className="ad-toolbar ad-schedule-bar">
         <div className="ad-week" role="group" aria-label="Дни недели">{week.map(([id, short, label]) => <button key={id} type="button" aria-pressed={id === date} aria-label={label} onClick={() => setDate(id)}><span>{short}</span><strong>{id.slice(-2)}</strong></button>)}</div>
         <SelectFilter label="Класс" value={cls} onChange={setCls}><option value="">Все классы</option><ClassOptions /></SelectFilter>
@@ -177,11 +177,48 @@ export function SchedulePage({ state, open }) {
   </>
 }
 
-export function LessonDrawer({ popup, state, close }) {
-  const row = schedule.find(item => item.id === popup.id)
-  if (!row) return <Drawer title="Занятие не найдено" close={close}><Note>Проверьте расписание на выбранную дату.</Note></Drawer>
-  return <Drawer title={row.subject} subtitle="Снимок расписания портала · только просмотр" close={close}>
+const subjects = ['Алгебра', 'Геометрия', 'История', 'Литература', 'Русский язык', 'Физика']
+
+export function LessonDrawer({ popup, state, lessons, close, open, commitLesson }) {
+  const { type, id } = popup
+  const creating = type === 'create-lesson'
+  const row = lessons.find(item => item.id === id)
+  const teachers = state.people.filter(item => item.role === 'teacher')
+  if (!creating && !row) return <Drawer title="Занятие не найдено" close={close}><Note>Проверьте расписание на выбранную дату.</Note></Drawer>
+  if (type === 'cancel-lesson') return <Drawer title="Отменить занятие" subtitle={row.subject} close={close}>
+    <Form testid="admin-cancel-lesson-form" danger submit="Подтвердить отмену" close={close} onSubmit={data => {
+      if (row.status === 'Отменён') return 'Занятие уже отменено.'
+      if (!data.get('confirm')) return 'Подтвердите отмену.'
+      commitLesson({ ...row, status: 'Отменён' }, 'Занятие отменено в демо')
+    }}>
+      <Note tone="warn" title={`${day(row.day)}, ${row.from}–${row.to} · ${className(row.classId)}`}>Занятие останется в списке, но не будет учитываться в дневной нагрузке.</Note>
+      <Check name="confirm">Подтверждаю отмену занятия</Check>
+    </Form>
+  </Drawer>
+  if (creating || type === 'edit-lesson') return <Drawer title={creating ? 'Создать занятие' : 'Редактировать занятие'} subtitle="Расписание портала · демо" close={close}>
+    <Form testid="admin-lesson-form" submit={creating ? 'Создать' : 'Сохранить'} close={close} onSubmit={data => {
+      const details = Object.fromEntries(data)
+      const { subject, classId, teacher, day: date, from, to } = details
+      if (!subjects.includes(subject) || !classes.some(item => item.id === classId) || !teachers.some(item => item.id === teacher) || !week.some(([id]) => id === date)) return 'Укажите предмет, класс, преподавателя и день.'
+      if (!from || !to || from >= to) return 'Окончание должно быть позже начала.'
+      if (lessons.some(item => item.id !== id && item.status !== 'Отменён' && item.day === date && (item.classId === classId || item.teacher === teacher) && from < item.to && to > item.from)) return 'На это время уже назначено занятие у класса или преподавателя.'
+      const lessonId = row?.id || `L-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
+      commitLesson({ ...details, id: lessonId, status: 'Запланирован' }, creating ? 'Занятие создано в демо' : 'Изменения сохранены в демо')
+    }}>
+      <Field label="Предмет"><select name="subject" defaultValue={row?.subject || ''} required><option value="">Выберите предмет</option>{subjects.map(item => <option key={item}>{item}</option>)}</select></Field>
+      <Field label="Класс"><select name="classId" defaultValue={row?.classId || popup.cls || ''} required><option value="">Выберите класс</option><ClassOptions /></select></Field>
+      <Field label="Преподаватель"><select name="teacher" defaultValue={row?.teacher || ''} required><option value="">Выберите преподавателя</option>{teachers.map(item => <option key={item.id} value={item.id}>{fullName(item)}</option>)}</select></Field>
+      <Field label="День"><select name="day" defaultValue={row?.day || popup.date} required>{week.map(([id, short, label]) => <option value={id} key={id}>{short}, {label}</option>)}</select></Field>
+      <Field label="Начало"><input name="from" type="time" required defaultValue={row?.from || ''} /></Field>
+      <Field label="Окончание"><input name="to" type="time" required defaultValue={row?.to || ''} /></Field>
+    </Form>
+  </Drawer>
+  return <Drawer title={row.subject} subtitle="Расписание портала · демо" close={close}>
     <Details entries={[["Занятие", <Code>{row.id}</Code>], ["Когда", `${day(row.day)}, ${row.from}–${row.to} (UTC+5)`], ["Класс", className(row.classId)], ["Преподаватель", fullName(person(state, row.teacher))], ["Статус", row.status]]} />
-    <Note icon={LockKeyhole} title="Корректировки в портале">В рабочей системе занятие меняется на <Code>/schedule</Code>. Этот снимок не связан с данными портала.</Note>
+    {row.status !== 'Отменён' && <div className="ad-form-actions">
+      <Button tone="secondary" onClick={() => open({ type: 'edit-lesson', id })}>Редактировать</Button>
+      <Button tone="danger" onClick={() => open({ type: 'cancel-lesson', id })}>Отменить занятие</Button>
+    </div>}
+    <Note icon={LockKeyhole} title="Корректировки в портале">В рабочей системе занятие меняется на <Code>/schedule</Code>. Этот стенд не связан с данными портала.</Note>
   </Drawer>
 }
