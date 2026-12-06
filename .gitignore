@@ -21,3 +21,4 @@ __pycache__/
 
 *.md
 !/README.md
+pi-session-*.html
