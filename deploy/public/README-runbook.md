@@ -42,7 +42,7 @@
    контейнеров и проверит https. Если планируется `--apply` переноса — до переключения
    снимок `before-grid-<дата>`:
    `python3 tools/backup_postgres.py /opt/online-gymnasium-backups/before-grid-<дата>`
-   (раздел «Legacy-уроки» спецификации `docs/designs/stitch-migration.md`).
+   (раздел «Legacy-уроки» технической документации `docs/legacy-lessons-migration.md`).
 5. После `up -d` и health-ожидания — smoke через `https://online-education.fun`:
    `GET /` → 200; вход демо-учёткой преподавателя кнопкой «Учитель» на `/login`
    (`teacher01@demo.og.test`, публичный демо-пароль `DemoSchool2026!` — allowlist
@@ -182,8 +182,8 @@ curriculum_hash, study_year}` в `.demo-data/expanded-school.json`) делает
 `python3 tools/remap_offgrid_lessons.py --dry-run` → `--apply` → `--check`
 → `python3 tools/seed_legacy_offgrid_lessons.py --clean` → только потом
 полная пересборка года (шаги 1–4). Учётные записи и окружение вызова remap —
-раздел «Legacy-уроки и `effective_from`» спецификации
-`docs/designs/stitch-migration.md`.
+раздел «Legacy-уроки и `effective_from`» технической документации
+`docs/legacy-lessons-migration.md`.
 
 ## Обновление демо-данных (дневник и история ДЗ)
 
