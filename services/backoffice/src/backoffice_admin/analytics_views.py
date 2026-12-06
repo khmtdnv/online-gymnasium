@@ -132,7 +132,9 @@ def analytics_view(request: HttpRequest) -> HttpResponse:
             report = read_analytics(form.cleaned_data)
         except httpx.HTTPError, ValidationError, ValueError:
             form.add_error(None, "Не удалось загрузить аналитику. Попробуйте позже.")
-    selected_class = (report or {}).get("selected_class") or form.cleaned_data.get("class_id")
+    selected_class = (report or {}).get("selected_class") or form.cleaned_data.get(
+        "class_id"
+    )
     class_offset = form.cleaned_data.get("class_offset") or 0
     classes = (report or {}).get("classes", [])
     selected_class_missing = bool(

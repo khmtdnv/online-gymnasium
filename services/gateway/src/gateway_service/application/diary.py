@@ -222,9 +222,7 @@ class GetDiaryHandler:
             absences=self._collect_absences(quarter_entries),
         )
 
-        slots = self._build_slots(
-            lessons, week_entries, homework.items, subject_names
-        )
+        slots = self._build_slots(lessons, week_entries, homework.items, subject_names)
         return DiaryWeekResult(
             week_start=week_start,
             demo_cutoff=anchor.last_entry_date,
