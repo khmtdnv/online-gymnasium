@@ -1,0 +1,58 @@
+import React,{useState} from 'react';
+import {ArrowDownToLine,ArrowLeft,ArrowRight,Bell,BookOpen,CalendarDays,Check,ChevronRight,Clock3,FileText,Paperclip,Search,Video} from 'lucide-react';
+import {Dialog} from '../shared.jsx';
+import {PageTitle,Tabs,studentHref as href} from './Academic.jsx';
+import {SubjectArt} from './Art.jsx';
+import {addDays,adjacentLessons,dayLabel,lessons,notices,refMonday,resources,statusLabel,tasks} from './data.js';
+
+const statusFor=(task,entries)=>task.status==='checked'?'checked':entries[task.id]?.length?'sent':task.status;
+const back=(where,text)=><a className="st-back" href={href(where)}><ArrowLeft size={17}/>{text}</a>;
+const status=(key)=><span className={`ui-badge st-status-${key}`}>{statusLabel[key]}</span>;
+export function Homework({entries}) {
+ const [filter,setFilter]=useState('all');
+ const display=tasks.filter(task=>filter==='all'||filter===statusFor(task,entries));
+ return <section className="st-page"><PageTitle label="Мои работы" title="Домашние задания" description="Сроки, отправленные ответы и комментарии преподавателей."/><div className="st-diary-top"><Tabs label="Статус задания" options={[["all","Все"],["open","К выполнению"],["sent","На проверке"],["checked","Проверено"]]} value={filter} onChange={setFilter}/></div><div className="st-stack">{display.map(task=><a href={href(`task/${task.id}`)} className="st-task-row" key={task.id}><span className={`st-file-glyph tone-${task.art}`}><FileText size={23}/></span><span className="st-task-caption"><small>{task.subject}</small><b>{task.title}</b><span>{task.short}</span></span><span className="st-task-due"><Clock3 size={15}/>{task.due}</span>{status(statusFor(task,entries))}<ChevronRight size={17}/></a>)}{!display.length&&<p className="ui-empty">Заданий с этим статусом нет.</p>}</div></section>;
+}
+function Missing({where='homework'}) {return <section className="st-page"><PageTitle title="Материал не найден" description="Возможно, такой записи нет в демоданных."/>{back(where,'Назад к списку')}</section>;}
+export function Task({id,entries,setEntries,notify}) {
+ const item=tasks.find(task=>task.id===id);
+ const [text,setText]=useState('');
+ const [file,setFile]=useState('');
+ const [error,setError]=useState('');
+ const [editing,setEditing]=useState(false);
+ if(!item) return <Missing/>;
+ const previous=entries[id]||[];
+ const current=statusFor(item,entries);
+ function submit(event) {
+  event.preventDefault();
+  if(!text.trim()&&!file){setError('Напиши ответ или выбери файл.');return;}
+  const date=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Yekaterinburg'}).format(new Date());
+  setEntries(list=>({...list,[id]:[...(list[id]||[]),{text:text.trim(),file,stamp:date}]}));
+  setEditing(false);setText('');setFile('');setError('');notify('Ответ сохранён в этом демобраузере');
+ }
+ return <section className="st-page">{back('homework','Все задания')}<PageTitle label={item.subject} title={item.title} description={`Срок сдачи: ${item.due}`} actions={status(current)}/><div className="st-work-columns"><article className="st-sheet"><h2>Что сделать</h2><p>{item.brief}</p><h3>Перед отправкой проверь</h3><ul className="st-checklist">{item.checks.map(check=><li key={check}><Check size={17}/>{check}</li>)}</ul><a href={href(`lesson/${item.lesson}`)} className="st-text-link">Связанный урок <ArrowRight size={17}/></a></article><aside className="st-sheet st-work-rail"><h2>Мой ответ</h2>{current==='checked'&&<div className="st-feedback"><strong>5 · Комментарий преподавателя</strong><p>Все три примера на месте. В следующем письме попробуй добавить вводную фразу.</p></div>}{(current==='open'||editing)?<form className="st-answer" onSubmit={submit}><label className="ui-field">Текст ответа<textarea data-testid="student-answer-text" rows={5} value={text} onChange={event=>{setText(event.target.value);setError('')}} placeholder="Напиши, как ты решил задачу"/></label><label className="ui-field st-file-label"><span><Paperclip size={16}/> Выбрать вложение</span><input type="file" onChange={event=>{setFile(event.target.files?.[0]?.name||'');setError('')}}/></label>{file&&<p className="st-file-name">{file}</p>}{error&&<p className="st-error" role="alert">{error}</p>}<button className="ui-btn primary" data-testid="student-submit">{editing?'Отправить новую версию':'Отправить ответ'}</button>{editing&&<button type="button" className="ui-btn ghost" onClick={()=>{setEditing(false);setText('');setFile('');setError('')}}>Отмена</button>}<small>Только демо: файл не загружается, сохраняется его название.</small></form>:current==='sent'&&<button className="ui-btn ghost" onClick={()=>setEditing(true)}>Добавить версию</button>}{previous.length>0&&<div className="st-history" data-testid="student-history"><h3>История отправки</h3>{previous.map((entry,i)=><details key={i} open={i===previous.length-1}><summary>Версия {i+1} <time>{entry.stamp}</time></summary>{entry.text&&<p>{entry.text}</p>}{entry.file&&<span className="st-file-name"><Paperclip size={14}/>{entry.file}</span>}</details>)}</div>}</aside></div></section>;
+}
+export function Lesson({id,notify}) {
+ const item=[...lessons,...adjacentLessons].find(lesson=>lesson.id===id);
+ const [room,setRoom]=useState(false);
+ if(!item) return <Missing where="schedule"/>;
+ const task=tasks.find(a=>a.lesson===id);
+ const resource=resources.find(a=>a.lesson===id);
+ const day=addDays(item.week?new Date(`${item.week}T12:00:00Z`):refMonday,item.day);
+ return <section className="st-page">{back('schedule','Расписание')}<div className={`st-lesson-cover tone-${item.art}`}><div><span className="st-page-kicker">{item.subject} · 9А класс</span><h1>{item.topic}</h1><p>{item.description}</p><div className="st-lesson-meta"><span><CalendarDays size={18}/>{dayLabel(day)}</span><span><Clock3 size={18}/>{item.time}–{item.end}</span><span>{item.teacher}</span></div></div><SubjectArt kind={item.art} className="st-lesson-art"/></div><div className="st-work-columns"><article className="st-sheet"><h2>План урока</h2><ol className="st-outline">{item.outline.map((part,i)=><li key={part}><span>{i+1}</span>{part}</li>)}</ol>{item.moved&&<p className="ui-note">Время изменилось: <s>{item.previous}</s> → {item.time}.</p>}<button className="ui-btn primary" onClick={()=>setRoom(true)}><Video size={18}/>Открыть демокомнату</button></article><aside className="st-sheet"><h2>К уроку</h2>{resource&&<a className="st-linked" href={href(`materials/${resource.id}`)}><BookOpen size={22}/><span><small>{resource.kind}</small><b>{resource.title}</b></span><ChevronRight size={17}/></a>}{task&&<a className="st-linked" href={href(`task/${task.id}`)}><FileText size={22}/><span><small>Домашнее задание</small><b>{task.title}</b></span><ChevronRight size={17}/></a>}{!resource&&!task&&<p className="ui-empty">Нет прикреплённых материалов.</p>}</aside></div>{room&&<Dialog title="Демокомната урока" onClose={()=>setRoom(false)}><p>Здесь показан вход на урок. В прототипе нет видеосвязи, доступа к камере или микрофону.</p><button className="ui-btn primary" onClick={()=>{setRoom(false);notify('Демопросмотр завершён')}}>Закрыть демокомнату</button></Dialog>}</section>;
+}
+function download(item){const url=URL.createObjectURL(new Blob([`${item.title}\n\n${item.body}`],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`${item.title}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+export function Materials({id}){
+ const [search,setSearch]=useState('');const [kind,setKind]=useState('all');
+ const current=resources.find(item=>item.id===id);
+ const filtered=resources.filter(item=>(kind==='all'||item.kind===kind)&&`${item.title} ${item.subject}`.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')));
+ return <section className="st-page"><PageTitle label="Моя библиотека" title="Учебные материалы" description="Конспекты, памятки и практика, собранные из уроков."/><div className="st-library-controls"><label className="ui-field"><span><Search size={16}/> Поиск по материалам</span><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Название или предмет"/></label><label className="ui-field">Вид материала<select value={kind} onChange={event=>setKind(event.target.value)}><option value="all">Все материалы</option>{['Конспект','Памятка','Практика'].map(type=><option key={type}>{type}</option>)}</select></label></div><div className="st-resource-grid">{filtered.map(item=><a href={href(`materials/${item.id}`)} className={`st-resource tone-${item.art}`} key={item.id}><span>{item.kind} · {item.time}</span><SubjectArt kind={item.art} className="st-resource-art"/><div><small>{item.subject}</small><b>{item.title}</b><ArrowRight size={18}/></div></a>)}</div>{!filtered.length&&<p className="ui-empty">По этому запросу ничего нет.</p>}{id&&<Dialog title={current?.title||'Материал не найден'} onClose={()=>{location.hash='/student/materials'}}>{current&&<><p><strong>{current.subject} · {current.kind}</strong></p><p>{current.body}</p><button className="ui-btn primary" onClick={()=>download(current)}><ArrowDownToLine size={17}/>Скачать текст</button></>}</Dialog>}</section>;
+}
+export function Notifications({read,setRead,notify}) {
+ const [filter,setFilter]=useState('all');const items=notices.filter(item=>filter==='all'||!read.includes(item.id));
+ const mark=(ids)=>setRead(list=>[...new Set([...list,...ids])]);
+ return <section className="st-page"><PageTitle label="Входящие" title="Уведомления" description="Изменения расписания и ответы преподавателей." actions={<button className="ui-btn ghost" disabled={!items.some(item=>!read.includes(item.id))} onClick={()=>{mark(items.map(item=>item.id));notify('Показанные сообщения отмечены')}}><Check size={17}/>Отметить показанные</button>}/><div className="st-diary-top"><Tabs label="Статус уведомлений" options={[["all","Все"],["unread","Непрочитанные"]]} value={filter} onChange={setFilter}/></div><div className="st-stack">{items.map(item=><article className={`st-notice ${read.includes(item.id)?'':'unread'}`} key={item.id}><span className="st-file-glyph tone-math"><Bell size={20}/></span><div><small>{item.type} · {item.date}</small><h2>{item.title}</h2><p>{item.text}</p><a className="st-text-link" href={href(item.href)} onClick={()=>mark([item.id])}>Открыть <ChevronRight size={15}/></a></div>{!read.includes(item.id)&&<button className="ui-icon" aria-label={`Отметить прочитанным: ${item.title}`} onClick={()=>mark([item.id])}><Check size={17}/></button>}</article>)}{!items.length&&<p className="ui-empty">Непрочитанных сообщений нет.</p>}</div></section>;
+}
+export function Profile({prefs,setPrefs,notify}) {
+ return <section className="st-page"><PageTitle label="Личный кабинет" title="Профиль" description="Учётная запись и настройки этого прототипа."/><div className="st-work-columns"><article className="st-sheet"><div className="st-profile-id"><div className="st-profile-avatar">АВ</div><div><h2>Алексей Волков</h2><p>Ученик · 9А класс</p></div></div><dl className="st-profile-data"><div><dt>Учётная запись</dt><dd>UG-2419</dd></div><div><dt>Приглашение</dt><dd>Школьный аккаунт</dd></div></dl><p className="ui-note">Прототип не редактирует учётную запись в гимназии.</p></article><aside className="st-sheet"><h2>Настройки демо</h2><label className="st-goal"><input type="checkbox" checked={prefs.compact} onChange={event=>{setPrefs({...prefs,compact:event.target.checked});notify('Вид навигации сохранён')}}/> Компактная нижняя панель</label><p>Сохраняется только в этом браузере.</p></aside></div></section>;
+}

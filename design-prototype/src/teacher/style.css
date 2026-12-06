@@ -1,0 +1,324 @@
+.role-teacher .t-shell {
+  --t-frame: 1320px;
+  --t-gutter: clamp(16px, 3.2vw, 48px);
+  --t-pale: #faf8fe;
+  --t-green: #245c46;
+  --t-amber: #7e4c14;
+  min-width: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.role-teacher :is(h1,h2,h3,p,figure) { margin: 0; }
+.role-teacher :is(button,input,select,textarea) { font: inherit; color: inherit; }
+.role-teacher :is(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.role-teacher strong { font-weight: 750; }
+.role-teacher svg { flex: 0 0 auto; }
+.role-teacher .t-muted, .role-teacher small { color: var(--muted); }
+.role-teacher .t-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.role-teacher h1 { font-size: clamp(32px, 3.6vw, 51px); line-height: 1.06; letter-spacing: -.055em; font-weight: 800; }
+.role-teacher h2 { font-size: 19px; line-height: 1.24; letter-spacing: -.028em; font-weight: 800; }
+.role-teacher h3 { font-size: 15px; line-height: 1.35; letter-spacing: -.012em; font-weight: 800; }
+.role-teacher :is(.t-content,.t-nav-inner,.t-context-tabs) { width: min(100%, var(--t-frame)); margin-inline: auto; padding-inline: var(--t-gutter); }
+.role-teacher .t-content { padding-block: 34px 64px; min-width: 0; }
+.role-teacher .t-content-desk { padding-top: 24px; }
+.role-teacher .t-navigation { background: var(--paper); border-bottom: 1px solid var(--line); }
+.role-teacher .t-nav-inner { min-height: 66px; display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+.role-teacher .t-main-nav { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.role-teacher .t-main-nav a { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 8px 13px; min-height: 40px; border-radius: 9px; text-decoration: none; font-weight: 750; color: var(--muted); }
+.role-teacher .t-main-nav a:hover, .role-teacher .t-main-nav a[aria-current] { background: var(--lav); color: var(--brand-strong); }
+.role-teacher .t-nav-count { display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 4px; background: var(--brand-strong); border-radius: 50px; color: var(--paper); font-size: 11px; }
+.role-teacher .t-teacher-id { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+.role-teacher .t-teacher-id strong, .role-teacher .t-teacher-id small { display: block; font-size: 12px; }
+.role-teacher .t-teacher-id small { font-size: 11px; }
+.role-teacher .t-context-wrap { border-top: 1px solid var(--line); background: var(--t-pale); }
+.role-teacher .t-context-tabs { display: flex; flex-wrap: wrap; column-gap: 22px; }
+.role-teacher .t-context-tabs a { display: flex; align-items: center; min-height: 44px; position: relative; text-decoration: none; font-size: 13px; font-weight: 750; color: var(--muted); }
+.role-teacher .t-context-tabs a:hover, .role-teacher .t-context-tabs a[aria-current] { color: var(--brand-strong); }
+.role-teacher .t-context-tabs a[aria-current]::after { position: absolute; content: ''; inset: auto 0 -1px; height: 2px; background: var(--brand); border-radius: 1px; }
+.role-teacher .t-page-head { display: flex; gap: 15px 20px; flex-wrap: wrap; justify-content: space-between; align-items: end; margin-bottom: 24px; }
+.role-teacher .t-page-head > div { min-width: 0; }
+.role-teacher .t-page-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--muted); margin-top: 8px; }
+.role-teacher .t-page-sub > span:not(.t-badge) + span:not(.t-badge) { padding-inline-start: 10px; border-inline-start: 1px solid var(--line); }
+.role-teacher .t-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.role-teacher .t-back { display: inline-flex; gap: 6px; align-items: center; margin-bottom: 9px; text-decoration: none; color: var(--brand-strong); font-size: 13px; font-weight: 750; }
+.role-teacher .t-back:hover { text-decoration: underline; }
+.role-teacher .t-action { width: fit-content; max-width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; min-height: 39px; border: 1px solid var(--line); color: var(--ink); background: var(--paper); border-radius: 8px; text-decoration: none; text-align: center; font-size: 13px; font-weight: 750; line-height: 1.3; cursor: pointer; }
+.role-teacher .t-action:hover { border-color: var(--brand); color: var(--brand-strong); }
+.role-teacher .t-action.is-primary { background: var(--brand-strong); color: var(--paper); border-color: var(--brand-strong); }
+.role-teacher .t-action.is-primary:hover { background: #482099; }
+.role-teacher .t-action.is-tint, .role-teacher .t-action.is-quiet:hover { background: var(--lav); color: var(--brand-strong); }
+.role-teacher .t-action.is-quiet { background: transparent; padding-inline: 5px; border-color: transparent; color: var(--brand-strong); }
+.role-teacher .t-icon { width: 39px; flex: 0 0 auto; padding: 0; }
+.role-teacher .t-badge { width: fit-content; max-width: 100%; display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; color: var(--muted); background: #f0edf4; padding: 3px 8px; border-radius: 5px; font-size: 11px; line-height: 1.35; font-weight: 800; }
+.role-teacher .t-badge i { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 8px; background: currentColor; }
+.role-teacher .t-badge.is-active { color: var(--brand-strong); background: var(--lav); }
+.role-teacher .t-badge.is-positive { color: var(--t-green); background: #e6f4eb; }
+.role-teacher .t-badge.is-caution { color: var(--t-amber); background: #fbefde; }
+.role-teacher .t-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; background: var(--lav); color: var(--brand-strong); font-weight: 850; font-size: 11px; }
+.role-teacher .t-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.role-teacher .t-person > * { min-width: 0; }
+.role-teacher .t-person .t-avatar { min-width: 36px; }
+.role-teacher .t-ledger { min-width: 0; border-radius: var(--radius); border: 1px solid var(--line); background: var(--paper); }
+.role-teacher .t-project { margin: 0 0 18px; padding: 11px 14px; display: flex; align-items: flex-start; gap: 9px; border: 1px dashed #cbbbe6; border-radius: 8px; color: var(--ink); background: var(--t-pale); font-size: 12px; }
+.role-teacher .t-project svg { margin-top: 1px; color: var(--brand-strong); }
+.role-teacher .t-project p { margin-top: 2px; color: var(--muted); }
+.role-teacher .t-empty { padding: 22px; min-width: 0; }
+.role-teacher .t-empty strong { font-size: 16px; }
+.role-teacher .t-empty p { margin-top: 4px; color: var(--muted); }
+.role-teacher .t-control-bar, .role-teacher .t-section-head, .role-teacher .t-ledger-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px 21px; }
+.role-teacher .t-control-bar { border-bottom: 1px solid var(--line); }
+.role-teacher .t-section-head p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.role-teacher .t-section-head > svg { color: var(--brand-strong); }
+.role-teacher .t-ledger-foot { border-top: 1px solid var(--line); justify-content: flex-start; }
+.role-teacher .t-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.role-teacher .t-filters button { display: flex; align-items: center; gap: 5px; background: transparent; border: 1px solid transparent; border-radius: 7px; min-height: 36px; padding: 5px 9px; font-size: 13px; color: var(--muted); font-weight: 750; text-align: left; cursor: pointer; }
+.role-teacher .t-filters button:hover, .role-teacher .t-filters button[aria-pressed='true'] { background: var(--lav); color: var(--brand-strong); }
+.role-teacher .t-filters button span { min-width: 17px; padding: 0 4px; text-align: center; border-radius: 20px; background: var(--t-pale); font-size: 11px; }
+.role-teacher .t-inline-field { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 750; }
+.role-teacher .t-field { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 750; }
+.role-teacher :is(input,textarea,select) { max-width: 100%; min-width: 0; min-height: 38px; border: 1px solid #d5cae6; border-radius: 7px; background: var(--paper); padding: 6px 9px; color: var(--ink); font-size: 13px; box-sizing: border-box; }
+.role-teacher textarea { display: block; width: 100%; min-height: 65px; resize: vertical; font-weight: 550; }
+.role-teacher textarea::placeholder, .role-teacher input::placeholder { color: var(--muted); opacity: 1; }
+.role-teacher :is(select,textarea)[aria-invalid='true'] { border-color: #9c3d3d; }
+.role-teacher select:disabled { background: #f2eff6; color: var(--muted); }
+.role-teacher .t-form-error { color: #983737; font-size: 12px; font-weight: 750; }
+.role-teacher .t-saved { color: var(--t-green); font-size: 13px; font-weight: 750; }
+.role-teacher .t-link-row { display: grid; align-items: center; gap: 13px; min-width: 0; text-decoration: none; }
+.role-teacher .t-link-row:hover, .role-teacher .t-queue-row:hover { background: var(--t-pale); }
+.role-teacher .t-link-arrow { color: var(--brand-strong); }
+
+/* The day is a timetable, not a row of metrics. */
+.role-teacher .t-home-strip { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 186px; border: 1px solid #e1d4fa; border-radius: 16px; background: #eee7fe; padding: 26px clamp(19px, 3vw, 42px); }
+.role-teacher .t-home-strip::after { content: ''; position: absolute; z-index: -1; inset: 0 0 0 64%; background: repeating-linear-gradient(0deg, transparent 0 22px, #daccfa 22px 23px), repeating-linear-gradient(90deg, transparent 0 22px, #daccfa 22px 23px); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.role-teacher .t-home-strip p:first-child { display: flex; align-items: center; gap: 8px; color: var(--brand-strong); font-weight: 750; margin-bottom: 7px; }
+.role-teacher .t-home-welcome { max-width: 48ch; color: var(--muted); margin-top: 11px; }
+.role-teacher .t-home-date { color: var(--brand-strong); display: grid; justify-items: end; padding-right: 20px; line-height: 1; flex: 0 0 auto; }
+.role-teacher .t-home-date strong { letter-spacing: -.09em; font-size: clamp(58px, 7.5vw, 103px); font-weight: 800; }
+.role-teacher .t-home-date span { font-size: 14px; font-weight: 800; margin-top: 7px; }
+.role-teacher .t-home-layout { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr); align-items: start; gap: 18px; margin-top: 18px; }
+.role-teacher .t-home-inlet { display: grid; gap: 12px; min-width: 0; }
+.role-teacher .t-home-reviews .t-section-head { background: var(--t-pale); border-radius: var(--radius) var(--radius) 0 0; }
+.role-teacher .t-home-review-list .t-link-row { grid-template-columns: 35px minmax(0, 1fr) 17px; padding: 10px 19px; border-top: 1px solid var(--line); }
+.role-teacher .t-home-review-list :is(strong,small) { display: block; }
+.role-teacher .t-home-review-list small { font-size: 11px; }
+.role-teacher .t-home-journal { display: flex; gap: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+.role-teacher .t-home-journal svg, .role-teacher .t-home-journal a { color: var(--brand-strong); }
+.role-teacher .t-home-journal a { display: flex; align-items: center; gap: 7px; margin-top: 2px; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+.role-teacher .t-day-list .t-link-row { grid-template-columns: 76px minmax(0,1fr) auto 17px; padding: 13px 20px; border-top: 1px solid var(--line); }
+.role-teacher .t-link-row.is-cancelled .t-time b { color: var(--muted); }
+.role-teacher .t-time b { color: var(--brand-strong); letter-spacing: -.035em; font-size: 21px; line-height: 1.1; }
+.role-teacher :is(.t-time,.t-day-topic) small { display: block; font-size: 11px; }
+.role-teacher .t-day-topic strong { display: block; overflow-wrap: anywhere; }
+.role-teacher .t-schedule-controls { display: flex; gap: 7px; align-items: center; min-width: 0; }
+.role-teacher .t-week-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; padding: 12px 21px; }
+.role-teacher .t-week-days button { display: grid; justify-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 6px 0; cursor: pointer; color: var(--muted); }
+.role-teacher .t-week-days button:hover, .role-teacher .t-week-days button[aria-pressed='true'] { color: var(--brand-strong); background: var(--lav); border-color: #cbbbe6; }
+.role-teacher .t-week-days strong { font-size: 21px; color: var(--ink); }
+.role-teacher .t-week-days button > span:first-child { text-transform: capitalize; font-size: 12px; }
+.role-teacher .t-day-events { display: flex; gap: 3px; height: 9px; margin-top: 4px; }
+.role-teacher .t-day-events i { width: 5px; height: 5px; background: var(--brand); border-radius: 5px; }
+.role-teacher .t-day-events .is-cancelled { background: #a67036; }
+.role-teacher .t-selected-day { display: flex; align-items: center; gap: 10px; padding: 9px 21px 13px; }
+.role-teacher .t-schedule .t-day-list .t-link-row { padding-block: 15px; }
+.role-teacher .t-schedule .t-day-list .t-link-row:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+
+/* The answer is the widest surface of the grading desk. */
+.role-teacher .t-pane-tabs { display: none; }
+.role-teacher .t-desk { display: grid; grid-template-columns: minmax(170px,.68fr) minmax(0,1.9fr) minmax(270px,1fr); align-items: start; gap: 12px; }
+.role-teacher .t-desk > * { min-width: 0; }
+.role-teacher .t-stack { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.role-teacher .t-stack > header { padding: 15px 13px 11px; color: var(--ink); font-size: 13px; font-weight: 850; }
+.role-teacher .t-stack > header p { color: var(--muted); font-size: 11px; font-weight: 700; }
+.role-teacher .t-stack-list a { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; padding: 10px 12px; text-decoration: none; border-top: 1px solid var(--line); }
+.role-teacher .t-stack-list a:hover, .role-teacher .t-stack-list a[aria-current] { background: var(--lav); }
+.role-teacher .t-stack-list a[aria-current] strong { color: var(--brand-strong); }
+.role-teacher .t-stack-list .t-avatar { width: 29px; height: 29px; font-size: 10px; border-radius: 8px; background: var(--t-pale); border: 1px solid var(--line); }
+.role-teacher .t-stack-list :is(strong,small) { display: block; }
+.role-teacher .t-stack-list strong { font-size: 12px; line-height: 1.3; }
+.role-teacher .t-stack-list small { font-size: 10px; margin-top: 3px; }
+.role-teacher .t-stack-indicator { background: var(--brand); width: 3px; position: absolute; inset: 5px auto 5px 0; border-radius: 0 8px 8px 0; }
+.role-teacher .t-stack-link { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding: 10px 13px; color: var(--brand-strong); font-weight: 750; font-size: 12px; text-decoration: none; }
+.role-teacher .t-stack-link:hover { text-decoration: underline; }
+.role-teacher .t-answer-page { border-radius: 12px; border: 1px solid #ddd3ed; background: var(--paper); box-shadow: 0 8px 22px #3725670a; }
+.role-teacher .t-answer-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 9px; padding: 17px clamp(14px, 2vw, 26px); }
+.role-teacher .t-answer-head .t-avatar { width: 41px; height: 41px; }
+.role-teacher .t-answer-head h2 { font-size: 18px; }
+.role-teacher .t-answer-head p, .role-teacher .t-answer-date { color: var(--muted); font-size: 11px; margin-top: 3px; }
+.role-teacher .t-prompt { margin: 0 clamp(14px, 2vw, 26px); border-radius: 8px; border: 1px solid var(--line); background: var(--t-pale); }
+.role-teacher .t-prompt summary { cursor: pointer; list-style: none; min-height: 36px; display: flex; align-items: center; gap: 6px; color: var(--brand-strong); padding: 7px 10px; font-size: 12px; font-weight: 800; }
+.role-teacher .t-prompt summary::-webkit-details-marker { display: none; }
+.role-teacher .t-prompt summary::after { content: '+'; margin-left: auto; }
+.role-teacher .t-prompt[open] summary::after { content: '−'; }
+.role-teacher .t-prompt p { padding: 0 10px 10px; font-size: 13px; }
+.role-teacher .t-manuscript { padding: 15px clamp(14px, 2vw, 26px) 21px; }
+.role-teacher .t-manuscript-title { display: flex; justify-content: space-between; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 800; }
+.role-teacher .t-manuscript-title span:last-child { color: var(--muted); font-weight: 650; }
+.role-teacher .t-answer-step { display: grid; grid-template-columns: 21px minmax(0,1fr); gap: 6px; border-bottom: 1px solid var(--line); padding: 11px 0 12px; }
+.role-teacher .t-step-no { color: var(--brand-strong); font-size: 13px; font-weight: 850; }
+.role-teacher .t-answer-step > div { max-width: 60ch; }
+.role-teacher .t-answer-step p { margin-top: 4px; font: 400 16px/1.49 'Source Serif 4', Georgia, serif; color: #302541; }
+.role-teacher .t-answer-step .t-equation { font-size: 17px; padding: 5px 10px 6px; line-height: 1.4; margin-block: 6px 4px; background: #f6f1fd; border-inline-start: 2px solid #cdb8f6; color: #452b76; overflow-wrap: anywhere; }
+.role-teacher .t-file { width: 100%; display: grid; grid-template-columns: 34px minmax(0,1fr) 16px; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--t-pale); padding: 7px 10px; margin-top: 13px; border-radius: 8px; text-align: left; cursor: pointer; }
+.role-teacher .t-file:hover { border-color: var(--brand); }
+.role-teacher .t-file :is(strong,small) { display: block; }
+.role-teacher .t-file strong { font-size: 13px; }
+.role-teacher .t-file small { font-size: 11px; }
+.role-teacher .t-file-icon { background: var(--lav); color: var(--brand-strong); border-radius: 7px; width: 34px; min-height: 34px; display: grid; place-items: center; flex: 0 0 auto; }
+.role-teacher .t-mark-card { background: var(--t-pale); border: 1px solid #dcd0ef; border-top: 3px solid #a68ae8; border-radius: 12px; padding: 13px 14px; display: grid; gap: 10px; }
+.role-teacher .t-mark-lead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.role-teacher .t-mark-lead p, .role-teacher .t-criterion small { color: var(--muted); font-size: 11px; }
+.role-teacher .t-total { display: flex; align-items: baseline; gap: 2px; border-radius: 7px; padding: 2px 6px; background: var(--lav); color: var(--brand-strong); }
+.role-teacher .t-total strong { font-size: 20px; line-height: 1.25; }
+.role-teacher .t-total span { font-size: 12px; font-weight: 750; }
+.role-teacher .t-criterion { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 7px 0; }
+.role-teacher .t-criterion label :is(strong,small) { display: block; line-height: 1.35; }
+.role-teacher .t-criterion strong { font-size: 12px; }
+.role-teacher .t-criterion small { margin-top: 2px; }
+.role-teacher .t-number { width: 52px; min-height: 35px; }
+.role-teacher .t-mark-scale { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 6px; margin-top: -6px; border-block: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.role-teacher .t-mark-scale strong { color: var(--brand-strong); font-size: 15px; }
+.role-teacher .t-mark-actions { display: grid; gap: 5px; }
+.role-teacher .t-mark-actions .t-action { width: 100%; min-height: 37px; }
+.role-teacher .t-mark-actions .is-quiet { justify-content: start; }
+.role-teacher .t-draft-status { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; padding-inline: 2px; }
+.role-teacher .t-review-project { color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); padding-top: 4px; }
+.role-teacher .t-review-project summary { cursor: pointer; min-height: 26px; align-content: center; }
+.role-teacher .t-review-project summary > svg { margin-inline-start: 4px; vertical-align: text-bottom; }
+.role-teacher .t-review-project summary:hover { color: var(--brand-strong); }
+.role-teacher .t-review-project > p { margin-top: 4px; }
+.role-teacher .t-review-project dl { margin: 7px 0 0; }
+.role-teacher .t-review-project dl div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; }
+.role-teacher .t-review-project dd { margin: 0; font-weight: 800; color: var(--brand-strong); }
+.role-teacher .t-mark-card .t-project { margin: 4px 0 0; }
+.role-teacher .t-grade-summary { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.role-teacher .t-grade-summary > strong { font-size: 29px; display: grid; place-items: center; width: 47px; height: 47px; background: var(--lav); color: var(--brand-strong); border-radius: 10px; }
+.role-teacher .t-grade-summary small { display: block; }
+.role-teacher .t-read-feedback p { margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.role-teacher :is(.t-queue-cols,.t-queue-row) { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1.35fr) minmax(120px,.8fr) 18px; align-items: center; gap: 12px; padding: 11px 21px; }
+.role-teacher .t-queue-cols { background: var(--t-pale); font-size: 12px; font-weight: 800; color: var(--muted); }
+.role-teacher .t-queue-row { min-height: 60px; text-decoration: none; border-top: 1px solid var(--line); }
+.role-teacher .t-queue-row:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.role-teacher .t-queue-row strong { display: block; overflow-wrap: anywhere; }
+.role-teacher .t-queue-row small { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; margin-top: 3px; }
+.role-teacher .t-history-grid { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap: 16px; align-items: start; }
+.role-teacher :is(.t-versions,.t-comments) { padding: 18px; }
+.role-teacher .t-version-list { display: grid; gap: 7px; margin: 12px 0; }
+.role-teacher .t-version-list button { width: 100%; min-height: 49px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); padding: 7px 9px; text-align: left; cursor: pointer; }
+.role-teacher .t-version-list button[aria-pressed='true'], .role-teacher .t-version-list button:hover { border-color: #cbbbe6; background: var(--lav); }
+.role-teacher .t-version-list button > span:nth-child(2) { flex: 1; }
+.role-teacher .t-version-list small, .role-teacher .t-timeline small { display: block; font-size: 11px; }
+.role-teacher .t-version-body { background: var(--t-pale); padding: 13px; border-radius: 8px; }
+.role-teacher .t-version-body h3 { margin-bottom: 8px; }
+.role-teacher .t-version-body p { margin: 3px 0 7px; font: 400 15px/1.5 'Source Serif 4', Georgia, serif; }
+.role-teacher .t-version-body small { display: flex; align-items: center; gap: 6px; }
+.role-teacher .t-timeline { display: grid; gap: 14px; margin-top: 12px; }
+.role-teacher .t-timeline article { display: grid; grid-template-columns: 25px minmax(0,1fr); gap: 8px; }
+.role-teacher .t-timeline article + article { border-top: 1px solid var(--line); padding-top: 10px; }
+.role-teacher .t-timeline p { margin-top: 5px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.role-teacher .t-timeline .t-badge { margin-top: 4px; }
+.role-teacher .t-timeline-dot { width: 25px; height: 25px; display: grid; place-items: center; background: var(--lav); color: var(--brand-strong); border-radius: 50%; }
+
+.role-teacher :is(.t-lesson-overview,.t-pen) { display: grid; justify-items: start; gap: 13px; padding: 21px; }
+.role-teacher :is(.t-lesson-overview,.t-pen) p { color: var(--muted); margin-top: 4px; }
+.role-teacher .t-lesson-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.role-teacher .t-lesson-meta span { display: inline-flex; align-items: center; gap: 6px; background: var(--lav); color: var(--brand-strong); border-radius: 7px; padding: 7px 10px; font-size: 12px; font-weight: 750; }
+.role-teacher .t-pen p { display: flex; align-items: center; gap: 7px; }
+.role-teacher .t-pen-sheet { width: min(100%, 400px); padding: 10px; background: repeating-linear-gradient(0deg, transparent 0 17px, #dacdf2 17px 18px), repeating-linear-gradient(90deg, transparent 0 17px, #dacdf2 17px 18px), var(--t-pale); border: 1px solid var(--line); border-radius: 9px; }
+.role-teacher .t-pen-sheet span { background: var(--paper); color: var(--muted); border-radius: 3px; padding: 3px 6px; font-size: 11px; }
+.role-teacher .t-pen-sheet svg { width: 100%; height: auto; display: block; color: var(--brand); }
+.role-teacher .t-entry-title, .role-teacher .t-journal-period { padding: 14px 21px; }
+.role-teacher .t-entry-title p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.role-teacher .t-journal-period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.role-teacher .t-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.role-teacher .t-table thead { color: var(--muted); font-size: 12px; background: var(--t-pale); }
+.role-teacher .t-table :is(th,td) { text-align: left; border-top: 1px solid var(--line); padding: 8px 12px; overflow-wrap: anywhere; }
+.role-teacher .t-table :is(th,td):first-child { padding-left: 21px; }
+.role-teacher .t-table td { min-width: 0; }
+.role-teacher .t-table th { font-weight: 750; }
+.role-teacher .t-table td small { display: block; }
+.role-teacher .t-table td a { color: var(--brand-strong); text-decoration: underline; text-underline-offset: 2px; }
+.role-teacher .t-entry-table th:nth-child(1) { width: 43%; }
+.role-teacher .t-entry-table th:nth-child(2) { width: 37%; }
+.role-teacher .t-grades-table th:last-child { width: 19%; }
+.role-teacher .t-mark-number { display: inline-grid; place-items: center; width: 34px; height: 34px; color: var(--brand-strong); background: var(--lav); border-radius: 7px; font-size: 16px; font-weight: 850; }
+.role-teacher .t-entry-form .t-ledger-foot { padding-top: 13px; }
+.role-teacher .t-assignment-row { width: 100%; display: grid; grid-template-columns: 34px minmax(0,1fr) minmax(0,150px) 17px; align-items: center; gap: 11px; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 12px 21px; cursor: pointer; text-align: left; }
+.role-teacher .t-assignment-row:hover { background: var(--t-pale); }
+.role-teacher .t-assignment-row:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.role-teacher .t-assignment-row :is(strong,small) { display: block; }
+.role-teacher .t-due { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.role-teacher .t-assignment-description { margin: 10px 0 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.role-teacher .t-roster-list { list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; padding: 0; }
+.role-teacher .t-roster-list li { padding: 9px 21px; border-top: 1px solid var(--line); }
+.role-teacher .t-roster-list li:nth-child(even) { border-left: 1px solid var(--line); }
+.role-teacher .t-modal { color: var(--ink); width: min(calc(100vw - 28px), 510px); max-width: 100%; max-height: min(85vh, 680px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; padding: 17px; box-shadow: var(--shadow); }
+.role-teacher .t-modal::backdrop { background: #22163d75; }
+.role-teacher .t-modal > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.role-teacher .t-graph { margin-top: 10px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--t-pale); }
+.role-teacher .t-graph svg { display: block; width: 100%; }
+.role-teacher .t-graph figcaption { text-align: center; font: 600 18px/1.4 'Source Serif 4', Georgia, serif; color: var(--brand-strong); }
+.role-teacher .t-assignment-form { display: grid; gap: 10px; }
+.role-teacher .t-modal-actions { display: flex; justify-content: flex-end; gap: 7px; flex-wrap: wrap; margin-top: 4px; }
+
+@media (max-width: 940px) {
+  .role-teacher .t-desk { display: block; }
+  .role-teacher .t-desk > * { display: none; }
+  .role-teacher .t-desk[data-pane='stack'] .t-stack, .role-teacher .t-desk[data-pane='answer'] .t-answer, .role-teacher .t-desk[data-pane='marking'] .t-mark { display: block; }
+  .role-teacher .t-pane-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 3px; border: 1px solid var(--line); background: var(--paper); border-radius: 9px; margin-bottom: 10px; }
+  .role-teacher .t-pane-tabs button { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 4px; min-height: 39px; border-radius: 6px; border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .role-teacher .t-pane-tabs button:hover, .role-teacher .t-pane-tabs button[aria-selected='true'] { background: var(--lav); color: var(--brand-strong); }
+}
+@media (max-width: 740px) {
+  .role-teacher .t-teacher-id { display: none; }
+  .role-teacher .t-home-layout, .role-teacher .t-history-grid { grid-template-columns: minmax(0,1fr); }
+  .role-teacher .t-table :is(th,td) { padding-inline: 8px; }
+  .role-teacher .t-table :is(th,td):first-child { padding-left: 12px; }
+}
+@media (max-width: 540px) {
+  .role-teacher .t-content { padding-block: 22px 42px; }
+  .role-teacher .t-nav-inner { padding-inline: 9px; min-height: 57px; }
+  .role-teacher .t-main-nav { width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px; }
+  .role-teacher .t-main-nav a { flex-direction: column; font-size: 11px; line-height: 1.16; gap: 4px; padding: 5px 2px; min-height: 45px; }
+  .role-teacher .t-main-nav a svg { width: 16px; height: 16px; }
+  .role-teacher .t-nav-count { position: absolute; inset: 1px auto auto calc(50% + 8px); min-width: 16px; height: 16px; font-size: 10px; }
+  .role-teacher .t-context-tabs { column-gap: 12px; }
+  .role-teacher .t-context-tabs a { font-size: 11px; min-height: 38px; }
+  .role-teacher .t-page-head { gap: 10px; margin-bottom: 15px; }
+  .role-teacher .t-page-sub { font-size: 13px; }
+  .role-teacher .t-page-actions .t-action { font-size: 12px; }
+  .role-teacher .t-home-date { padding-right: 0; }
+  .role-teacher .t-home-strip { padding: 17px 14px; min-height: 140px; gap: 9px; }
+  .role-teacher .t-home-strip p { font-size: 12px; }
+  .role-teacher .t-home-strip h1 { font-size: clamp(26px, 7.6vw, 39px); }
+  .role-teacher .t-mark-actions .t-action, .role-teacher .t-pane-tabs button { min-height: 44px; }
+  .role-teacher .t-control-bar, .role-teacher .t-section-head, .role-teacher .t-ledger-foot, .role-teacher .t-entry-title, .role-teacher .t-journal-period { padding: 12px; }
+  .role-teacher .t-day-list .t-link-row { grid-template-columns: 47px minmax(0,1fr) 16px; column-gap: 9px; row-gap: 3px; padding: 11px 12px; }
+  .role-teacher .t-day-list .t-link-row .t-badge { grid-column: 2; grid-row: 2; }
+  .role-teacher .t-day-list .t-link-arrow { grid-column: 3; grid-row: 1; }
+  .role-teacher .t-time b { font-size: 17px; }
+  .role-teacher .t-week-days { padding-inline: 9px; gap: 4px; }
+  .role-teacher .t-week-days strong { font-size: 17px; }
+  .role-teacher .t-selected-day { padding-inline: 12px; }
+  .role-teacher .t-queue-cols { display: none; }
+  .role-teacher .t-queue-row { grid-template-columns: minmax(0,1fr) 17px; justify-items: start; gap: 5px 8px; padding: 10px 12px; }
+  .role-teacher .t-queue-row > span:nth-child(2), .role-teacher .t-queue-state { grid-column-start: 1; margin-left: 46px; }
+  .role-teacher .t-queue-row > span:nth-child(2) strong { font-size: 12px; }
+  .role-teacher .t-queue-row .t-queue-state { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .role-teacher .t-queue-state small { margin-top: 0; }
+  .role-teacher .t-queue-row > svg:last-child { grid-column: 2; grid-row: 1; }
+  .role-teacher .t-answer-date { margin-inline-start: 51px; }
+  .role-teacher .t-answer-step > div { font-size: 13px; }
+  .role-teacher .t-answer-step p { font-size: 15px; }
+  .role-teacher .t-answer-step .t-equation { font-size: 15px; }
+  .role-teacher .t-table thead { font-size: 11px; }
+  .role-teacher .t-entry-table .t-person .t-avatar { display: none; }
+  .role-teacher .t-entry-table th:nth-child(1) { width: 36%; }
+  .role-teacher .t-entry-table th:nth-child(2) { width: 43%; }
+  .role-teacher .t-entry-table select { padding-inline: 5px; font-size: 11px; }
+  .role-teacher .t-roster-list { grid-template-columns: minmax(0,1fr); }
+  .role-teacher .t-roster-list li:nth-child(even) { border-left: 0; }
+  .role-teacher .t-assignment-row { grid-template-columns: 34px minmax(0,1fr) 17px; padding: 10px 12px; gap: 3px 8px; }
+  .role-teacher .t-assignment-row .t-due { grid-column: 2; grid-row: 2; }
+  .role-teacher .t-assignment-row > svg:last-child { grid-column: 3; grid-row: 1; }
+}
