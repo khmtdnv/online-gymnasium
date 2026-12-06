@@ -1,0 +1,37 @@
+services:
+  frontend:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261206-lavender-v1/rollback-client:/usr/share/nginx/html:ro
+  gateway-api:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/gateway/src:/app/src:ro
+  schedule-api:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/schedule/src:/app/src:ro
+  # Образы на сервере не пересобираются (нет доступа к docker.io), поэтому
+  # alembic-цепочка расписания берётся из релиз-каталога, как и src сервисов.
+  schedule-migrations:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/schedule/migrations:/app/migrations:ro
+  journal-api:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/journal/src:/app/src:ro
+  journal-outbox-relay:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/journal/src:/app/src:ro
+  # Записи дневника: ревизия create_lesson_records и модели приходят
+  # релиз-каталогом — env.py импортирует модели, запечённые в образ
+  # цепочка и src их не знают.
+  journal-migrations:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/journal/src:/app/src:ro
+      - /opt/online-gymnasium-releases/release-20261205/services/journal/migrations:/app/migrations:ro
+  homework-api:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/homework/src:/app/src:ro
+  backoffice-api:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/backoffice/src:/app/src:ro
+  backoffice-static:
+    volumes:
+      - /opt/online-gymnasium-releases/release-20261205/services/backoffice/src:/app/src:ro
