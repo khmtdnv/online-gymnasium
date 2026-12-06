@@ -28,7 +28,7 @@ export function WeeklySchedule({
   const selectedDay = days.some((day) => day.date === selected) ? selected : initial;
   return (
     <section className="weekly-schedule" aria-label="Расписание на неделю" aria-busy={loading}>
-      {/* Переключатель недель «Графита»: ‹ 30.11 — 05.12 › и возврат к текущей. */}
+      {/* Переключатель недель: ‹ 30.11 — 05.12 › и возврат к текущей. */}
       <div className="week-switch num">
         <button
           type="button"
@@ -95,9 +95,9 @@ export function WeeklySchedule({
 
       {!loading && !failed && (
         <>
-          {/* Недельная сетка «Графита»: строки — дни, столбцы — периоды.
+          {/* Недельная сетка: строки — дни, столбцы — периоды.
               Ориентация зафиксирована контрактами тестов (week-sheet-row = день);
-              первый столбец — день урока, как .period в макете. */}
+              первый столбец — день урока. */}
           <div className="week-scroll">
             <table className="grid week week-sheet">
               <thead className="week-sheet-head">
@@ -217,7 +217,7 @@ export function WeeklySchedule({
               })}
           </div>
 
-          {/* Легенда сетки, как в макете: под таблицей на столе, под днём на
+          {/* Легенда сетки: под таблицей на столе, под днём на
               телефоне (мобильный блок на столе скрыт). */}
           <p className="week-legend num">
             <span>
@@ -235,7 +235,7 @@ export function WeeklySchedule({
   );
 }
 
-/** Короткая подпись даты недели в типографике «Графита»: 30.11. */
+/** Короткая подпись даты недели: 30.11. */
 function shortWeekDay(day: string) {
   return `${day.slice(8, 10)}.${day.slice(5, 7)}`;
 }

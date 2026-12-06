@@ -37,7 +37,7 @@ export interface NotificationRowData {
   read_at: string | null;
 }
 
-/** Строка уведомления по макету g02: точка, категория, время, заголовок и действия. */
+/** Строка уведомления: точка, категория, время, заголовок и действия. */
 export function NotificationRow({
   item,
   busy,

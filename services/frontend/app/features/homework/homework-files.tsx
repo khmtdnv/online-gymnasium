@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/button';
 import { explainError } from '../../lib/api/errors';
 import type { HomeworkApi, HomeworkFile } from './api';
 
-/** Линейная иконка документа «Графит» (макеты ink-redesign, stroke 1.75, round). */
+/** Линейная иконка документа «Графит» (stroke 1.75, round). */
 export const DOC_ICON = (
   <svg
     className="file-ic"

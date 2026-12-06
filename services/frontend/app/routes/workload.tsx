@@ -7,7 +7,7 @@ import { WorkloadCard } from '../features/workload/workload-card';
 import { useFeatures } from '../lib/api/context';
 import { ApiError, errorRequestId, explainError } from '../lib/api/errors';
 
-/* Макет a03 — визуальный ориентир. Данные: готовый дневной расчёт Analytics
+/* Данные: готовый дневной расчёт Analytics
    (GET). «Обновить» — повторное чтение того же расчёта, НЕ запуск пересчёта. */
 export default function Workload() {
   const selection = useDaySelection();

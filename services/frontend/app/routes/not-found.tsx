@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-/** 404 по макету states.html (01 · Не найдено): центрированная колонка и путь назад. */
+/** 404: центрированная колонка и путь назад. */
 export default function NotFound() {
   return (
     <section className="state-view" aria-label="Страница не найдена">

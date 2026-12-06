@@ -14,9 +14,9 @@ function hoursWord(hours: number) {
   return 'академических часов';
 }
 
-/* Макет a03 — визуальный ориентир: KPI-карточки с капс-меткой и крупным
+/* KPI-карточки с капс-меткой и крупным
    числом. Данные — только готовой дневной сводки Analytics; недельных
-   показателей макета (СанПиН, дисциплины) у API нет, они не рисуются. */
+   показателей (СанПиН, дисциплины) у API нет, они не рисуются. */
 export function WorkloadCard({ workload }: { workload: ClassDailyWorkload }) {
   const hours = Math.round((workload.planned_minutes / 45) * 10) / 10;
   return (

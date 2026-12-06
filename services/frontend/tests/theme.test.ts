@@ -30,7 +30,7 @@ it('bootstrap ставит тёмную тему из localStorage до перв
   expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 });
 
-it('без выбора в localStorage bootstrap ставит тёмную тему «Кварто»', () => {
+it('без выбора в localStorage bootstrap ставит тёмную тему', () => {
   document.documentElement.removeAttribute('data-theme');
   localStorage.clear();
   runBootstrap();

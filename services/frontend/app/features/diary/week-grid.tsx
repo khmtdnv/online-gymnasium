@@ -23,7 +23,7 @@ export function WeekGrid({ week }: { week: DiaryWeek }) {
   );
 }
 
-/** День недели блоком: заголовок с датой и строки уроков (макет diary.html). */
+/** День недели блоком: заголовок с датой и строки уроков. */
 function DayBlock({
   date,
   weekday,

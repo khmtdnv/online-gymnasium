@@ -5,7 +5,7 @@ import { LoginForm } from '../features/auth/login-form';
 import { useSession } from '../features/auth/session-context';
 
 /** Вход «Графит»: слева тихая презентация портала, справа форма и демо-доступ.
- * Макет: design/ink-redesign/login.html. */
+ */
 export default function Login() {
   const { state, session } = useSession();
   if (state.status === 'authenticated') return <Navigate to="/" replace />;

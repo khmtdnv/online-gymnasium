@@ -14,7 +14,7 @@ import { schoolDay } from '../features/schedule/school-dates';
 import { useFeatures } from '../lib/api/context';
 import type { CurrentUser } from '../lib/api/contracts';
 
-/** Экран администратора: макета в архиве нет — действующий вид в общем стиле. */
+/** Экран администратора: действующий вид в общем стиле. */
 export function HomeContent({ user }: { user: CurrentUser }) {
   const adminName = [user.first_name, user.last_name].filter(Boolean).join(' ');
   const cards = [
@@ -70,7 +70,7 @@ export function HomeContent({ user }: { user: CurrentUser }) {
 }
 
 /**
- * Экран родителя по макету p01: выбор ребёнка, оплата и уведомления.
+ * Экран родителя: выбор ребёнка, оплата и уведомления.
  * Куратор, справки, расписание и ДЗ ребёнка опущены — для них нет контракта API.
  */
 function ParentDay() {

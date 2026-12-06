@@ -1,5 +1,4 @@
 import { Link, Outlet } from 'react-router';
-import { AsyncState } from '../components/async-state';
 import { useSession } from '../features/auth/session-context';
 
 /** Экран «нет прав» в едином шаблоне состояний; доступ проверяет сервер. */

@@ -298,7 +298,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
 })))();
-/** Урок идёт сейчас — отметка «Сейчас» из макета «Графита» (только вёрстка). */
+/** Урок идёт сейчас — отметка «Сейчас» (только вёрстка). */
 function isLive(lesson) {
 	const now = Date.now();
 	return Date.parse(lesson.starts_at) <= now && now < Date.parse(lesson.ends_at);
@@ -5871,7 +5871,7 @@ function WeeklySchedule({ weekStart, days, periods, onWeekChange, timezone, load
 		]
 	});
 }
-/** Короткая подпись даты недели в типографике «Графита»: 30.11. */
+/** Короткая подпись даты недели: 30.11. */
 function shortWeekDay(day) {
 	return `${day.slice(8, 10)}.${day.slice(5, 7)}`;
 }

@@ -1,6 +1,6 @@
 # Legacy-уроки и `effective_from` (техническая документация)
 
-* Перенесено из устаревшей дизайн-спецификации Stitch-переноса (удалена при чистке проекта).
+* Перенесено из устаревшей дизайн-спецификации переноса (удалена при чистке проекта).
 * Статус решения: реализовано — `services/schedule/src/schedule_service/domain/school_periods.py` (`EFFECTIVE_FROM`), `tools/remap_offgrid_lessons.py`, `tools/seed_legacy_offgrid_lessons.py`.
 
 ## Legacy-уроки и `effective_from` (решение принято)

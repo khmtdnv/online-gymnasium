@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { LessonCardData } from './my-schedule-api';
 import { schoolTime } from './school-dates';
 
-/** Урок идёт сейчас — отметка «Сейчас» из макета «Графита» (только вёрстка). */
+/** Урок идёт сейчас — отметка «Сейчас» (только вёрстка). */
 function isLive(lesson: { starts_at: string; ends_at: string }) {
   const now = Date.now();
   return Date.parse(lesson.starts_at) <= now && now < Date.parse(lesson.ends_at);

@@ -10,7 +10,7 @@ import { utcDateTime } from '../features/schedule/utc';
 import { useFeatures } from '../lib/api/context';
 import { ApiError, explainError } from '../lib/api/errors';
 
-/** Подписи семи статусов оплаты — таблица «Статусы оплаты» docs/designs/stitch-migration.md. */
+/** Подписи семи статусов оплаты — таблица «Статусы оплаты». */
 export const labels = {
   creating: 'Создаём платёж',
   pending: 'Ожидает оплаты',

@@ -34,7 +34,7 @@ function failureText(error: unknown, demo: boolean): string {
 }
 
 /** Форма входа «Графит»: поля с подписями-метками, демо-доступ кнопками-строками.
- * Макет: design/ink-redesign/login.html. */
+ */
 export function LoginForm({
   onLogin,
 }: {

@@ -1,8 +1,8 @@
-/* «Графит» — стили экранов: schedule (макет design/ink-redesign/schedule.html).
+/* «Графит» — стили экранов: schedule.
    Недельный лист: строки — дни, столбцы — периоды сетки. Ориентация строк
    зафиксирована контрактами tests/weekly-schedule.test.tsx и
    tests/e2e/weekly-schedule.spec.ts (.week-sheet-row = день), поэтому столбец
-   «сегодня» из макета перенесён в подсветку строки-дня. Общие примитивы
+   «сегодня» перенесён в подсветку строки-дня. Общие примитивы
    (.label/.num, table.grid, кнопки) — в grafite.css; здесь только
    специфичное для расписания. */
 
@@ -163,7 +163,7 @@ table.week td {
   border-left: 0;
 }
 
-/* Первый столбец — день урока: типографика .period из макета. */
+/* Первый столбец — день урока: типографика .period. */
 table.week td.period strong {
   display: block;
   font-family: var(--font-sans);
@@ -429,7 +429,7 @@ table.week td.week-sheet-offgrid-label strong {
   }
 }
 @media (max-width: 620px) {
-  /* Паттерн из макета: горизонтальная прокрутка сетки, первый столбец
+  /* Паттерн: горизонтальная прокрутка сетки, первый столбец
      прилипает к левому краю. */
   .week-scroll {
     margin: 24px -16px 0;

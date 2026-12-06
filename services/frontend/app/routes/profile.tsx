@@ -4,7 +4,7 @@ import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
 
 /**
- * Профиль по макету profile.html (ink-redesign): «Личный кабинет», строки-поля
+ * Профиль: «Личный кабинет», строки-поля
  * учётной записи со свёрнутым ID и выход из сессии. Логика выхода прежняя.
  */
 export default function Profile() {

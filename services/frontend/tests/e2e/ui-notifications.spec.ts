@@ -36,7 +36,7 @@ test('личные уведомления: панель и страница по
   await expect(page.getByRole('heading', { level: 1, name: 'Уведомления' })).toBeVisible();
   await expect(page.getByText('Непрочитанных: 1', { exact: true })).toBeVisible();
 
-  // Панель из шапки: заголовок, бейдж, вкладки и действия по макету g02.
+  // Панель из шапки: заголовок, бейдж, вкладки и действия.
   await page.getByRole('button', { name: 'Уведомления: непрочитанных 1' }).click();
   const popup = page.getByRole('dialog', { name: 'Уведомления' });
   await expect(popup).toBeVisible();

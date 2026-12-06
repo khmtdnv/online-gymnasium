@@ -1,5 +1,4 @@
 /* «Графит» — экраны ДЗ ученика: список (homework) и карточка (homework-detail).
-   Макеты: design/ink-redesign/homework.html, homework-detail.html.
    Общие примитивы (page-head, tabs, sec, chip, label, кнопки, поля)
    живут в grafite.css — здесь только специфика этих двух экранов. */
 
@@ -477,7 +476,7 @@
   margin: 0 0 14px;
   font-size: 14px;
 }
-/* Возврат преподавателя: янтарная линия слева, как в макете. */
+/* Возврат преподавателя: янтарная линия слева. */
 .hw-comment {
   box-shadow: inset 2px 0 0 var(--accent);
   padding: 2px 0 2px 18px;
