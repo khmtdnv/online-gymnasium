@@ -179,7 +179,7 @@ function Diary({ child, weekStart }) {
         </div>
         {entries.length ? (
           <>
-            <table className="p-table p-diary-table">
+            <div className="v11-scroll" role="region" aria-label="Записи дневника" tabIndex={0}><table className="p-table p-diary-table">
               <caption className="sr-only">Записи дневника за {week.title}</caption>
               <thead><tr><th scope="col">День</th><th scope="col">Предмет и тема</th><th scope="col">Оценка</th><th scope="col"><span className="p-attend-long">Посещаемость</span><span className="p-attend-short" aria-hidden="true">Явка</span></th></tr></thead>
               <tbody>
@@ -192,7 +192,7 @@ function Diary({ child, weekStart }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
             <div className="p-table-footer"><span>Средний балл за неделю <strong>{grades.length ? score(grades.reduce((sum, grade) => sum + grade, 0) / grades.length) : '—'}</strong></span><span>Посещено уроков <strong>{present} из {entries.length}</strong></span></div>
           </>
         ) : <Empty icon={BookOpen} title="За эту неделю записей нет" detail="Выберите другую неделю, чтобы посмотреть оценки и посещаемость." />}
@@ -230,7 +230,7 @@ function Progress({ child }) {
           <div className="p-score"><span>{compared.label} / {compared.year}</span><strong data-testid="parent-comparison-average">{score(baseline)}</strong><small>{compared.date}</small></div>
           <div className="p-score p-score--difference"><span>Разница</span><Change value={delta(active, baseline)} /><small>в баллах</small></div>
         </div>
-        <table className="p-table p-progress-table">
+        <div className="v11-scroll" role="region" aria-label="Средние баллы по предметам" tabIndex={0}><table className="p-table p-progress-table">
           <caption className="sr-only">Средние баллы по предметам</caption>
           <thead><tr><th scope="col">Предмет</th><th scope="col">{current.label}</th><th scope="col">{compared.label}</th><th scope="col">Разница</th></tr></thead>
           <tbody>
@@ -240,7 +240,7 @@ function Progress({ child }) {
               return <tr key={name}><th scope="row">{name}</th><td><div className="p-meter"><span className="p-meter-bar" aria-hidden="true"><i style={{ width: `${now * 20}%` }} /></span><strong>{score(now)}</strong></div></td><td>{score(previous)}</td><td><Change value={delta(now, previous)} /></td></tr>;
             })}
           </tbody>
-        </table>
+        </table></div>
         <p className="p-footnote">Во II четверти показаны текущие средние, а не итоговые оценки. Общий балл — среднее баллов по предметам.</p>
       </section>
     </div>

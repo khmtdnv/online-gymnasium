@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { CalendarDays, ClipboardCheck, LayoutGrid, NotebookPen } from 'lucide-react';
-import { ASSIGNMENTS, INITIAL_ENTRIES, INITIAL_RESULTS, REVIEWS, TEACHER, byLesson, stamp } from './data.js';
-import { AssignmentList, Home, Lesson, Schedule } from './lessons.jsx';
+import { ASSIGNMENTS, INITIAL_ENTRIES, INITIAL_RESULTS, REVIEWS, ROSTER, TEACHER, byLesson, date, stamp } from './data.js';
+import { AssignmentList, AttendanceForm, Home, Schedule } from './lessons.jsx';
+import { Room } from '../classroom/Room.jsx';
 import { Grades, Journal, Roster } from './records.jsx';
 import { Queue, Review, ReviewHistory, pendingReviews } from './review.jsx';
 import { Action, Avatar, Empty, PageHeader, SectionTabs, route } from './ui.jsx';
@@ -74,7 +75,7 @@ export default function Teacher({ page = 'home', id, notify }) {
     case 'queue': view = <Queue results={results} drafts={drafts} />; break;
     case 'lesson': {
       const lesson = byLesson(id ?? 't1');
-      if (lesson) view = <Lesson key={lesson.id} lesson={lesson} entries={entries} saveEntries={saveEntries} assignments={assignments} createAssignment={createAssignment} />;
+      if (lesson) view = <Room key={lesson.id} kind="teacher" lesson={lesson} date={date(lesson.date)} outline={lesson.id==='t1'?['Читаем координаты вершины','Сдвигаем параболу','Проверяем нули функции']:[`Обсуждаем тему: ${lesson.title}`,'Решаем пример','Подводим итоги']} materials={lesson.id==='t1'?[{title:'Парабола: вершина и ось',kind:'Объяснение',body:'В формуле y = (x − h)² + k точка (h; k) — вершина, а x = h — ось симметрии. Найдите h и k на графике.',frame:0},{title:'Перенос графика',kind:'Разбор примера',body:'Сравните y = x² и y = (x − 1)² − 2. Сдвиньте исходную параболу на одну клетку вправо и на две вниз.',frame:1}]:[]} people={ROSTER[lesson.group]} assignmentsCount={assignments.filter(item=>item.lesson===lesson.id).length} renderJournal={()=> <AttendanceForm lesson={lesson} savedEntries={entries[lesson.id]} onSave={saveEntries}/>} renderAssignments={()=> <AssignmentList lesson={lesson} assignments={assignments} onCreate={createAssignment}/>}/>;
       break;
     }
     case 'review':
@@ -93,8 +94,8 @@ export default function Teacher({ page = 'home', id, notify }) {
   }
 
   return <div className="t-shell">
-    <TeacherNav page={page} pending={pendingReviews(results).length} />
-    <div className={`t-content${page === 'review' ? ' t-content-desk' : ''}`}>
+    {page!=='lesson'&&<TeacherNav page={page} pending={pendingReviews(results).length} />}
+    <div className={page==='lesson'?'t-classroom':`t-content${page === 'review' ? ' t-content-desk' : ''}`}>
       {view ?? <><PageHeader title="Раздел недоступен" /><Empty title="Запись не найдена">Здесь доступны только ваши уроки, задания и классы.</Empty><Action href={route('home')}>На рабочий день</Action></>}
     </div>
   </div>;

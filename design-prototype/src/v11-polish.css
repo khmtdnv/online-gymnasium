@@ -1,0 +1,45 @@
+/* Prototype-only controls and responsive fixes; the student home identity is unchanged. */
+.brand-controls .preview-gear{width:37px;height:37px;border:1px dashed #d1c2e6;background:transparent;color:#655476}
+.brand-controls .preview-gear:hover{background:#f3eafd;border-style:solid}
+.proto-student .role-student{padding-bottom:0}
+.st-with-flow-dock{display:flex;flex-direction:column;min-height:calc(100dvh - 72px);gap:clamp(20px,4vh,44px);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.st-with-flow-dock .st-dock{position:relative;inset:auto;transform:none;margin:0 auto;width:min(calc(100% - 24px),810px);flex:none}
+.st-dock-home .st-dock{margin-top:auto}
+.proto-student .toast-rail{bottom:max(15px,env(safe-area-inset-bottom))}
+.st-attachment{display:grid;min-width:0;gap:6px;max-width:100%}
+.st-file-picker{display:grid;position:relative;justify-self:start;max-width:100%;color:#573389;background:#f8f2ff;border:1px dashed #bcabe0;border-radius:11px}
+.st-file-picker:hover{background:#efe4ff;border-style:solid}
+.st-file-picker:focus-within{outline:2px solid #693bd8;outline-offset:3px}
+.st-file-picker input[type=file]{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.st-file-picker>span{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 13px;font-size:13px;pointer-events:none}
+.st-selected-file{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:4px 7px 4px 10px;background:#f7f3fa;border-radius:9px}
+.st-selected-file .ui-btn{min-height:32px;padding:4px 7px;font-size:12px;flex:none}
+.st-selected-file .st-file-name{min-width:0;overflow-wrap:anywhere;display:block}
+.v11-scroll{overflow-x:auto;max-width:100%;min-width:0;overscroll-behavior-inline:contain;scrollbar-color:#ad9acb #f0e9fa}
+.v11-scroll:focus-visible,.ad-table-scroll:focus-visible{outline-offset:-3px}
+.admin-demo .ad-table-scroll,.role-admin .ad-table-scroll{overscroll-behavior-inline:contain;scrollbar-color:#ad9acb #f0e9fa}
+.cr-teacher .cr-stage-shell{display:flex;flex-direction:column}
+.cr-teacher .cr-transport{order:-1;margin-bottom:10px}
+.role-teacher .cr-board-copy h2{font-size:clamp(29px,3.3vw,50px);line-height:1.05;font-weight:500;letter-spacing:-.045em;margin:6px 0 13px}
+.role-teacher .cr-tools button{font-size:11px;font-weight:800;color:#655378}
+.role-teacher .cr-tools button[aria-pressed=true]{color:#522997}
+.role-teacher .cr-dark-button{color:#f8f2ff}
+.role-teacher .cr-marker[aria-pressed=true]{color:#fff5cb}
+.role-teacher .cr-transport .ui-btn,.role-teacher .cr-status-line .ui-btn{font-size:12px;font-weight:800}
+.role-teacher .cr-preview .preview-trigger{font-size:11px;font-weight:800;color:#655476}
+@media (min-width:721px) and (max-height:850px){.classroom .cr-lesson-content{padding-block:23px}.classroom .cr-plot{max-height:214px}.classroom .cr-stage{min-height:385px}.classroom .cr-stage-shell.expanded .cr-plot{max-height:303px}}
+.cr-stage-shell.expanded .cr-stage{min-height:470px}
+.cr-stage-shell.expanded .cr-plot{max-height:355px}
+.cr-lesson-content{position:relative}
+.cr-lesson-content .cr-board-ink{position:absolute;inset:0;width:100%;height:100%;background:none;color:#fbedae;pointer-events:none}
+.cr-lesson-content .cr-board-ink.writable{pointer-events:auto}
+.cr-marker[aria-pressed=true]{color:#fff5cb;background:#a487553b;border-color:#f2d9948a}
+@media (max-width:720px){
+ .brand-controls .preview-gear{width:33px;height:33px}.st-with-flow-dock{min-height:calc(100dvh - 62px);gap:18px}.st-with-flow-dock .st-dock{width:calc(100% - 16px)}
+ .v11-scroll:is(.st-table-scroll)::before{content:'Прокрутите таблицу вправо →';display:block;position:sticky;left:0;padding:6px 9px;background:#f7f0ff;color:#5d467b;font-size:11px;font-weight:750}
+ .v11-scroll .p-diary-table{min-width:420px}.v11-scroll .p-progress-table{min-width:420px}
+ .role-teacher .v11-scroll .t-entry-table{min-width:460px}.role-teacher .v11-scroll .t-grades-table{min-width:415px}
+ .v11-scroll:has(.p-table,.t-table)::before{content:'Прокрутите таблицу вправо →';display:block;position:sticky;left:0;padding:6px 9px;background:#f7f0ff;color:#5d467b;font-size:11px;font-weight:750}
+ .role-teacher .cr-board-copy h2{font-size:clamp(21px,5.5vw,36px);margin:4px 0 6px}
+ .cr-stage-shell.expanded .cr-stage{min-height:390px}.cr-stage-shell.expanded .cr-lesson-content{grid-template-columns:1fr}.cr-stage-shell.expanded .cr-plot{max-height:213px}
+}

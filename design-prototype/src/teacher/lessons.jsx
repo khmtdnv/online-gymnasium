@@ -90,9 +90,9 @@ export function AttendanceForm({ lesson, savedEntries, onSave }) {
   }
   return <form className="t-entry-form" onSubmit={record}>
     <div className="t-entry-title"><h2>Посещаемость и оценки</h2><p>Обновите записи для учеников этого урока.</p></div>
-    <table className="t-table t-entry-table"><thead><tr><th scope="col">Ученик</th><th scope="col">Посещаемость</th><th scope="col">Оценка</th></tr></thead><tbody>
+    <div className="v11-scroll" role="region" aria-label="Таблица посещаемости" tabIndex={0}><table className="t-table t-entry-table"><thead><tr><th scope="col">Ученик</th><th scope="col">Посещаемость</th><th scope="col">Оценка</th></tr></thead><tbody>
       {pupils.map((name, index) => <tr key={name}><th scope="row"><span className="t-person"><Avatar name={name} /><span>{name}</span></span></th><td><select aria-label={`Посещаемость: ${name}`} value={entries[name]?.attendance || ''} data-testid={`teacher-attendance-${index}`} onChange={(event) => update(name, 'attendance', event.target.value)}><option value="">Не отмечено</option>{['present', 'absent', 'late'].map((key) => <option value={key} key={key}>{attendanceLabel(key)}</option>)}</select></td><td><select aria-label={`Оценка: ${name}`} data-testid={`teacher-lesson-grade-${index}`} value={entries[name]?.grade || ''} disabled={entries[name]?.attendance === 'absent'} onChange={(event) => update(name, 'grade', event.target.value)}>{GradeOptions}</select></td></tr>)}
-    </tbody></table>
+    </tbody></table></div>
     <footer className="t-ledger-foot"><Action type="submit" variant="primary" data-testid="teacher-save-entries"><Check size={17} />Сохранить записи</Action>{error ? <p role="alert" className="t-form-error">{error}</p> : saved ? <p role="status" className="t-saved">Записи сохранены</p> : null}</footer>
   </form>;
 }
