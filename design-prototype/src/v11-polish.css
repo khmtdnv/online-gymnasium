@@ -2,10 +2,12 @@
 .brand-controls .preview-gear{width:37px;height:37px;border:1px dashed #d1c2e6;background:transparent;color:#655476}
 .brand-controls .preview-gear:hover{background:#f3eafd;border-style:solid}
 .proto-student .role-student{padding-bottom:0}
-.st-with-flow-dock{display:flex;flex-direction:column;min-height:calc(100dvh - 72px);gap:clamp(20px,4vh,44px);padding-bottom:max(14px,env(safe-area-inset-bottom))}
-.st-with-flow-dock .st-dock{position:relative;inset:auto;transform:none;margin:0 auto;width:min(calc(100% - 24px),810px);flex:none}
-.st-dock-home .st-dock{margin-top:auto}
+/* Reserve the full dock plus breathing room, including on short pages. */
+html:has(.st-with-fixed-dock){--st-dock-offset:calc(14px + env(safe-area-inset-bottom, 0px));--st-dock-clearance:calc(90px + var(--st-dock-offset));scroll-padding-block-end:var(--st-dock-clearance)}
+.st-with-fixed-dock{min-height:calc(100dvh - 72px);padding-block-end:var(--st-dock-clearance)}
+.st-with-fixed-dock .st-dock{position:fixed;inset:auto auto var(--st-dock-offset) 50%;transform:translateX(-50%);width:min(calc(100% - 24px),810px)}
 .proto-student .toast-rail{bottom:max(15px,env(safe-area-inset-bottom))}
+.proto-student:has(.st-with-fixed-dock) .toast-rail{bottom:var(--st-dock-clearance)}
 .st-attachment{display:grid;min-width:0;gap:6px;max-width:100%}
 .st-file-picker{display:grid;position:relative;justify-self:start;max-width:100%;color:#573389;background:#f8f2ff;border:1px dashed #bcabe0;border-radius:11px}
 .st-file-picker:hover{background:#efe4ff;border-style:solid}
@@ -35,7 +37,8 @@
 .cr-lesson-content .cr-board-ink.writable{pointer-events:auto}
 .cr-marker[aria-pressed=true]{color:#fff5cb;background:#a487553b;border-color:#f2d9948a}
 @media (max-width:720px){
- .brand-controls .preview-gear{width:33px;height:33px}.st-with-flow-dock{min-height:calc(100dvh - 62px);gap:18px}.st-with-flow-dock .st-dock{width:calc(100% - 16px)}
+ .brand-controls .preview-gear{width:33px;height:33px}.st-with-fixed-dock .st-dock{width:calc(100% - 16px)}
+ html:has(.st-with-fixed-dock){--st-dock-offset:calc(8px + env(safe-area-inset-bottom, 0px));--st-dock-clearance:calc(68px + var(--st-dock-offset))}
  .v11-scroll:is(.st-table-scroll)::before{content:'Прокрутите таблицу вправо →';display:block;position:sticky;left:0;padding:6px 9px;background:#f7f0ff;color:#5d467b;font-size:11px;font-weight:750}
  .v11-scroll .p-diary-table{min-width:420px}.v11-scroll .p-progress-table{min-width:420px}
  .role-teacher .v11-scroll .t-entry-table{min-width:460px}.role-teacher .v11-scroll .t-grades-table{min-width:415px}
