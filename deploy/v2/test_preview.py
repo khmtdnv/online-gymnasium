@@ -1,9 +1,11 @@
 """Local boundary tests; never require a server, credentials or Docker mutation."""
 from copy import deepcopy
 from pathlib import Path
+import importlib
 import shutil
 import subprocess as sp
 import tempfile
+import types
 import unittest
 import json
 from urllib.parse import urlsplit
@@ -164,6 +166,48 @@ class PreviewContract(unittest.TestCase):
                         source = volume.split(':')[0]
                         self.assertTrue(source.startswith('.') or source.startswith('/'),
                                         f'{name} has implicit volume {source}')
+    def test_seed_driver_credentials_and_api_patch(self):
+        seed = importlib.import_module('seed-preview')
+        with tempfile.TemporaryDirectory() as root:
+            private = Path(root) / 'private'
+            private.mkdir()
+            (private / 'gateway.env').write_text(
+                '# comment\nBACKOFFICE_SERVICE_TOKEN=gtok\n'
+                f'PUBLIC_ORIGIN=http://127.0.0.1:{seed.PORT}\n'
+                'SCHEDULE_SERVICE_TOKEN=stok\n')
+            (private / 'journal.env').write_text('BACKOFFICE_SERVICE_TOKEN=jtok\n')
+            values = seed.env_values(private / 'gateway.env')
+            self.assertEqual(values['SCHEDULE_SERVICE_TOKEN'], 'stok')
+            admin = private / 'preview-admin.env'
+            seed.ADMIN_FILE = admin
+            seed.store_admin_password('pw-one')
+            seed.store_admin_password  # second call must fail on O_EXCL
+            with self.assertRaises(OSError):
+                seed.store_admin_password('pw-two')
+            self.assertEqual(admin.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(seed.env_values(admin)['DJANGO_SUPERUSER_PASSWORD'], 'pw-one')
+            # API patch wires the loopback origin and internal tokens.
+            seed.CONFIG = private
+            holder = types.SimpleNamespace(
+                Api=lambda base, headers: (base, headers),
+                ips={'gateway-api': '10.9.0.11', 'journal-api': '10.9.0.12', 'schedule-api': '10.9.0.13'})
+            original_ip = seed.container_ip
+            seed.container_ip = lambda service: holder.ips[service]
+            try:
+                gateway, journal, schedule, public = seed.patched_load_apis(holder)()
+            finally:
+                seed.container_ip = original_ip
+            self.assertEqual(gateway, ('http://10.9.0.11:8000', {'X-Backoffice-Service-Token': 'gtok'}))
+            self.assertEqual(journal, ('http://10.9.0.12:8000',
+                                       {'Authorization': 'Bearer jtok', 'X-Actor-ID': '1'}))
+            self.assertEqual(schedule, ('http://10.9.0.13:8000', {'Authorization': 'Bearer stok'}))
+            self.assertEqual(public, (f'http://127.0.0.1:{seed.PORT}',
+                                      {'Origin': f'http://127.0.0.1:{seed.PORT}'}))
+            # A non-loopback gateway origin must be refused, not silently used.
+            (private / 'gateway.env').write_text('BACKOFFICE_SERVICE_TOKEN=gtok\n'
+                                                 'PUBLIC_ORIGIN=https://online-education.fun\n')
+            with self.assertRaises(RuntimeError):
+                seed.patched_load_apis(holder)()
 
 
 if __name__ == '__main__':
