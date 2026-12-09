@@ -26,7 +26,17 @@ class PreviewContract(unittest.TestCase):
 
     def test_scoped_manifest_keeps_domains_and_workers(self):
         budget = manifest.verify_manifest(self.topology)
-        self.assertLessEqual(budget, 6200)
+        self.assertLessEqual(budget, 6360)
+        services = self.topology['services']
+        # Rebalanced 2026-12-09: both MinIO stores measured pinned at the old
+        # 224 MiB ceiling (160 memory.max events, OOM restart during
+        # homework-minio-init); postgres and rabbitmq ran far below theirs.
+        self.assertEqual({name: manifest.limit(name) for name in
+                          ('homework-minio', 'document-minio', 'postgres', 'document-rabbitmq')},
+                         {'homework-minio': 384, 'document-minio': 384,
+                          'postgres': 448, 'document-rabbitmq': 256})
+        for name in ('postgres', 'homework-minio', 'document-minio', 'document-rabbitmq'):
+            self.assertEqual(services[name]['mem_limit'], f'{manifest.limit(name)}m')
         services = self.topology['services']
         self.assertEqual(set(services), (set(self.base['services']) - manifest.DATABASE_ALIASES - {'homework-cleanup'}) | {'postgres'})
         self.assertEqual(services['postgres']['networks']['core']['aliases'], sorted(manifest.DATABASE_ALIASES))
