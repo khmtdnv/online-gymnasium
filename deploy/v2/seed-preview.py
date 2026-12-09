@@ -123,6 +123,30 @@ def load_demo_tool():
     return module
 
 
+def patched_compose_run(module):
+    """Scope the demo tool's bare ``docker compose`` calls to the V2 project.
+
+    ``create_demo_data.py`` shells out to ``docker compose exec schedule-api``
+    without project flags — correct for the legacy/dev stack whose project the
+    tool was written against, but on this host compose would then look for the
+    default project (different name, different files) and fail. Calls that
+    already carry explicit scoping flags (the seed driver's own) pass through.
+    """
+    real_run = module.subprocess.run
+
+    def scoped_run(args, *rest, **kwargs):
+        if (isinstance(args, list) and len(args) > 2
+                and args[0] == 'docker' and args[1] == 'compose'
+                and '--project-name' not in args[2:]):
+            flags = ['--project-name', PROJECT, '--project-directory', str(ROOT),
+                     '-f', str(CONFIG / 'compose.json')]
+            args = ['docker', 'compose', *flags, *args[2:]]
+        return real_run(args, *rest, **kwargs)
+
+    module.subprocess.run = scoped_run
+    return real_run
+
+
 def patched_load_apis(module):
     def load_apis():
         gateway_env = env_values(CONFIG / 'gateway.env')
@@ -153,8 +177,12 @@ def main():
     ensure_superuser()
     module = load_demo_tool()
     module.load_apis = patched_load_apis(module)
-    sys.argv = [TOOL.name, '--apply']
-    module.main()
+    real_run = patched_compose_run(module)
+    try:
+        sys.argv = [TOOL.name, '--apply']
+        module.main()
+    finally:
+        module.subprocess.run = real_run
     print('V2_DEMO_SEEDED')
 
 

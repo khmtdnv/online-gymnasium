@@ -186,6 +186,39 @@ class PreviewContract(unittest.TestCase):
                         source = volume.split(':')[0]
                         self.assertTrue(source.startswith('.') or source.startswith('/'),
                                         f'{name} has implicit volume {source}')
+    def test_demo_tool_compose_calls_are_scoped(self):
+        seed = importlib.import_module('seed-preview')
+        captured = []
+
+        def fake_run(args, *rest, **kwargs):
+            captured.append(list(args))
+            return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+
+        holder = types.SimpleNamespace(
+            subprocess=types.SimpleNamespace(run=fake_run))
+        seed.patched_compose_run(holder)
+        # The demo tool calls bare `docker compose exec ...` with cwd=ROOT:
+        # the patch must scope it to the V2 project before it runs.
+        holder.subprocess.run(['docker', 'compose', 'exec', '-T',
+                               'schedule-api', '/app/.venv/bin/python', '-m',
+                               'schedule_service.set_subject_names'])
+        expected_prefix = ['docker', 'compose', '--project-name', seed.PROJECT,
+                           '--project-directory', str(seed.ROOT),
+                           '-f', str(seed.CONFIG / 'compose.json')]
+        self.assertEqual(captured[0][:len(expected_prefix)], expected_prefix)
+        self.assertEqual(captured[0][len(expected_prefix):],
+                         ['exec', '-T', 'schedule-api',
+                          '/app/.venv/bin/python', '-m',
+                          'schedule_service.set_subject_names'])
+        # Driver-shaped calls that already carry scoping flags pass through.
+        already = ['docker', 'compose', '--project-name', seed.PROJECT,
+                   '--project-directory', str(seed.ROOT), '-f', 'x', 'ps', '-q']
+        holder.subprocess.run(list(already))
+        self.assertEqual(captured[1], already)
+        # Non-compose commands are untouched.
+        holder.subprocess.run(['curl', '-fsS', 'http://127.0.0.1/'])
+        self.assertEqual(captured[2], ['curl', '-fsS', 'http://127.0.0.1/'])
+
     def test_seed_driver_credentials_and_api_patch(self):
         seed = importlib.import_module('seed-preview')
         with tempfile.TemporaryDirectory() as root:
