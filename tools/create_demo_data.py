@@ -1073,7 +1073,11 @@ def main() -> None:
             login(public, f"student{grade:02}.{index}@demo.og.test")
             for index in range(1, 6)
         ]
-        prepare_answers(teacher, students, homework, created)
+        # В маленькой школе автор всех сценариев — единственный учитель класса
+        # (сигнатура session_of ждёт фабрику по индексу, как в --large).
+        prepare_answers(
+            lambda _scenario, teacher=teacher: teacher, students, homework, created
+        )
         # Отмена только нового собственного примера, не ручных изменений пользователя.
         if created[6] and lessons[8]["status"] == "planned":
             schedule.request(
