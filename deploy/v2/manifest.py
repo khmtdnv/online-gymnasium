@@ -15,8 +15,14 @@ APP_DATABASES = {
 }
 DATABASE_ALIASES = {f'{name}-postgres' for name in APP_DATABASES}
 STORES = {
-    'postgres': 448, 'schedule-kafka': 768, 'schedule-redis': 96,
-    'analytics-clickhouse': 608, 'document-rabbitmq': 256,
+    # Rebalanced 2026-12-10 from cgroup measurements: gateway-api was
+    # cgroup-OOM-killed (uvicorn, 137 MiB) on its first user creation —
+    # bcrypt + insert pushed it past the old 136 MiB API cap while stores
+    # had large unused headroom (kafka 463/768, clickhouse 149/608,
+    # redis 23/96, rabbitmq 86/256). MinIO caps stay at the 2026-12-09
+    # values because they genuinely saturated 224 during init.
+    'postgres': 448, 'schedule-kafka': 576, 'schedule-redis': 64,
+    'analytics-clickhouse': 512, 'document-rabbitmq': 224,
     'homework-minio': 384, 'document-minio': 384,
 }
 JOBS = (
@@ -57,9 +63,12 @@ def limit(name):
     if name in STORES:
         return STORES[name]
     if name == 'backoffice-api':
-        return 192
+        return 240
     if name in APIS:
-        return 136
+        # FastAPI services idled at 96-121 MiB; the first write path
+        # (bcrypt + DB insert) added ~27 MiB and killed gateway at 137.
+        # 168 leaves 2x the observed spike above the largest idle usage.
+        return 168
     if name == 'document-worker':
         return 224
     if name in WORKERS:
@@ -170,11 +179,13 @@ def verify_manifest(manifest):
     peak = sum(map(limit, set(STORES) | RUNTIME)) + max(map(limit, JOBS))
     # VPS totals ~7.75 GiB RAM; ~1.25 GiB goes to the OS, so caps may sum to at
     # most 6360 MiB (94% of the remainder) before the runtime availability checks
-    # in run-preview.py become the live guard. Measured 2026-12-09 (cgroup
-    # memory.current): postgres 185/544, kafka 463/768, redis 23/96, clickhouse
-    # 149/608, rabbitmq 86/320, minio 219/224 with 160 memory.max events and an
-    # OOM restart during homework-minio-init. The rebalance moves headroom to the
-    # two saturated MinIO stores and takes it from stores measured far below cap.
+    # in run-preview.py become the live guard. 2026-12-10 rebalance after the
+    # gateway cgroup OOM kill on first user creation (bcrypt + insert reached
+    # 137 MiB against a 136 MiB API cap): API caps 136 -> 168 (FastAPI idled at
+    # 96-121), backoffice 192 -> 240; paid for by kafka 768 -> 576 (measured
+    # 463), clickhouse 608 -> 512 (149), redis 96 -> 64 (23), rabbitmq 256 ->
+    # 224 (86). MinIO stays at the 2026-12-09 rebalance (384, genuinely
+    # saturated at 224 during init). Peak caps-sum is 6312.
     if peak > 6360:
         raise ValueError(f'VPS memory budget exceeded: {peak} MiB')
     return peak

@@ -27,15 +27,25 @@ class PreviewContract(unittest.TestCase):
     def test_scoped_manifest_keeps_domains_and_workers(self):
         budget = manifest.verify_manifest(self.topology)
         self.assertLessEqual(budget, 6360)
+        self.assertEqual(budget, 6312)
         services = self.topology['services']
-        # Rebalanced 2026-12-09: both MinIO stores measured pinned at the old
-        # 224 MiB ceiling (160 memory.max events, OOM restart during
-        # homework-minio-init); postgres and rabbitmq ran far below theirs.
+        # 2026-12-09: both MinIO stores measured pinned at the old 224 MiB
+        # ceiling (160 memory.max events, OOM restart during init).
+        # 2026-12-10: gateway was cgroup-OOM-killed at 137 MiB on first user
+        # creation, so API caps rose 136 -> 168 / backoffice 192 -> 240 paid
+        # for by kafka/clickhouse/redis/rabbitmq headroom.
         self.assertEqual({name: manifest.limit(name) for name in
-                          ('homework-minio', 'document-minio', 'postgres', 'document-rabbitmq')},
+                          ('homework-minio', 'document-minio', 'postgres', 'document-rabbitmq',
+                           'schedule-kafka', 'schedule-redis', 'analytics-clickhouse',
+                           'gateway-api', 'backoffice-api')},
                          {'homework-minio': 384, 'document-minio': 384,
-                          'postgres': 448, 'document-rabbitmq': 256})
-        for name in ('postgres', 'homework-minio', 'document-minio', 'document-rabbitmq'):
+                          'postgres': 448, 'document-rabbitmq': 224,
+                          'schedule-kafka': 576, 'schedule-redis': 64,
+                          'analytics-clickhouse': 512,
+                          'gateway-api': 168, 'backoffice-api': 240})
+        for name in ('postgres', 'homework-minio', 'document-minio', 'document-rabbitmq',
+                     'schedule-kafka', 'schedule-redis', 'analytics-clickhouse',
+                     'gateway-api', 'backoffice-api'):
             self.assertEqual(services[name]['mem_limit'], f'{manifest.limit(name)}m')
         services = self.topology['services']
         self.assertEqual(set(services), (set(self.base['services']) - manifest.DATABASE_ALIASES - {'homework-cleanup'}) | {'postgres'})
