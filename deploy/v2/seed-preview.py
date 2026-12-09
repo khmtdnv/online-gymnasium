@@ -41,10 +41,10 @@ def command(*args, timeout=120, env=None):
     return p.stdout.strip()
 
 
-def compose(*args, timeout=120):
+def compose(*args, timeout=120, env=None):
     return command('docker', 'compose', '--project-name', PROJECT,
                    '--project-directory', str(ROOT), '-f', str(CONFIG / 'compose.json'), *args,
-                   timeout=timeout)
+                   timeout=timeout, env=env)
 
 
 def env_values(path):
