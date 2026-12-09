@@ -153,7 +153,10 @@ def start(manifest):
         print(f'V2_JOB_OK {job}', flush=True)
     for group in (APIS | {'frontend'}, WORKERS, {'web'}):
         resources(min_ram=1250)
-        compose('up','-d','--no-deps','--no-build','--wait','--wait-timeout','140',*sorted(group),timeout=190)
+        # The subprocess cap must cover container creation for the whole group
+        # (a 15-worker group took >190 s on the loaded VPS), not just the
+        # --wait health window; compose still returns as soon as it can.
+        compose('up','-d','--no-deps','--no-build','--wait','--wait-timeout','140',*sorted(group),timeout=600)
     time.sleep(2)
     verify_runtime(manifest)
 
