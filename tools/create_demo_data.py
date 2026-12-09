@@ -498,7 +498,11 @@ def ensure_lessons(
             }
         )
         own.extend(teacher.request("GET", "/api/v1/lessons?" + query))
-    scenario_subjects = (1, 1001, 2, 1003)
+    # Домашние задания со сроком-уроком требуют совпадения предмета у уроков
+    # выдачи и срока (application/homework.py валидирует subject_id), поэтому
+    # демо-цикл чередует два поименованных предмета: каждая пара уроков
+    # (i, i+2) и (i, i+6) гарантированно одного предмета.
+    scenario_subjects = (1, 2)
     result = []
     for index, day in enumerate(days):
         subject = scenario_subjects[index % len(scenario_subjects)]
