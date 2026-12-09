@@ -78,7 +78,7 @@ def ensure_superuser():
     exists = compose('exec', '-T', 'backoffice-api', 'poetry', 'run', 'python',
                      'manage.py', 'shell', '-c',
                      "from django.contrib.auth import get_user_model as u; "
-                     f"print(u().filter(username='{ADMIN_USER}').count())")
+                     f"print(u().objects.filter(username='{ADMIN_USER}').count())")
     if int(exists) > 0:
         print('V2_SUPERUSER_RETAINED')
         return
