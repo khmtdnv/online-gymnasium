@@ -113,6 +113,9 @@ def container_ip(service):
 
 
 def load_demo_tool():
+    # The tool imports its own siblings (demo_year_plan, demo_curriculum);
+    # running it as a script would put tools/ on sys.path, so do the same.
+    sys.path.insert(0, str(TOOL.parent))
     spec = importlib.util.spec_from_file_location('create_demo_data', TOOL)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
