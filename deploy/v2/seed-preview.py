@@ -79,7 +79,9 @@ def ensure_superuser():
                      'manage.py', 'shell', '-c',
                      "from django.contrib.auth import get_user_model as u; "
                      f"print(u().objects.filter(username='{ADMIN_USER}').count())")
-    if int(exists) > 0:
+    # The plain Django shell prints an auto-import notice line before the
+    # command's own output; the count is the last line.
+    if int(exists.strip().splitlines()[-1]) > 0:
         print('V2_SUPERUSER_RETAINED')
         return
     password = read_admin_password() or secrets.token_urlsafe(24)
