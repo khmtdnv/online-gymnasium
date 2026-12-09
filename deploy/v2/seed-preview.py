@@ -162,6 +162,10 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as error:  # demo tool raises its own DemoError subclass
-        print(f'V2_SEED_FAILED: {"command timed out" if isinstance(error, sp.TimeoutExpired) else error}',
+        detail = str(error)
+        cause = error.__cause__ or error.__context__
+        if cause is not None:
+            detail = f'{detail}; cause: {cause!r}'
+        print(f'V2_SEED_FAILED: {"command timed out" if isinstance(error, sp.TimeoutExpired) else detail}',
               file=sys.stderr)
         sys.exit(1)
