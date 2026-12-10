@@ -134,7 +134,7 @@ class Api:
 
 
 def build_accounts() -> list[dict]:
-    """Описывает 79 учёток с отдельными демо-email и обязательными именами."""
+    """Описывает 80 учёток с отдельными демо-email и обязательными именами."""
     result = []
     surnames = (
         "Иванов",
@@ -181,6 +181,13 @@ def build_accounts() -> list[dict]:
             )
     result.extend(
         [
+            {
+                "email": "admin01@demo.og.test",
+                "role": "admin",
+                "first_name": "Мария",
+                "last_name": "Администраторова",
+                "middle_name": "Петровна",
+            },
             {
                 "email": "teacher.outside@demo.og.test",
                 "role": "teacher",
