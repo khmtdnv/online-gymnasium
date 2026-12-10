@@ -5,12 +5,8 @@ import { useFeatures } from '../lib/api/context';
 import { displayHomeworkDescription } from '../features/homework/display-description';
 import { HomeworkFiles } from '../features/homework/homework-files';
 import { explainError } from '../lib/api/errors';
-import {
-  formatSchoolDay,
-  schoolDay,
-  schoolDatetime,
-  schoolTime,
-} from '../features/schedule/school-dates';
+import { LessonOverview } from '../features/schedule/lesson-overview';
+import { schoolDatetime } from '../features/schedule/school-dates';
 import { Alert } from '../components/ui/alert';
 
 export default function StudentLessonPage() {
@@ -25,32 +21,23 @@ export default function StudentLessonPage() {
   if (!valid) return <Alert tone="error">Некорректный номер урока.</Alert>;
   const lesson = query.data?.lesson;
   return (
-    <div className="tlesson">
+    <div className="tlesson og-room">
       <div className="lesson-top">
         <Link className="link-acc" to="/schedule">
           ← Моё расписание
         </Link>
         <div className="lesson-top-actions">
-          <Link className="button button-ghost" to={`/pen/lessons/${id}`}>
-            Умная ручка
-          </Link>
+          {lesson?.status === 'planned' && (
+            <Link className="button button-ghost" to={`/pen/lessons/${id}`}>
+              Умная ручка
+            </Link>
+          )}
           <Button variant="ghost" disabled={query.isFetching} onClick={() => void query.refetch()}>
             Обновить
           </Button>
         </div>
       </div>
-      <header className="page-head">
-        <div>
-          <span className="label page-kicker">
-            {lesson
-              ? `${schoolTime(lesson.starts_at)}–${schoolTime(lesson.ends_at)} · ${formatSchoolDay(schoolDay(new Date(lesson.starts_at)), { weekday: 'long', day: 'numeric', month: 'long' })}`
-              : 'Информация об уроке'}
-          </span>
-          <h1 className="page-title">{lesson?.subject_name ?? 'Урок и домашние задания'}</h1>
-          {lesson && <span className="chip">{lesson.class_name}</span>}
-          {lesson?.status === 'canceled' && <span className="chip rchip">Урок отменён</span>}
-        </div>
-      </header>
+      {lesson && <LessonOverview lesson={lesson} role="student" />}
       {query.isPending && <p role="status">Загружаем урок…</p>}
       {query.isError && <Alert tone="error">{explainError(query.error)}</Alert>}
       {query.data && (
@@ -67,7 +54,9 @@ export default function StudentLessonPage() {
               )}
               {query.data.homework_for_lesson.map((task) => (
                 <article className="tlesson-task" key={task.id}>
-                  <p className="tlesson-task-text">{displayHomeworkDescription(task.description)}</p>
+                  <p className="tlesson-task-text">
+                    {displayHomeworkDescription(task.description)}
+                  </p>
                   <span className="tlesson-due">
                     {task.final_due_datetime
                       ? `Сдать до ${schoolDatetime(task.final_due_datetime)}`
@@ -89,30 +78,14 @@ export default function StudentLessonPage() {
           </div>
           <aside className="tlesson-side" aria-label="Об уроке">
             <div className="s-block">
-              <span className="label">Урок</span>
-              <b>{lesson?.subject_name}</b>
-              <small>
-                {lesson
-                  ? `${schoolTime(lesson.starts_at)}–${schoolTime(lesson.ends_at)} · ${lesson.class_name}`
-                  : ''}
-              </small>
-            </div>
-            <div className="s-block">
-              <span className="label">Дата</span>
-              <b>
-                {lesson
-                  ? formatSchoolDay(schoolDay(new Date(lesson.starts_at)), {
-                      weekday: 'long',
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })
-                  : ''}
-              </b>
-            </div>
-            <div className="s-block">
-              <span className="label">Преподаватель</span>
-              <b>{lesson?.teacher_name}</b>
+              <b>Тетрадь урока</b>
+              {lesson?.status === 'planned' ? (
+                <small>
+                  Пишите мышью, пальцем или стилусом. Штрихи сохраняются в листе этого урока.
+                </small>
+              ) : (
+                <small>Для отменённого урока тетрадь недоступна.</small>
+              )}
             </div>
             <Link className="link-acc" to="/homework">
               Все домашние задания →

@@ -2,6 +2,7 @@ import { useMemo, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { usePen, type PenConnectionStatus } from './use-pen';
+import '../schedule/lesson-workspace.css';
 
 /** SVG — только холст симулятора; сами точки нормализованы и хранятся на сервере. */
 const CONNECTION_LABELS: Record<PenConnectionStatus, string> = {
@@ -72,7 +73,7 @@ export function PenCanvas({
           )}
         </div>
       </header>
-      <main className="pen-main">
+      <div className="pen-main">
         {aside}
         <section className="pen-canvas" aria-label="Рабочее полотно конспекта">
           <p className="pen-hint">
@@ -80,7 +81,7 @@ export function PenCanvas({
               ? 'Режим преподавателя: рисунок ученика, только просмотр.'
               : 'Пишите мышью, пальцем или стилусом. Не закрывайте вкладку, пока штрихи сохраняются.'}
           </p>
-          <div className="canvas-art">
+          <div className="canvas-art og-pen-paper">
             <svg
               role="img"
               aria-label="Холст умной ручки"
@@ -107,7 +108,9 @@ export function PenCanvas({
               onLostPointerCapture={() => pen.end()}
             >
               <title>
-                {readonly ? 'Сохранённые штрихи ученика' : 'Учебная страница для рукописных штрихов'}
+                {readonly
+                  ? 'Сохранённые штрихи ученика'
+                  : 'Учебная страница для рукописных штрихов'}
               </title>
               {strokes.map(([id, points]) => (
                 <polyline
@@ -128,7 +131,9 @@ export function PenCanvas({
                 {pen.message}
               </p>
               <p className="pen-autosave-note">
-                Штрихи сохраняются на сервере этого урока. Симулятор не распознаёт рукописный текст.
+                {readonly
+                  ? 'Показаны сохранённые штрихи выбранного ученика.'
+                  : 'Неотправленные штрихи остаются в очереди до переподключения, пока вкладка открыта. Физическая Neo Smart Pen не подключена.'}
               </p>
             </div>
             <Button variant="ghost" onClick={pen.reconnect}>
@@ -136,7 +141,7 @@ export function PenCanvas({
             </Button>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

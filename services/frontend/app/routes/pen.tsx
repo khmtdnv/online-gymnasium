@@ -57,34 +57,34 @@ export default function PenPage() {
     : 'Умная ручка';
   const picker: ReactNode = teacher ? (
     <section className="pen-picker" aria-label="Состав класса">
-        <h2 className="label">Состав класса</h2>
-        <p className="pen-picker-note">
-          {students.data
-            ? students.data.length
-              ? `Выберите ученика · ${studentsLabel(students.data.length)}`
-              : 'В классе нет учеников'
-            : 'Кто пишет на этом уроке'}
-        </p>
-        <label className="pen-picker-label">
-          Ученик{' '}
-          <select
-            className="input"
-            value={studentId ?? ''}
-            onChange={(event) => setSelected(event.target.value)}
-            disabled={!students.data?.length}
-          >
-            {!students.data?.length && <option value="">Нет доступных учеников</option>}
-            {students.data?.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {students.isPending && <p role="status">Загружаем состав класса…</p>}
-        {students.isError && <Alert tone="error">{explainError(students.error)}</Alert>}
-      </section>
-    ) : null;
+      <h2 className="label">Состав класса</h2>
+      <p className="pen-picker-note">
+        {students.data
+          ? students.data.length
+            ? `Выберите ученика · ${studentsLabel(students.data.length)}`
+            : 'В классе нет учеников'
+          : 'Кто пишет на этом уроке'}
+      </p>
+      <label className="pen-picker-label">
+        Ученик{' '}
+        <select
+          className="input"
+          value={studentId ?? ''}
+          onChange={(event) => setSelected(event.target.value)}
+          disabled={!students.data?.length}
+        >
+          {!students.data?.length && <option value="">Нет доступных учеников</option>}
+          {students.data?.map((row) => (
+            <option key={row.id} value={row.id}>
+              {row.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {students.isPending && <p role="status">Загружаем состав класса…</p>}
+      {students.isError && <Alert tone="error">{explainError(students.error)}</Alert>}
+    </section>
+  ) : null;
   if (studentId) {
     return (
       <PenCanvas
@@ -105,7 +105,7 @@ export default function PenPage() {
         </Link>
         <span className="label pen-title">{title}</span>
       </header>
-      <main className="pen-main">{picker}</main>
+      <div className="pen-main">{picker}</div>
     </div>
   );
 }

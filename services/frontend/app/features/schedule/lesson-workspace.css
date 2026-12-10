@@ -1,0 +1,124 @@
+@import '@fontsource/source-serif-4/cyrillic-600.css';
+@import '@fontsource/source-serif-4/latin-600.css';
+
+.og-room-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  margin-block: 1.15rem;
+  border: 1px solid #dcd0f2;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  background: #fffefa;
+  color: #22163d;
+}
+.og-room-board {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.3rem, 3.8vw, 3.4rem);
+  background: radial-gradient(ellipse at 86% 28%, #443563, #29213f 68%);
+  color: #fffefa;
+}
+.og-room-board h1 {
+  margin: 0.6em 0 0.55em;
+  font:
+    600 clamp(2.15rem, 5vw, 4.65rem) / 1.02 'Source Serif 4',
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.og-room-context,
+.og-room-availability,
+.og-room-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.og-room-context {
+  font-weight: 650;
+  color: #e5d6ff;
+}
+.og-room-context svg,
+.og-room-availability svg {
+  flex: 0 0 auto;
+}
+.og-room-stage {
+  border-radius: 3rem;
+  font-size: 0.81rem;
+  font-weight: 700;
+  padding: 0.45rem 0.8rem;
+  background: #eee7fe;
+  color: #432982;
+}
+.og-room-stage[data-canceled='true'] {
+  background: #ffedef;
+  color: #862445;
+}
+.og-room-facts {
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+}
+.og-room-facts dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+.og-room-facts dd {
+  margin: 0.3rem 0 0;
+  font-weight: 700;
+}
+.og-room-facts dt,
+.og-room-availability {
+  font-size: 0.83rem;
+  color: #5932a6;
+}
+.og-room-availability {
+  border-top: 1px solid #ded5ed;
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+}
+.og-room-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.15rem;
+}
+.og-room-jumps a {
+  min-height: 44px;
+}
+.og-room [id^='lesson-'] {
+  scroll-margin-block-start: 5rem;
+}
+.og-room-note {
+  margin-top: 0.8rem;
+}
+.og-pen-paper {
+  border: 1px solid #d4cae5;
+  border-radius: 0.7rem;
+  background: #fffefa;
+  background-image:
+    linear-gradient(90deg, #765aa51a 1px, transparent 1px),
+    linear-gradient(#765aa51a 1px, transparent 1px);
+  background-size: 24px 24px;
+  overflow: hidden;
+}
+.pen .og-pen-paper .pen-writing-surface {
+  display: block;
+  background: transparent;
+}
+.pen .og-pen-paper .pen-stroke {
+  stroke: #5932a6;
+}
+@media (max-width: 760px) {
+  .og-room-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .og-room-board h1 {
+    margin-block: 0.48em;
+  }
+  .og-room-jumps a {
+    flex: 1 1 auto;
+  }
+}
