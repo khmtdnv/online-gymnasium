@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
@@ -27,6 +27,7 @@ export default function DiaryPage() {
 function Diary({ role }: { role: 'student' | 'parent' }) {
   const { diary, billing } = useFeatures();
   const [searchParams, setSearchParams] = useSearchParams();
+  const progress = role === 'student' && searchParams.get('view') === 'progress';
   const [childSelection, setChildSelection] = useState(searchParams.get('student_id') ?? '');
   const [week, setWeek] = useState<string | undefined>(undefined);
   const [quarterOverride, setQuarterOverride] = useState<number | null>(null);
@@ -63,9 +64,7 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
     enabled: currentQuarter !== null,
     queryFn: async ({ signal }) => {
       const list = await Promise.all(
-        QUARTERS.map((quarter) =>
-          diary.getDiarySummary(quarter, studentId || undefined, signal),
-        ),
+        QUARTERS.map((quarter) => diary.getDiarySummary(quarter, studentId || undefined, signal)),
       );
       return Object.fromEntries(QUARTERS.map((quarter, index) => [quarter, list[index]])) as Record<
         number,
@@ -85,11 +84,14 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
 
   function switchChild(childId: string) {
     setChildSelection(childId);
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set('student_id', childId);
-      return next;
-    }, { replace: true });
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.set('student_id', childId);
+        return next;
+      },
+      { replace: true },
+    );
     setWeek(undefined);
     setQuarterOverride(null);
   }
@@ -101,9 +103,14 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
           {data && (
             <span className="label page-kicker num">{QUARTER_ROMAN[data.quarter]} четверть</span>
           )}
-          <h1 className="page-title">Дневник</h1>
+          <h1 className="page-title">{progress ? 'Мой прогресс' : 'Дневник'}</h1>
+          {progress && (
+            <Link className="link-acc" to="/diary">
+              К учебной неделе
+            </Link>
+          )}
         </div>
-        {data && (
+        {data && !progress && (
           <div className="page-side">
             <WeekNavigation weekStart={data.week_start} onChange={setWeek} />
           </div>
@@ -165,9 +172,20 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
           )}
           <div className="diary-grid" data-testid="diary-grid">
             <div className="days-col">
-              <section className="days" aria-label="Учебная неделя">
-                <WeekGrid week={data} />
-              </section>
+              {!progress && (
+                <section className="days" aria-label="Учебная неделя">
+                  <WeekGrid week={data} />
+                </section>
+              )}
+              {progress && summaries.isPending && <p role="status">Загружаем динамику…</p>}
+              {progress && summaries.isError && (
+                <Alert tone="error">
+                  Не удалось загрузить динамику.{' '}
+                  <Button type="button" onClick={() => void summaries.refetch()}>
+                    Повторить
+                  </Button>
+                </Alert>
+              )}
               {summary && summaries.data && (
                 <DynamicsTable dynamics={QUARTERS.map((quarter) => summaries.data![quarter])} />
               )}

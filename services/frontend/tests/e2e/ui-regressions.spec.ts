@@ -77,7 +77,12 @@ async function login(page: Page, heading = 'Онлайн-гимназия') {
   await page.getByLabel('Email', { exact: true }).fill(user.email);
   await page.getByLabel('Пароль', { exact: true }).fill('synthetic-test-password');
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  if (heading === 'student-home') {
+    await expect(page.getByRole('navigation', { name: 'Разделы ученика' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Сегодня', exact: true })).toBeVisible();
+  } else {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  }
 }
 
 async function mockDashboardSchedule(
@@ -167,9 +172,7 @@ async function mockStudentDashboardData(
       },
     });
   });
-  await context.route('**/api/v1/billing/students', async (route) =>
-    route.fulfill({ json: [] }),
-  );
+  await context.route('**/api/v1/billing/students', async (route) => route.fulfill({ json: [] }));
   await context.route('**/api/v1/notifications/count', async (route) =>
     route.fulfill({ json: { unread: 0 } }),
   );
@@ -181,20 +184,46 @@ test('UI mock: родитель сохраняет ребёнка при пер�
   const unknown = '33333333-3333-4333-8333-333333333333';
   const requested: string[] = [];
   await mockBackend(context, 'parent');
-  await context.route('**/api/v1/billing/students', (route) => route.fulfill({ json: [
-    { id: first, name: 'Первый ученик' }, { id: second, name: 'Второй ученик' },
-  ] }));
-  await context.route('**/api/v1/billing/config', (route) => route.fulfill({ json: {
-    configured: true, test_only: true, price_kopecks: 100000, currency: 'RUB',
-  } }));
+  await context.route('**/api/v1/billing/students', (route) =>
+    route.fulfill({
+      json: [
+        { id: first, name: 'Первый ученик' },
+        { id: second, name: 'Второй ученик' },
+      ],
+    }),
+  );
+  await context.route('**/api/v1/billing/config', (route) =>
+    route.fulfill({
+      json: {
+        configured: true,
+        test_only: true,
+        price_kopecks: 100000,
+        currency: 'RUB',
+      },
+    }),
+  );
   await context.route('**/api/v1/billing/orders*', (route) => {
     const id = new URL(route.request().url()).searchParams.get('student_id') ?? '';
     requested.push(id);
-    return route.fulfill({ json: [{ id: 1, student_id: id, study_month: '2026-09-01',
-      amount_kopecks: 100000, currency: 'RUB', status: 'unpaid', payment: null }] });
+    return route.fulfill({
+      json: [
+        {
+          id: 1,
+          student_id: id,
+          study_month: '2026-09-01',
+          amount_kopecks: 100000,
+          currency: 'RUB',
+          status: 'unpaid',
+          payment: null,
+        },
+      ],
+    });
   });
-  await context.route('**/api/v1/notifications*', (route) => route.fulfill({ json:
-    new URL(route.request().url()).pathname.endsWith('/count') ? { unread: 0 } : [] }));
+  await context.route('**/api/v1/notifications*', (route) =>
+    route.fulfill({
+      json: new URL(route.request().url()).pathname.endsWith('/count') ? { unread: 0 } : [],
+    }),
+  );
   await login(page, 'Личный кабинет родителя');
   await page.getByRole('button', { name: 'Второй ученик' }).click();
   await expect.poll(() => requested.includes(second)).toBe(true);
@@ -255,7 +284,7 @@ test('UI mock: ученик видит личное расписание, а н�
     if (request.url().includes('/schedule/lessons')) operationalRequests++;
   });
   await mockBackend(context, 'student');
-  await login(page, 'Сегодня');
+  await login(page, 'student-home');
   await page.goto('/schedule?class_id=21&day=2026-10-03');
   await expect(page.getByRole('heading', { name: 'Моё расписание' })).toBeVisible();
   expect(operationalRequests).toBe(0);
@@ -271,15 +300,12 @@ test('UI mock: мобильное меню закрывается Escape и во
   await expect(trigger).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
-test('UI mock: статус урока обновляется на открытом экране ученика', async ({
-  page,
-  context,
-}) => {
+test('UI mock: статус урока обновляется на открытом экране ученика', async ({ page, context }) => {
   await page.clock.install({ time: new Date('2026-10-03T03:59:30.000Z') });
   await mockBackend(context, 'student');
   await mockDashboardSchedule(context, true);
   await mockStudentDashboardData(context);
-  await login(page, 'Сегодня');
+  await login(page, 'student-home');
   await expect(page.getByText('Начнётся через 1 минуту')).toBeVisible();
   await page.clock.runFor(30_000);
   await expect(page.getByText('Идёт сейчас', { exact: true })).toBeVisible();
@@ -299,12 +325,14 @@ test('UI mock: ученик повторяет загрузку расписан
   });
   await mockDashboardSchedule(context, false, 2, scheduleSuccessGate);
   await mockStudentDashboardData(context, 2, homeworkSuccessGate);
-  await login(page, 'Сегодня');
+  await login(page, 'student-home');
 
   const scheduleAlert = page
     .getByRole('alert')
     .filter({ hasText: 'Не удалось загрузить расписание.' });
-  const homeworkAlert = page.getByRole('alert').filter({ hasText: 'Не удалось загрузить задания.' });
+  const homeworkAlert = page
+    .getByRole('alert')
+    .filter({ hasText: 'Не удалось загрузить задания.' });
   const scheduleRetry = scheduleAlert.getByRole('button', { name: 'Повторить' });
   const homeworkRetry = homeworkAlert.getByRole('button', { name: 'Повторить' });
   await expect(scheduleRetry).toBeVisible();

@@ -12,6 +12,8 @@ import { useFeatures } from '../lib/api/context';
 
 function NotificationControl() {
   const { notifications } = useFeatures();
+  const { state } = useSession();
+  const isStudent = state.status === 'authenticated' && state.user.role === 'student';
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'all' | 'unread'>('all');
@@ -64,7 +66,10 @@ function NotificationControl() {
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Content className="notification-popover" aria-describedby={undefined}>
+        <Dialog.Content
+          className={`notification-popover${isStudent ? ' og-st-theme' : ''}`}
+          aria-describedby={undefined}
+        >
           <div className="notification-popover-header">
             <div className="notification-popover-heading">
               <span className="notification-popover-emblem" aria-hidden="true">

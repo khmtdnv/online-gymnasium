@@ -6,6 +6,7 @@ import type { CurrentUser } from '../lib/api/contracts';
 import { applyTheme, currentTheme, type Theme } from '../root';
 import { Button } from './ui/button';
 import { Alert } from './ui/alert';
+import { StudentShell } from './student-shell';
 
 export const roleLabels = {
   admin: 'Администратор',
@@ -130,6 +131,13 @@ export function AppShell({
       setLeaving(false);
     }
   }
+  if (user.role === 'student') {
+    return (
+      <StudentShell user={user} onLogout={onLogout} notificationControl={notificationControl}>
+        {children}
+      </StudentShell>
+    );
+  }
   const links = sectionLinks(user.role);
   const accountName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
   const initials =
@@ -225,10 +233,7 @@ export function AppShell({
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="dialog-overlay" />
-            <Dialog.Content
-              className="dialog-content mobile-navigation"
-              aria-label="Навигация"
-            >
+            <Dialog.Content className="dialog-content mobile-navigation" aria-label="Навигация">
               <Brand />
               {navigation}
               <div className="mobile-theme-row">{account}</div>

@@ -7,6 +7,7 @@ import { addSchoolDays, formatSchoolDay, schoolDay, schoolWeek } from './school-
 
 export function WeeklySchedule({
   weekStart,
+  initialDay,
   days,
   periods,
   onWeekChange,
@@ -15,6 +16,7 @@ export function WeeklySchedule({
   failed = false,
 }: {
   weekStart: string;
+  initialDay?: string;
   days: ScheduleDay[];
   periods: SchoolPeriod[];
   onWeekChange: (day: string) => void;
@@ -24,7 +26,7 @@ export function WeeklySchedule({
 }) {
   const today = schoolDay();
   const initial = days.some((day) => day.date === today) ? today : weekStart;
-  const [selected, setSelected] = useState(initial);
+  const [selected, setSelected] = useState(initialDay ?? initial);
   const selectedDay = days.some((day) => day.date === selected) ? selected : initial;
   return (
     <section className="weekly-schedule" aria-label="Расписание на неделю" aria-busy={loading}>
@@ -118,7 +120,10 @@ export function WeeklySchedule({
                   const { byPeriod, offGrid } = splitByPeriods(day.lessons, periods);
                   return (
                     <Fragment key={day.date}>
-                      <tr className={`week-sheet-row${day.date === today ? ' is-today' : ''}`}>
+                      <tr
+                        className={`week-sheet-row${day.date === today ? ' is-today' : ''}`}
+                        data-selected={initialDay === day.date || undefined}
+                      >
                         <td className="period week-sheet-day">
                           <strong>
                             {formatSchoolDay(day.date, {
@@ -127,7 +132,9 @@ export function WeeklySchedule({
                               day: undefined,
                             })}
                           </strong>
-                          <span className="num">{formatSchoolDay(day.date, { month: '2-digit' })}</span>
+                          <span className="num">
+                            {formatSchoolDay(day.date, { month: '2-digit' })}
+                          </span>
                           <span className="week-sheet-count num">
                             {day.lessons.length
                               ? `${day.lessons.length} ${plural(day.lessons.length)}`
