@@ -9,6 +9,7 @@ import { Alert } from './ui/alert';
 import { StudentShell } from './student-shell';
 import { ParentShell } from './parent-shell';
 import { TeacherShell } from './teacher-shell';
+import './admin-v2.css';
 
 export const roleLabels = {
   admin: 'Администратор',
@@ -17,12 +18,12 @@ export const roleLabels = {
   parent: 'Родитель',
 } as const;
 
-/** Знак «Графита»: янтарная плашка-штрих и слово без рамок. */
+/** Общий знак портала; название доступно через текст ссылки. */
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Онлайн-гимназия">
-      <span className="brand-mark" aria-hidden="true" />
-      <span className="brand-text">Онлайн-гимназия</span>
+      <img className="og-a-book-mark" src="/v2/book.svg" width="36" height="36" alt="" />
+      <span className="brand-text">Онлайн гимназия</span>
     </Link>
   );
 }
@@ -56,44 +57,20 @@ interface SectionLink {
   to: string;
   label: string;
   end?: boolean;
-  external?: boolean;
 }
 
-/** Разделы рельса по ролям; у ученика расписание «моё» — как в навигации портала. */
-function sectionLinks(role: CurrentUser['role']): SectionLink[] {
-  switch (role) {
-    case 'student':
-      return [
-        { to: '/', label: 'Сегодня', end: true },
-        { to: '/schedule', label: 'Моё расписание' },
-        { to: '/homework', label: 'Домашние задания' },
-        { to: '/diary', label: 'Дневник' },
-        { to: '/billing', label: 'Оплата и биллинг' },
-      ];
-    case 'teacher':
-      return [
-        { to: '/', label: 'Сегодня', end: true },
-        { to: '/schedule', label: 'Расписание' },
-        { to: '/homework', label: 'Уроки и проверка ДЗ' },
-      ];
-    case 'parent':
-      return [
-        { to: '/', label: 'Сегодня', end: true },
-        { to: '/diary', label: 'Дневник' },
-        { to: '/billing', label: 'Оплата и биллинг' },
-      ];
-    case 'admin':
-      return [
-        { to: '/', label: 'Сегодня', end: true },
-        { to: '/schedule', label: 'Расписание' },
-        { to: '/workload', label: 'Нагрузка' },
-        { to: '/documents', label: 'Документы' },
-        { to: '/admin/analytics/', label: 'Успеваемость и аудит', external: true },
-        { to: '/admin/payments/', label: 'История платежей', external: true },
-        { to: '/admin/', label: 'Администрирование', external: true },
-      ];
-  }
-}
+const portalLinks: SectionLink[] = [
+  { to: '/', label: 'Операции', end: true },
+  { to: '/schedule', label: 'Расписание' },
+  { to: '/workload', label: 'Нагрузка' },
+  { to: '/documents', label: 'Документы' },
+];
+const backofficeLinks: SectionLink[] = [
+  { to: '/admin/', label: 'Администрирование' },
+  { to: '/admin/users/', label: 'Пользователи' },
+  { to: '/admin/analytics/', label: 'Успеваемость и аудит' },
+  { to: '/admin/payments/', label: 'История платежей' },
+];
 
 /** Показывает только доступные ссылки; сервер всё равно обязан проверять роль. */
 export function AppShell({
@@ -154,7 +131,6 @@ export function AppShell({
       </TeacherShell>
     );
   }
-  const links = sectionLinks(user.role);
   const accountName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
   const initials =
     [user.first_name?.[0], user.last_name?.[0]]
@@ -164,37 +140,27 @@ export function AppShell({
 
   const navigation = (
     <nav aria-label="Основные разделы" className="rail-nav">
-      {links.map(({ to, label, end, external }, index) =>
-        external ? (
-          <a
-            key={to}
-            href={to}
-            className="rail-link"
-            onClick={(event) => void openAdmin(event, to)}
-          >
-            <span className="idx" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            {label}
-          </a>
-        ) : (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            onClick={() => setMenuOpen(false)}
-            className={({ isActive }) => `rail-link${isActive ? ' is-on' : ''}`}
-          >
-            <span className="idx" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            {label}
-          </NavLink>
-        ),
-      )}
+      <p className="og-a-chapter">Учебный портал</p>
+      {portalLinks.map(({ to, label, end }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          onClick={() => setMenuOpen(false)}
+          className={({ isActive }) => `rail-link${isActive ? ' is-on' : ''}`}
+        >
+          {label}
+        </NavLink>
+      ))}
+      <p className="og-a-chapter">Backoffice · права сотрудника</p>
+      {backofficeLinks.map(({ to, label }) => (
+        <a key={to} href={to} className="rail-link" onClick={(event) => void openAdmin(event, to)}>
+          {label}
+        </a>
+      ))}
       {adminError && (
         <p role="alert" className="rail-error">
-          Не удалось войти в админку. Проверьте права и соединение.
+          Общий вход недоступен. <a href="/admin/login/">Войти как сотрудник Django</a>.
         </p>
       )}
     </nav>
@@ -212,15 +178,10 @@ export function AppShell({
     </Link>
   );
 
-  const tools = (
-    <div className="rail-tools">
-      {notificationControl}
-      <ThemeToggle />
-    </div>
-  );
+  const tools = <div className="rail-tools">{notificationControl}</div>;
 
   return (
-    <div className="shell">
+    <div className="shell og-a-theme og-a-shell">
       <a href="#main-content" className="skip-link">
         Перейти к содержимому
       </a>
@@ -249,7 +210,11 @@ export function AppShell({
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="dialog-overlay" />
-            <Dialog.Content className="dialog-content mobile-navigation" aria-label="Навигация">
+            <Dialog.Content
+              className="dialog-content mobile-navigation og-a-theme"
+              aria-label="Навигация"
+            >
+              <Dialog.Title className="sr-only">Навигация</Dialog.Title>
               <Brand />
               {navigation}
               <div className="mobile-theme-row">{account}</div>

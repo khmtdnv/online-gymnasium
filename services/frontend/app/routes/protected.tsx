@@ -23,7 +23,7 @@ function NotificationControl() {
           ? ' p-folio-theme'
           : state.user.role === 'teacher'
             ? ' og-t-theme'
-            : ''
+            : ' og-a-theme'
       : '';
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);

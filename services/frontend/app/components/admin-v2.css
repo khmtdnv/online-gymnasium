@@ -1,0 +1,187 @@
+@import '@fontsource/source-serif-4/cyrillic-600.css';
+@import '@fontsource/source-serif-4/latin-600.css';
+
+.og-a-theme {
+  color-scheme: light;
+  --a-ink: #271a3f;
+  --a-muted: #60536f;
+  --a-linen: #f5f0f9;
+  --a-panel: #fffdff;
+  --a-line: #e2d9ed;
+  --a-purple: #5731a7;
+  --canvas: var(--a-linen);
+  --sidebar: #eee5f6;
+  --surface: var(--a-panel);
+  --surface-dim: #f0e8f7;
+  --surface-raised: #fff;
+  --paper: var(--a-panel);
+  --card: var(--a-panel);
+  --text: var(--a-ink);
+  --navy: var(--a-ink);
+  --muted: var(--a-muted);
+  --faint: #685878;
+  --accent: var(--a-purple);
+  --accent-hover: #422180;
+  --accent-fill: var(--a-purple);
+  --accent-fill-hover: #422180;
+  --on-accent: #fff;
+  --accent-soft: #efe7f8;
+  --accent-border: #b7a1d6;
+  --border: var(--a-line);
+  --border-inner: #eae2f0;
+  --border-strong: #ad97c6;
+  --focus-ring: 0 0 0 3px #8e67db55;
+  --danger: #8d214b;
+  --danger-strong: #8d214b;
+  --danger-soft: #fff1f5;
+  --danger-border: #e6bacc;
+  --success: #24644d;
+  --success-soft: #eaf5ee;
+  --success-border: #9dcab7;
+  color: var(--a-ink);
+}
+.og-a-book-mark {
+  display: block;
+  flex-shrink: 0;
+}
+.og-a-shell {
+  background: var(--a-linen);
+}
+.og-a-shell .rail {
+  background: #eee5f6;
+}
+.og-a-shell .rail-top .brand {
+  white-space: normal;
+}
+.og-a-theme .rail-nav {
+  gap: 3px;
+}
+.og-a-theme .rail-link {
+  font-weight: 770;
+  border-radius: 7px;
+}
+.og-a-theme .rail-link.is-on {
+  background: var(--a-panel);
+  color: var(--a-purple);
+}
+.og-a-chapter {
+  margin: 13px 0 2px;
+  padding: 0 10px 4px;
+  color: var(--a-muted);
+  border-bottom: 1px solid var(--a-line);
+  font-size: 0.75rem;
+  font-weight: 780;
+}
+.og-a-theme .rail-error a {
+  text-decoration: underline;
+}
+.og-a-theme .rail-error {
+  overflow-wrap: anywhere;
+}
+.og-a-workbench {
+  width: min(1130px, 100%);
+}
+.og-a-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(14px, 4vw, 47px);
+  padding: clamp(16px, 4vw, 42px);
+  border: 1px solid var(--a-line);
+  border-left: 4px solid #a68bcc;
+  border-radius: 14px;
+  background: linear-gradient(112deg, #fffdff, #eee3f7);
+}
+.og-a-masthead h1 {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.043em;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.og-a-masthead p {
+  margin: 0;
+  color: var(--a-muted);
+  line-height: 1.55;
+}
+.og-a-masthead div p {
+  font-weight: 800;
+  margin: 0 0 7px;
+  color: var(--a-purple);
+}
+.og-a-index {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 3vw, 34px);
+  margin-top: clamp(18px, 4vw, 36px);
+}
+.og-a-index h2 {
+  font-size: clamp(1.25rem, 2.1vw, 1.68rem);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+  margin: 0 0 13px;
+}
+.og-a-ledger ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--a-line);
+}
+.og-a-ledger li {
+  border-bottom: 1px solid var(--a-line);
+}
+.og-a-ledger li a {
+  display: grid;
+  grid-template-columns: 43px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 70px;
+  padding: 9px 5px;
+  text-decoration: none;
+  color: var(--a-ink);
+}
+.og-a-ledger li a:hover {
+  background: #efe6f8;
+}
+.og-a-ledger li small {
+  display: block;
+  margin-top: 4px;
+  color: var(--a-muted);
+}
+.og-a-op-icon {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  border-radius: 9px;
+  color: var(--a-purple);
+  background: #e9ddf6;
+}
+.og-a-ledger li a > svg {
+  color: var(--a-purple);
+}
+.og-a-staff {
+  padding: clamp(14px, 2.3vw, 26px);
+  border: 1px solid var(--a-line);
+  border-radius: 13px;
+  background: var(--a-panel);
+}
+.og-a-staff > svg {
+  color: var(--a-purple);
+  margin-bottom: 8px;
+}
+.og-a-staff p {
+  color: var(--a-muted);
+}
+.og-a-staff .button {
+  margin-top: 8px;
+}
+@media (max-width: 720px) {
+  .og-a-masthead,
+  .og-a-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

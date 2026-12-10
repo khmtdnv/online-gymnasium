@@ -1,27 +1,50 @@
 {% extends "admin/index.html" %}
 
+{% block content_title %}{% endblock %}
 {% block content %}
-    <div class="module">
-        <h2>Пользователи учебной платформы</h2>
-        <ul>
-            <li>
-                <a href="{% url 'backoffice-create-user' %}">
-                    Создать пользователя
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'backoffice-link-parent-student' %}">
-                    Связать родителя и ученика
-                </a>
-            </li>
-        </ul>
-        <h2>Классы Journal</h2>
-        <ul>
-            <li><a href="{% url 'backoffice-teacher-classes' %}">Преподаватели и классы</a></li>
-            <li><a href="{% url 'backoffice-add-student-to-class' %}">Добавить ученика в класс</a></li>
-            <li><a href="{% url 'backoffice-list-users' %}">Найти ученика для перевода или завершения пребывания</a></li>
-        </ul>
-    </div>
-
-    {{ block.super }}
+<section class="og-operator-head" aria-labelledby="og-operator-title">
+  <div>
+    <p>Рабочее пространство сотрудников</p>
+    <h1 id="og-operator-title">Управление гимназией</h1>
+  </div>
+  <div class="og-operator-session"><b>{% if user.is_superuser %}Суперпользователь Django{% else %}Сотрудник Django{% endif %}</b><span>Права Backoffice не меняют роль в учебном портале.</span></div>
+</section>
+<div class="og-operator-index" aria-label="Инструменты Backoffice">
+  <section class="og-operator-group" aria-labelledby="og-directory">
+    <h2 id="og-directory">Пользователи</h2>
+    <p>Учётные записи платформы и семейные связи.</p>
+    <ul>
+      <li><a href="{% url 'backoffice-list-users' %}">Найти пользователя</a><small>Профиль, имя и учебная роль</small></li>
+      <li><a href="{% url 'backoffice-create-user' %}">Создать пользователя</a><small>Новая учётная запись портала</small></li>
+      <li><a href="{% url 'backoffice-link-parent-student' %}">Связать родителя и ученика</a><small>Доступ семьи к дневнику и счетам</small></li>
+    </ul>
+  </section>
+  <section class="og-operator-group" aria-labelledby="og-enrolment">
+    <h2 id="og-enrolment">Классы</h2>
+    <p>Зачисление, периоды обучения и назначения преподавателей.</p>
+    <ul>
+      <li><a href="{% url 'backoffice-add-student-to-class' %}">Добавить ученика в класс</a></li>
+      <li><a href="{% url 'backoffice-list-users' %}">Найти ученика для перевода или завершения периода</a></li>
+      <li><a href="{% url 'backoffice-teacher-classes' %}">Преподаватели и классы</a></li>
+    </ul>
+  </section>
+  {% if user.is_superuser %}
+  <section class="og-operator-group" aria-labelledby="og-supervisor">
+    <h2 id="og-supervisor">Финансы и аналитика</h2>
+    <p>Инструменты суперпользователя.</p>
+    <ul>
+      <li><a href="{% url 'backoffice-billing' %}">История платежей</a><small>Реестр, сверка и возвраты</small></li>
+      <li><a href="{% url 'backoffice-analytics' %}">Успеваемость и аудит</a><small>Отчёты и события платформы</small></li>
+    </ul>
+  </section>
+  {% endif %}
+</div>
+<section class="og-operator-portal" aria-label="Инструменты учебного портала">
+  <div><h2>Учебный портал</h2><p>Расписание, расчёт нагрузки и справки открываются с ролью администратора портала.</p></div>
+  <a href="/">Перейти в портал</a>
+</section>
+<section class="og-operator-system" aria-label="Системные инструменты Django">
+  <h2>Системные инструменты Django</h2>
+  {{ block.super }}
+</section>
 {% endblock %}

@@ -34,7 +34,12 @@ describe('оболочка', () => {
 
   it('не предлагает ученику чужое расписание или справки', () => {
     shell({ ...user, role: 'student' });
-    expect(screen.queryByRole('link', { name: 'Расписание' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Расписание$/u })).toHaveAttribute(
+      'href',
+      '/schedule',
+    );
+    expect(screen.queryByRole('link', { name: 'Нагрузка' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Администрирование' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Справки' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Профиль' }).length).toBeGreaterThan(0);
   });
@@ -67,6 +72,23 @@ describe('оболочка', () => {
     expect(screen.getByText('Администратор')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'bell-stub' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Профиль' }).length).toBeGreaterThan(0);
+  });
+
+  it('оставляет отдельный вход сотрудника, если общий вход недоступен', async () => {
+    const enter = vi.fn().mockRejectedValue(new Error('not linked'));
+    render(
+      <MemoryRouter>
+        <AppShell user={user} onLogout={vi.fn()} onEnterAdmin={enter}>
+          <h1>Главная</h1>
+        </AppShell>
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Администрирование' }));
+    expect(enter).toHaveBeenCalledExactlyOnceWith('/admin/');
+    expect(await screen.findByRole('link', { name: 'Войти как сотрудник Django' })).toHaveAttribute(
+      'href',
+      '/admin/login/',
+    );
   });
 
   it('показывает request ID и доступную кнопку повторного чтения', async () => {
