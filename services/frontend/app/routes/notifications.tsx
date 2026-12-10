@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { AsyncState } from '../components/async-state';
 import { Alert } from '../components/ui/alert';
+import { familyPath, useParentFamily } from '../components/parent-family';
 import { Button } from '../components/ui/button';
 import { NotificationRow, NotificationsEmpty } from '../features/notifications/notification-row';
 import { useFeatures } from '../lib/api/context';
@@ -17,6 +18,7 @@ const PAGE_SIZE = 50;
  */
 export default function NotificationsPage() {
   const { notifications } = useFeatures();
+  const family = useParentFamily();
   const [offset, setOffset] = useState(0);
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
@@ -72,6 +74,7 @@ export default function NotificationsPage() {
             </span>
           )}
           <h1 className="page-title">Уведомления</h1>
+          {family && <p>Сообщения для вашего аккаунта, независимо от выбранного ребёнка.</p>}
         </div>
         <div className="page-side">
           <button
@@ -94,7 +97,7 @@ export default function NotificationsPage() {
             >
               Обновить уведомления
             </Button>
-            <Link to="/" className="notif-back">
+            <Link to={familyPath('/', family?.child?.id)} className="notif-back">
               На главную
             </Link>
           </span>

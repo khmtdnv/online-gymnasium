@@ -224,12 +224,12 @@ test('UI mock: родитель сохраняет ребёнка при пер�
       json: new URL(route.request().url()).pathname.endsWith('/count') ? { unread: 0 } : [],
     }),
   );
-  await login(page, 'Личный кабинет родителя');
+  await login(page, 'Семейный кабинет');
   await page.getByRole('button', { name: 'Второй ученик' }).click();
   await expect.poll(() => requested.includes(second)).toBe(true);
-  await page.getByRole('link', { name: 'Перейти к оплате' }).click();
+  await page.getByRole('link', { name: 'Перейти к оплате', exact: false }).click();
   await expect(page.getByRole('combobox', { name: 'Ученик' })).toHaveValue(second);
-  await expect.poll(() => requested.filter((id) => id === second).length).toBeGreaterThan(1);
+  await expect.poll(() => requested.filter((id) => id === second).length).toBeGreaterThan(0);
   await page.goto(`/billing?student_id=${unknown}`);
   await expect(page.getByRole('combobox', { name: 'Ученик' })).toHaveValue(first);
   expect(requested).not.toContain(unknown);

@@ -4,6 +4,7 @@ import { ArrowRight, Bell, CheckCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, Outlet } from 'react-router';
 import { AppShell } from '../components/app-shell';
+import { familyPath, useParentFamily } from '../components/parent-family';
 import { AsyncState } from '../components/async-state';
 import { enterBackoffice, readCsrfCookie } from '../features/auth/backoffice-sso';
 import { useSession } from '../features/auth/session-context';
@@ -12,8 +13,16 @@ import { useFeatures } from '../lib/api/context';
 
 function NotificationControl() {
   const { notifications } = useFeatures();
+  const family = useParentFamily();
   const { state } = useSession();
-  const isStudent = state.status === 'authenticated' && state.user.role === 'student';
+  const theme =
+    state.status === 'authenticated'
+      ? state.user.role === 'student'
+        ? ' og-st-theme'
+        : state.user.role === 'parent'
+          ? ' p-folio-theme'
+          : ''
+      : '';
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'all' | 'unread'>('all');
@@ -66,10 +75,7 @@ function NotificationControl() {
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Content
-          className={`notification-popover${isStudent ? ' og-st-theme' : ''}`}
-          aria-describedby={undefined}
-        >
+        <Dialog.Content className={`notification-popover${theme}`} aria-describedby={undefined}>
           <div className="notification-popover-header">
             <div className="notification-popover-heading">
               <span className="notification-popover-emblem" aria-hidden="true">
@@ -150,7 +156,10 @@ function NotificationControl() {
             </div>
           )}
           <div className="notification-popover-footer">
-            <Link to="/notifications" onClick={() => setOpen(false)}>
+            <Link
+              to={familyPath('/notifications', family?.child?.id)}
+              onClick={() => setOpen(false)}
+            >
               Все уведомления и архив
               <ArrowRight size={15} aria-hidden="true" />
             </Link>

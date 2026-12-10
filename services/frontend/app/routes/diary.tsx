@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { familyPath, useParentFamily } from '../components/parent-family';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { useSession } from '../features/auth/session-context';
@@ -16,38 +17,30 @@ const QUARTER_ROMAN = ['', 'I', 'II', 'III', 'IV'] as const;
 
 export default function DiaryPage() {
   const { state } = useSession();
+  const family = useParentFamily();
   if (state.status !== 'authenticated') return null;
   const { role } = state.user;
   if (role !== 'student' && role !== 'parent')
     return <Alert>Дневник доступен ученикам и родителям.</Alert>;
-  return <Diary role={role} />;
+  if (role === 'parent' && !family?.child) {
+    return (
+      <header className="page-head">
+        <h1 className="page-title">Дневник</h1>
+      </header>
+    );
+  }
+  return <Diary key={family?.child?.id ?? 'student'} studentId={family?.child?.id} />;
 }
 
-/** Режимы: ученик читает свои данные, родитель — выбранного ребёнка. */
-function Diary({ role }: { role: 'student' | 'parent' }) {
-  const { diary, billing } = useFeatures();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const progress = role === 'student' && searchParams.get('view') === 'progress';
-  const [childSelection, setChildSelection] = useState(searchParams.get('student_id') ?? '');
+function Diary({ studentId }: { studentId?: string }) {
+  const { diary } = useFeatures();
+  const [searchParams] = useSearchParams();
+  const progress = searchParams.get('view') === 'progress';
   const [week, setWeek] = useState<string | undefined>(undefined);
   const [quarterOverride, setQuarterOverride] = useState<number | null>(null);
 
-  const children = useQuery({
-    queryKey: ['diary-children'],
-    enabled: role === 'parent',
-    queryFn: ({ signal }) => billing.students(signal),
-  });
-  const studentId =
-    role === 'parent'
-      ? children.data?.some((child) => child.id === childSelection)
-        ? childSelection
-        : children.data?.[0]?.id || ''
-      : undefined;
-
   const weekQuery = useQuery({
     queryKey: ['diary', week, studentId],
-    // Родителю нужен student_id: ждём список детей, чтобы не слать запрос без него.
-    enabled: role !== 'parent' || studentId !== '',
     queryFn: ({ signal }) => diary.getDiaryWeek(week, studentId || undefined, signal),
   });
 
@@ -82,20 +75,6 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
         ? summaries.data?.[selectedQuarter]
         : undefined;
 
-  function switchChild(childId: string) {
-    setChildSelection(childId);
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        next.set('student_id', childId);
-        return next;
-      },
-      { replace: true },
-    );
-    setWeek(undefined);
-    setQuarterOverride(null);
-  }
-
   return (
     <div className="diary-page">
       <header className="page-head">
@@ -103,9 +82,11 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
           {data && (
             <span className="label page-kicker num">{QUARTER_ROMAN[data.quarter]} четверть</span>
           )}
-          <h1 className="page-title">{progress ? 'Мой прогресс' : 'Дневник'}</h1>
+          <h1 className="page-title">
+            {progress ? (studentId ? 'Успеваемость' : 'Мой прогресс') : 'Дневник'}
+          </h1>
           {progress && (
-            <Link className="link-acc" to="/diary">
+            <Link className="link-acc" to={familyPath('/diary', studentId)}>
               К учебной неделе
             </Link>
           )}
@@ -116,40 +97,6 @@ function Diary({ role }: { role: 'student' | 'parent' }) {
           </div>
         )}
       </header>
-      {role === 'parent' && (
-        <div className="diary-parent-bar">
-          {children.isPending && <p role="status">Загружаем список детей…</p>}
-          {children.isError && (
-            <Alert tone="error">
-              Не удалось загрузить список детей.{' '}
-              <Button
-                variant="secondary"
-                disabled={children.isFetching}
-                onClick={() => void children.refetch()}
-              >
-                Повторить
-              </Button>
-            </Alert>
-          )}
-          {children.data?.length === 0 && <Alert>Нет связанных учеников.</Alert>}
-          {(children.data?.length ?? 0) > 1 && (
-            <div className="day-child-switch" role="group" aria-label="Выбор ребёнка">
-              {children.data?.map((child) => (
-                <button
-                  type="button"
-                  key={child.id}
-                  aria-pressed={child.id === studentId}
-                  className={`day-child-tab${child.id === studentId ? ' is-active' : ''}`}
-                  onClick={() => switchChild(child.id)}
-                >
-                  <span className="day-child-dot" aria-hidden="true" />
-                  {child.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
       {weekQuery.isPending && <p role="status">Загружаем дневник…</p>}
       {weekQuery.isError && (
         <Alert tone="error">

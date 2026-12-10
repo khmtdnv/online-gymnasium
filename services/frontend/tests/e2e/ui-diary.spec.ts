@@ -68,9 +68,7 @@ function diaryWeek(weekStart: string) {
       quarter: 2,
       quarter_from: '2026-11-09',
       quarter_to: '2026-12-28',
-      subject_averages: [
-        { subject_id: 1000, average: 4.5, grade_count: 10, quarter_grade: 5 },
-      ],
+      subject_averages: [{ subject_id: 1000, average: 4.5, grade_count: 10, quarter_grade: 5 }],
       absences: [{ lesson_id: 503, lesson_date: '2026-11-17', reason: 'sick' }],
     },
   };
@@ -83,7 +81,14 @@ function quarterSummary(quarter: number) {
     quarter_to: '2026-12-28',
     subject_averages:
       quarter <= 2
-        ? [{ subject_id: 1000, average: 4 + quarter * 0.25, grade_count: 8 + quarter, quarter_grade: 4 }]
+        ? [
+            {
+              subject_id: 1000,
+              average: 4 + quarter * 0.25,
+              grade_count: 8 + quarter,
+              quarter_grade: 4,
+            },
+          ]
         : [],
     absences: [],
   };
@@ -97,10 +102,11 @@ test('ученик: неделя со статусами, навигация и 
   await context.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
-    if (path === '/api/v1/auth/refresh')
-      return route.fulfill({ json: { access_token: 'mock' } });
+    if (path === '/api/v1/auth/refresh') return route.fulfill({ json: { access_token: 'mock' } });
     if (path === '/api/v1/auth/me')
-      return route.fulfill({ json: { id: student, role: 'student', email: 'student@example.test' } });
+      return route.fulfill({
+        json: { id: student, role: 'student', email: 'student@example.test' },
+      });
     if (path === '/api/v1/notifications/count') return route.fulfill({ json: { unread: 0 } });
     if (path === '/api/v1/diary') {
       diaryRequests.push(url.search);
@@ -139,10 +145,7 @@ test('ученик: неделя со статусами, навигация и 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('учитель: отмечает посещаемость и оценки урока одним пакетом', async ({
-  page,
-  context,
-}) => {
+test('учитель: отмечает посещаемость и оценки урока одним пакетом', async ({ page, context }) => {
   let saved: { attendance: unknown[]; grades: unknown[] } | null = null;
   const lessonView = {
     lesson: {
@@ -164,13 +167,13 @@ test('учитель: отмечает посещаемость и оценки 
   };
   await context.route('**/api/v1/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/api/v1/auth/refresh')
-      return route.fulfill({ json: { access_token: 'mock' } });
+    if (path === '/api/v1/auth/refresh') return route.fulfill({ json: { access_token: 'mock' } });
     if (path === '/api/v1/auth/me')
-      return route.fulfill({ json: { id: teacher, role: 'teacher', email: 'teacher@example.test' } });
+      return route.fulfill({
+        json: { id: teacher, role: 'teacher', email: 'teacher@example.test' },
+      });
     if (path === '/api/v1/notifications/count') return route.fulfill({ json: { unread: 0 } });
-    if (path === '/api/v1/my-schedule/lessons/501')
-      return route.fulfill({ json: lessonView });
+    if (path === '/api/v1/my-schedule/lessons/501') return route.fulfill({ json: lessonView });
     if (path === '/api/v1/pen/lessons/501/students')
       return route.fulfill({
         json: [
@@ -200,9 +203,7 @@ test('учитель: отмечает посещаемость и оценки 
       }
       return route.fulfill({
         json: {
-          attendance: [
-            { lesson_id: 501, student_id: ivan, status: 'present' },
-          ],
+          attendance: [{ lesson_id: 501, student_id: ivan, status: 'present' }],
           grades: [{ lesson_id: 501, student_id: ivan, grade: 5, kind: 'oral' }],
         },
       });
@@ -244,10 +245,15 @@ test('родитель: переключает ребёнка и читает е
   await context.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
-    if (path === '/api/v1/auth/refresh')
-      return route.fulfill({ json: { access_token: 'mock' } });
+    if (path === '/api/v1/auth/refresh') return route.fulfill({ json: { access_token: 'mock' } });
     if (path === '/api/v1/auth/me')
-      return route.fulfill({ json: { id: '00000000-0000-4000-8000-000000000004', role: 'parent', email: 'parent@example.test' } });
+      return route.fulfill({
+        json: {
+          id: '00000000-0000-4000-8000-000000000004',
+          role: 'parent',
+          email: 'parent@example.test',
+        },
+      });
     if (path === '/api/v1/notifications/count') return route.fulfill({ json: { unread: 0 } });
     if (path === '/api/v1/billing/students')
       return route.fulfill({
@@ -278,12 +284,27 @@ test('родитель: переключает ребёнка и читает е
   await expect(page.getByTestId('diary-grid')).toBeVisible();
   expect(diaryRequests.at(-1)).toBe(maria);
   expect(diaryRequests).toHaveLength(2);
+  const nav = page.getByRole('navigation', { name: 'Разделы родительского кабинета' });
+  await nav.getByRole('link', { name: 'Успеваемость' }).click();
+  await expect(page.getByRole('heading', { name: 'Успеваемость', exact: true })).toBeVisible();
+  await expect(page.getByTestId('diary-dynamics')).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Успеваемость' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(page.getByRole('region', { name: 'Учебная неделя' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Оплата и биллинг →', exact: true })).toHaveAttribute(
+    'href',
+    `/billing?student_id=${maria}`,
+  );
   // Выбор ребёнка на главной сохраняется при переходе в дневник.
   await page.goto('/');
-  const homeChild = page.locator('.day-child-switch').getByRole('button', { name: 'Мария Петрова' });
+  const homeChild = page
+    .getByRole('group', { name: 'Выбор ребёнка' })
+    .getByRole('button', { name: 'Мария Петрова' });
   await expect(homeChild).toBeVisible();
   await homeChild.click();
-  const diaryLink = page.locator('.day-diary').getByRole('link', { name: 'Открыть' });
+  const diaryLink = page.getByRole('link', { name: 'Открыть дневник' });
   await expect(diaryLink).toHaveAttribute('href', `/diary?student_id=${maria}`);
   await diaryLink.click();
   await expect(page.getByTestId('diary-grid')).toBeVisible();
@@ -301,8 +322,7 @@ test('родитель: повторяет загрузку главной по�
   const notificationOffsets: string[] = [];
   await context.route('**/api/v1/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/api/v1/auth/refresh')
-      return route.fulfill({ json: { access_token: 'mock' } });
+    if (path === '/api/v1/auth/refresh') return route.fulfill({ json: { access_token: 'mock' } });
     if (path === '/api/v1/auth/me')
       return route.fulfill({
         json: {
@@ -349,7 +369,9 @@ test('родитель: повторяет загрузку главной по�
     return route.fulfill({ json: [] });
   });
   await page.goto('/');
-  const errorAlert = page.getByRole('alert').filter({ hasText: 'Не удалось загрузить список детей.' });
+  const errorAlert = page
+    .getByRole('alert')
+    .filter({ hasText: 'Не удалось загрузить список детей.' });
   await expect(errorAlert).toBeVisible();
   await errorAlert.getByRole('button', { name: 'Повторить' }).click();
   await expect(errorAlert).toHaveCount(0);

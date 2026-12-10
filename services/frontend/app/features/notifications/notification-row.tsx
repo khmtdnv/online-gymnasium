@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { familyPath, useParentFamily } from '../../components/parent-family';
 
 /** Категория выводится из реальной ссылки уведомления; отдельного поля в API нет. */
 export function notificationCategory(link: string): string {
@@ -49,6 +50,13 @@ export function NotificationRow({
   onMarkRead: (id: number) => void;
   onOpen?: () => void;
 }) {
+  const family = useParentFamily();
+  const [pathname, query] = item.link.split('?');
+  const link =
+    (pathname === '/diary' || pathname === '/billing') &&
+    !new URLSearchParams(query).has('student_id')
+      ? familyPath(item.link, family?.child?.id)
+      : item.link;
   return (
     <article className={`notif-item${item.read_at ? '' : ' is-unread'}`}>
       <span className="notif-dot" aria-hidden="true">
@@ -64,11 +72,16 @@ export function NotificationRow({
         <h3>{item.title}</h3>
         <p>{item.body}</p>
         <div className="notif-item-actions">
-          <Link className="notif-open link-acc" to={item.link} onClick={onOpen}>
+          <Link className="notif-open link-acc" to={link} onClick={onOpen}>
             Открыть
           </Link>
           {!item.read_at && (
-            <button type="button" className="notif-mark" disabled={busy} onClick={() => onMarkRead(item.id)}>
+            <button
+              type="button"
+              className="notif-mark"
+              disabled={busy}
+              onClick={() => onMarkRead(item.id)}
+            >
               Отметить прочитанным
             </button>
           )}
@@ -80,10 +93,15 @@ export function NotificationRow({
 
 /** Пустое состояние «Все прочитано» из спецификации пустой панели g02. */
 export function NotificationsEmpty({ compact = false }: { compact?: boolean }) {
+  const family = useParentFamily();
   return (
     <div className={`notif-empty${compact ? ' is-compact' : ''}`} aria-live="polite">
       <h3>Все прочитано</h3>
-      <p>Новых уведомлений нет. Задания и оценки ищите в журнале.</p>
+      <p>
+        {family
+          ? 'Когда появятся новые сообщения, они будут здесь.'
+          : 'Новых уведомлений нет. Задания и оценки ищите в журнале.'}
+      </p>
     </div>
   );
 }

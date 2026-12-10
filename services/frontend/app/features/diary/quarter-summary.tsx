@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { familyPath, useParentFamily } from '../../components/parent-family';
 import { formatSchoolDay } from '../schedule/school-dates';
 import type { DiarySummary } from './api';
 import { absenceReasonLabel } from './labels';
@@ -18,7 +19,11 @@ function quarterAverage(summary: DiarySummary): number | null {
 }
 
 /** Крупная цифра сводки: запятая, без лишних нулей («4,5», «4,25»). */
-const formatAverage = (value: number) => value.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+const formatAverage = (value: number) =>
+  value
+    .toFixed(2)
+    .replace(/\.?0+$/, '')
+    .replace('.', ',');
 
 /**
  * Сводка четверти дневника: средний балл и легенда четвертных оценок,
@@ -36,6 +41,7 @@ export function QuarterSummary({
   const gradeCounts = [5, 4, 3].map(
     (grade) => summary.subject_averages.filter((subject) => subject.quarter_grade === grade).length,
   );
+  const family = useParentFamily();
   const excused = summary.absences.filter((absence) => absence.reason === 'excused').length;
   return (
     <div className="diary-summary summary" data-testid="diary-summary">
@@ -121,7 +127,7 @@ export function QuarterSummary({
           </ul>
         </div>
       )}
-      <Link className="link-acc" to="/billing">
+      <Link className="link-acc" to={familyPath('/billing', family?.child?.id)}>
         Оплата и биллинг →
       </Link>
     </div>
@@ -137,9 +143,7 @@ export function DynamicsTable({ dynamics }: { dynamics: DiarySummary[] }) {
   const rows = [...subjects].map((subjectId) => ({
     subjectId,
     cells: QUARTERS.map((_, index) => {
-      const subject = dynamics[index]?.subject_averages.find(
-        (row) => row.subject_id === subjectId,
-      );
+      const subject = dynamics[index]?.subject_averages.find((row) => row.subject_id === subjectId);
       return subject ? subject.average.toFixed(2) : '—';
     }),
   }));

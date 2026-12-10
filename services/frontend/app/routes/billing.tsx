@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useRef, useState, type RefObject } from 'react';
+import { Link } from 'react-router';
+import { useParentFamily } from '../components/parent-family';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -64,20 +65,32 @@ const statusFilters: readonly {
 
 export default function BillingPage() {
   const { state } = useSession();
+  const family = useParentFamily();
+  const keys = useRef(new Map<string, string>());
   if (state.status !== 'authenticated') return null;
   if (state.user.role === 'teacher')
     return <Alert>Этот раздел доступен ученикам, родителям и администратору.</Alert>;
   return (
-    <BillingContent admin={state.user.role === 'admin'} parent={state.user.role === 'parent'} />
+    <BillingContent
+      key={family?.child?.id ?? 'account'}
+      keys={keys}
+      admin={state.user.role === 'admin'}
+      parent={state.user.role === 'parent'}
+    />
   );
 }
 
-function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) {
+function BillingContent({
+  admin,
+  parent,
+  keys,
+}: {
+  admin: boolean;
+  parent: boolean;
+  keys: RefObject<Map<string, string>>;
+}) {
   const { billing } = useFeatures();
-  const [searchParams] = useSearchParams();
-  const [selection, setSelection] = useState(() =>
-    parent ? (searchParams.get('student_id') ?? '') : '',
-  );
+  const family = useParentFamily();
   const [year, setYear] = useState(() => {
     const now = new Date();
     return now.getUTCMonth() < 5 ? now.getUTCFullYear() - 1 : now.getUTCFullYear();
@@ -106,8 +119,7 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
   const [refundId, setRefundId] = useState<number | null>(null);
   const [providerId, setProviderId] = useState('');
   const [filter, setFilter] = useState<(typeof statusFilters)[number]['id']>('all');
-  // Ключ живёт до подтверждённого результата: сетевой сбой не начинает новую попытку.
-  const keys = useRef(new Map<string, string>());
+  // Ключ оплаты не сбрасывается при переключении ребёнка в разделе.
   const keyFor = (name: string) => {
     const old = keys.current.get(name);
     if (old) return old;
@@ -120,13 +132,13 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
     queryFn: ({ signal }) => billing.config(signal),
   });
   const localPreview = config.data?.local_preview === true;
-  const students = useQuery({
+  const ownStudents = useQuery({
     queryKey: ['billing-students'],
-    enabled: !admin,
+    enabled: !admin && !parent,
     queryFn: ({ signal }) => billing.students(signal),
   });
-  const student =
-    students.data?.find((item) => item.id === selection)?.id || students.data?.[0]?.id || '';
+  const students = family?.students ?? ownStudents;
+  const student = (parent ? family?.child?.id : students.data?.[0]?.id) ?? '';
   const orders = useQuery({
     queryKey: ['billing-orders', student, offset],
     enabled: !admin && !!student,
@@ -229,7 +241,7 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
                     value={student}
                     disabled={busy}
                     onChange={(event) => {
-                      setSelection(event.target.value);
+                      family?.selectChild(event.target.value);
                       setOffset(0);
                       setLatest(null);
                     }}
@@ -274,9 +286,6 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
                 </select>
               </label>
             </div>
-            {parent && students.isPending && <p role="status">Загружаем учеников…</p>}
-            {parent && students.error && <Alert tone="error">{explainError(students.error)}</Alert>}
-            {parent && students.data?.length === 0 && <p>Нет связанных учеников для оплаты.</p>}
             <strong className="bill-amount num">
               {config.data
                 ? money(selectedOrder?.amount_kopecks ?? config.data.quarter_price_kopecks)
