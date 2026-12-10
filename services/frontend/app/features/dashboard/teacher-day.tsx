@@ -6,11 +6,7 @@ import { Button } from '../../components/ui/button';
 import { useSession } from '../auth/session-context';
 import { useFeatures } from '../../lib/api/context';
 import { displayHomeworkDescription } from '../homework/display-description';
-import {
-  schoolDay,
-  schoolTime,
-  schoolWeek,
-} from '../schedule/school-dates';
+import { schoolDay, schoolTime, schoolWeek } from '../schedule/school-dates';
 import { matchPeriod } from '../schedule/school-periods';
 import {
   dayTitle,
@@ -80,18 +76,14 @@ export function TeacherDay() {
   ]
     .filter(Boolean)
     .join(' · ');
-  const queueSubjects = [
-    ...new Set((reviews.data?.items ?? []).map((item) => item.subject_name)),
-  ];
+  const queueSubjects = [...new Set((reviews.data?.items ?? []).map((item) => item.subject_name))];
   const queueClasses = [...new Set((reviews.data?.items ?? []).map((item) => item.class_name))];
-  const queueSub = [queueSubjects.join(', '), queueClasses.join(', ')]
-    .filter(Boolean)
-    .join(' · ');
+  const queueSub = [queueSubjects.join(', '), queueClasses.join(', ')].filter(Boolean).join(' · ');
 
   return (
-    <>
-      <header className="head" aria-label="Сегодня">
-        <h1 className="sr-only">Сегодня</h1>
+    <div className="og-t-agenda">
+      <header className="head og-t-agenda-title" aria-label="Сегодня">
+        <h1>Сегодня</h1>
         <div className="clock">
           <b className="num">{schoolTime(nowDate.toISOString())}</b>
           <div className="clock-info">
@@ -101,8 +93,8 @@ export function TeacherDay() {
                 <strong>
                   {active && activeRunning ? (
                     <>
-                      {active.subject_name}, <span className="hl">{active.class_name}</span>
-                      {' '}— до {schoolTime(active.ends_at)}
+                      {active.subject_name}, <span className="hl">{active.class_name}</span> — до{' '}
+                      {schoolTime(active.ends_at)}
                     </>
                   ) : (
                     next && (
@@ -288,14 +280,24 @@ export function TeacherDay() {
           {submitted.length > 0 && (
             <>
               <div className="queue-sum">
-                <b className="num">{submitted.length}</b>
-                <span className="queue-cap">
-                  {pluralRu(
+                <b className="num" aria-hidden="true">
+                  {submitted.length}
+                </b>
+                <span
+                  className="queue-cap"
+                  aria-label={pluralRu(
                     submitted.length,
                     'работа ждёт проверки',
                     'работы ждут проверки',
                     'работ ждут проверки',
                   )}
+                >
+                  {pluralRu(
+                    submitted.length,
+                    'работа ждёт проверки',
+                    'работы ждут проверки',
+                    'работ ждут проверки',
+                  ).replace(/^\d+ /u, '')}
                 </span>
               </div>
               {submitted.slice(0, 4).map((item) => (
@@ -324,6 +326,6 @@ export function TeacherDay() {
           )}
         </aside>
       </div>
-    </>
+    </div>
   );
 }

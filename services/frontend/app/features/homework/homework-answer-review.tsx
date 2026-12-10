@@ -25,11 +25,7 @@ export function HomeworkAnswerReview({
       <div className="sec-head">
         <h2 className="label">Работы учеников</h2>
         <div className="works-actions">
-          <Button
-            variant="ghost"
-            disabled={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
+          <Button variant="ghost" disabled={query.isFetching} onClick={() => void query.refetch()}>
             Обновить работы
           </Button>{' '}
           {studentId && (
@@ -47,7 +43,9 @@ export function HomeworkAnswerReview({
       </div>
       {query.isPending && <p role="status">Загружаем работы…</p>}
       {query.isError && <Alert tone="error">{explainError(query.error)}</Alert>}
-      {query.isSuccess && !query.data.length && <p className="works-none">Сданных работ пока нет.</p>}
+      {query.isSuccess && !query.data.length && (
+        <p className="works-none">Сданных работ пока нет.</p>
+      )}
       {(query.data ?? []).map((answer) => (
         <HomeworkAnswerCard key={answer.id} answer={answer} api={api}>
           {!studentId && (
@@ -94,12 +92,14 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const active = useRef<AbortController | null>(null);
+  const commentInput = useRef<HTMLTextAreaElement>(null);
   useEffect(() => () => active.current?.abort(), []);
   async function review(event: FormEvent, status: 'graded' | 'returned') {
     event.preventDefault();
     if (active.current) return;
     if (status === 'returned' && !comment.trim()) {
       setError('При возврате напишите, что нужно исправить.');
+      commentInput.current?.focus();
       return;
     }
     const controller = new AbortController();
@@ -107,7 +107,7 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
     setBusy(true);
     setError(null);
     try {
-      await api.reviewAnswer(
+      const result = await api.reviewAnswer(
         answer.homework_id,
         answer.id,
         {
@@ -117,9 +117,15 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
         },
         controller.signal,
       );
-      await cache.invalidateQueries({ queryKey: ['homework', 'answers', answer.homework_id] });
-      await cache.invalidateQueries({ queryKey: ['teacher-reviews'] });
-      await cache.invalidateQueries({ queryKey: ['teacher-reviews-preview'] });
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ['homework', 'answers', answer.homework_id] }),
+        cache.invalidateQueries({ queryKey: ['teacher-reviews'] }),
+        cache.invalidateQueries({ queryKey: ['teacher-reviews-preview'] }),
+      ]);
+      cache.setQueryData(
+        ['homework', 'answers', answer.homework_id, 'selected', answer.id],
+        result,
+      );
     } catch (error) {
       if (!controller.signal.aborted) {
         setError(explainError(error));
@@ -154,6 +160,7 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
       <label className="issue-field">
         <span className="label">Комментарий преподавателя</span>
         <textarea
+          ref={commentInput}
           className="textarea"
           maxLength={10000}
           value={comment}

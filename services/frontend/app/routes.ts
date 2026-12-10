@@ -14,6 +14,7 @@ export default [
     route('homework', 'routes/homework.tsx'),
     route('homework/:homeworkId', 'routes/homework-detail.tsx'),
     route('lessons/:lessonId', 'routes/teacher-lesson.tsx'),
+    route('teacher/classes', 'routes/teacher-classes.tsx'),
     layout('routes/operational.tsx', [
       route('analytics', 'routes/analytics.tsx'),
       route('workload', 'routes/workload.tsx'),

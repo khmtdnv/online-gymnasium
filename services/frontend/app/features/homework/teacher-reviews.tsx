@@ -1,59 +1,12 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { useFeatures } from '../../lib/api/context';
 import { schoolDatetime } from '../schedule/school-dates';
-import { HomeworkAnswerCard } from './homework-answer-form';
-import { ReviewForm } from './homework-answer-review';
+import { reviewLabels as labels, reviewPath, TeacherReviewDesk } from './teacher-review-desk';
 
 type QueueSort = 'new' | 'old';
-
-/** Выбранная работа: карточка попытки + форма решения рядом. */
-function SelectedAnswer({ homeworkId, answerId }: { homeworkId: number; answerId: number }) {
-  const { homework } = useFeatures();
-  const [retrying, setRetrying] = useState(false);
-  const query = useQuery({
-    queryKey: ['homework', 'answers', homeworkId, 'selected', answerId],
-    queryFn: ({ signal }) => homework.getAnswer(homeworkId, answerId, signal),
-  });
-  const retry = async () => {
-    setRetrying(true);
-    try {
-      await query.refetch();
-    } finally {
-      setRetrying(false);
-    }
-  };
-  return (
-    <section className="review-open" aria-label="Выбранная работа">
-      <Link className="link-acc" to="/homework">
-        ← Все работы
-      </Link>
-      {query.isPending && !retrying && <p role="status">Загружаем работу…</p>}
-      {(query.isError || retrying) && (
-        <div role={retrying ? 'status' : 'alert'} aria-busy={retrying}>
-          <p>{retrying ? 'Повторно загружаем работу…' : 'Не удалось открыть работу.'}</p>
-          <Button variant="secondary" disabled={retrying} onClick={() => void retry()}>
-            {retrying ? 'Повторяем…' : 'Повторить'}
-          </Button>
-        </div>
-      )}
-      {query.data && (
-        <div className="review-open-grid">
-          <HomeworkAnswerCard answer={query.data} api={homework} />
-          <div className="review-open-side">
-            {query.data.status === 'submitted' ? (
-              <ReviewForm answer={query.data} api={homework} />
-            ) : (
-              <p className="review-open-note">Работа уже проверена. Повторное решение невозможно.</p>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
 
 export function TeacherReviews() {
   const { homework } = useFeatures();
@@ -108,9 +61,36 @@ export function TeacherReviews() {
     .filter(Boolean)
     .join(' · ');
   const subjectsLine = queueTitle || 'Работы учеников по вашим заданиям';
-  const labels = { submitted: 'На проверке', graded: 'Проверено', returned: 'Возвращено' };
-  const openLabel = (status: string) =>
-    status === 'submitted' ? 'Проверить →' : 'Открыть →';
+  const valid = (value: number) => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+  if (params.has('answer') || params.has('homework')) {
+    if (!valid(answerId) || !valid(homeworkId))
+      return (
+        <section>
+          <h1>Некорректный номер работы</h1>
+          <Link to="/homework">К очереди проверки</Link>
+        </section>
+      );
+    const current = allItems.find(
+      (row) => row.answer_id === answerId && row.homework_id === homeworkId,
+    );
+    const next =
+      allItems.find(
+        (row) =>
+          row.answer_id !== answerId &&
+          row.status === 'submitted' &&
+          row.homework_id === homeworkId,
+      ) ?? allItems.find((row) => row.answer_id !== answerId && row.status === 'submitted');
+    return (
+      <TeacherReviewDesk
+        homeworkId={homeworkId}
+        answerId={answerId}
+        current={current}
+        next={next}
+        history={params.get('view') === 'history'}
+      />
+    );
+  }
+  const openLabel = (status: string) => (status === 'submitted' ? 'Проверить →' : 'Открыть →');
   return (
     <div className="reviews-page">
       <header className="page-head">
@@ -123,11 +103,6 @@ export function TeacherReviews() {
           <strong className="num">{counts.submitted}</strong>
         </div>
       </header>
-
-      {Number.isSafeInteger(answerId) &&
-        answerId > 0 &&
-        Number.isSafeInteger(homeworkId) &&
-        homeworkId > 0 && <SelectedAnswer answerId={answerId} homeworkId={homeworkId} />}
 
       <nav className="tabs" aria-label="Состояние работ">
         {(['submitted', 'graded', 'returned', 'all'] as const).map((value) => (
@@ -204,11 +179,7 @@ export function TeacherReviews() {
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
-        <Button
-          variant="ghost"
-          disabled={query.isFetching}
-          onClick={() => void query.refetch()}
-        >
+        <Button variant="ghost" disabled={query.isFetching} onClick={() => void query.refetch()}>
           Обновить
         </Button>
       </div>
@@ -222,7 +193,9 @@ export function TeacherReviews() {
           </button>
         </p>
       )}
-      {query.isSuccess && !items.length && <p className="reviews-none">В загруженных работах ничего не найдено.</p>}
+      {query.isSuccess && !items.length && (
+        <p className="reviews-none">В загруженных работах ничего не найдено.</p>
+      )}
       {!!items.length && (
         <>
           <p className="result num">
@@ -230,38 +203,37 @@ export function TeacherReviews() {
             {filter === 'all' ? 'все статусы' : labels[filter]}
             {query.hasNextPage && ' · показаны загруженные'}
           </p>
-          <table className="grid review">
-            <thead>
-              <tr>
-                <th className="label">Ученик</th>
-                <th className="label">Предмет</th>
-                <th className="label">Класс</th>
-                <th className="label">Сдано</th>
-                <th className="label">Действие</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.answer_id}>
-                  <td className="review-student">{item.student_name}</td>
-                  <td>{item.subject_name}</td>
-                  <td className="review-class num">{item.class_name}</td>
-                  <td className="when-cell">
-                    <span className="when num">{schoolDatetime(item.submitted_at)}</span>
-                    <span className={`chip rchip is-${item.status}`}>{labels[item.status]}</span>
-                  </td>
-                  <td>
-                    <Link
-                      className="link-acc"
-                      to={`/homework?answer=${item.answer_id}&homework=${item.homework_id}`}
-                    >
-                      {openLabel(item.status)}
-                    </Link>
-                  </td>
+          <div className="og-t-queue-scroll" role="region" aria-label="Реестр работ" tabIndex={0}>
+            <table className="grid review">
+              <thead>
+                <tr>
+                  <th className="label">Ученик</th>
+                  <th className="label">Предмет</th>
+                  <th className="label">Класс</th>
+                  <th className="label">Сдано</th>
+                  <th className="label">Действие</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.answer_id}>
+                    <td className="review-student">{item.student_name}</td>
+                    <td>{item.subject_name}</td>
+                    <td className="review-class num">{item.class_name}</td>
+                    <td className="when-cell">
+                      <span className="when num">{schoolDatetime(item.submitted_at)}</span>
+                      <span className={`chip rchip is-${item.status}`}>{labels[item.status]}</span>
+                    </td>
+                    <td>
+                      <Link className="link-acc" to={reviewPath(item.homework_id, item.answer_id)}>
+                        {openLabel(item.status)}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
       {query.hasNextPage && (

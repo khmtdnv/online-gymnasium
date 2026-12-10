@@ -8,6 +8,7 @@ import { Button } from './ui/button';
 import { Alert } from './ui/alert';
 import { StudentShell } from './student-shell';
 import { ParentShell } from './parent-shell';
+import { TeacherShell } from './teacher-shell';
 
 export const roleLabels = {
   admin: 'Администратор',
@@ -144,6 +145,13 @@ export function AppShell({
       <ParentShell onLogout={onLogout} notificationControl={notificationControl}>
         {children}
       </ParentShell>
+    );
+  }
+  if (user.role === 'teacher') {
+    return (
+      <TeacherShell onLogout={onLogout} notificationControl={notificationControl}>
+        {children}
+      </TeacherShell>
     );
   }
   const links = sectionLinks(user.role);
