@@ -1,0 +1,8 @@
+/* Leave the sidebar fixed-width and scroll only the result grid if needed. */
+body.change-list .main > .content {
+  flex: 1 1 0;
+  min-width: 0;
+}
+body.change-list #changelist .changelist-form-container > div {
+  min-width: 0;
+}
