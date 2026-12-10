@@ -55,6 +55,17 @@ class ProgressRow(BaseModel):
     average_grade: float = Field(ge=2, le=5, allow_inf_nan=False)
 
 
+class ClassDailyWorkload(BaseModel):
+    """Готовый дневной расчёт нагрузки класса из внутреннего хранилища Analytics."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    class_id: int = Field(strict=True, ge=1, le=2147483647)
+    day: date
+    planned_lessons_count: int = Field(strict=True, ge=0)
+    planned_minutes: int = Field(strict=True, ge=0)
+    refreshed_at: AwareDatetime
+
+
 class NamedProgressRow(ProgressRow):
     student_name: str
     subject_name: str

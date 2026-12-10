@@ -1,11 +1,14 @@
 """Ограниченный read-клиент Analytics с собственным служебным секретом."""
 
+from datetime import date
+
 import httpx
 from pydantic import TypeAdapter, ValidationError
 
 from gateway_service.application.analytics import (
     AuditEvent,
     AuditQuery,
+    ClassDailyWorkload,
     ProgressQuery,
     ProgressRow,
 )
@@ -17,6 +20,10 @@ class AnalyticsUnavailableError(Exception):
 
 class AnalyticsQueryTooLargeError(Exception):
     """Владелец попросил сузить слишком большой отчёт."""
+
+
+class AnalyticsWorkloadNotFoundError(Exception):
+    """Готовый расчёт для запрошенного дня ещё не существует."""
 
 
 class AnalyticsClient:
@@ -59,3 +66,21 @@ class AnalyticsClient:
         if len({row.event_id for row in rows}) != len(rows):
             raise AnalyticsUnavailableError
         return rows
+
+    async def get_workload(self, class_id: int, day: date) -> ClassDailyWorkload:
+        """Читает готовый дневной расчёт; 404 означает отсутствие расчёта."""
+        try:
+            response = await self._client.get(
+                "/internal/workload",
+                params={"class_id": class_id, "day": day.isoformat()},
+                headers=self._headers,
+                timeout=10.0,
+                follow_redirects=False,
+            )
+            if response.status_code == 404:
+                raise AnalyticsWorkloadNotFoundError
+            if response.status_code != 200:
+                raise AnalyticsUnavailableError
+            return ClassDailyWorkload.model_validate_json(response.content)
+        except (httpx.HTTPError, ValidationError) as exc:
+            raise AnalyticsUnavailableError from exc

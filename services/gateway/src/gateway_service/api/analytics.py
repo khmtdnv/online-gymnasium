@@ -1,5 +1,6 @@
 """Административный отчёт и общий аудит через проверенный Gateway."""
 
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -10,6 +11,7 @@ from gateway_service.api.security import RequireRoles
 from gateway_service.application.analytics import (
     AuditEvent,
     AuditQuery,
+    ClassDailyWorkload,
     NamedProgressRow,
     ProgressQuery,
     ProgressRow,
@@ -19,6 +21,7 @@ from gateway_service.domain.user import Role
 from gateway_service.infrastructure.analytics_client import (
     AnalyticsQueryTooLargeError,
     AnalyticsUnavailableError,
+    AnalyticsWorkloadNotFoundError,
 )
 from gateway_service.infrastructure.journal_client import (
     ClassNameResponse,
@@ -96,6 +99,23 @@ async def audit_events(
         return await get_client(request).list_events(query)
     except AnalyticsQueryTooLargeError as exc:
         raise HTTPException(422, "Narrow the audit period") from exc
+    except AnalyticsUnavailableError as exc:
+        raise HTTPException(503, "Analytics unavailable") from exc
+
+
+@router.get("/workload", response_model=ClassDailyWorkload)
+async def workload(
+    request: Request,
+    response: Response,
+    class_id: Annotated[int, Query(ge=1, le=2147483647)],
+    day: date,
+) -> ClassDailyWorkload:
+    """Отдаёт готовый дневной расчёт без запуска пересчёта и без служебных деталей."""
+    response.headers["Cache-Control"] = "private, no-store"
+    try:
+        return await get_client(request).get_workload(class_id, day)
+    except AnalyticsWorkloadNotFoundError as exc:
+        raise HTTPException(404, "Workload was not found") from exc
     except AnalyticsUnavailableError as exc:
         raise HTTPException(503, "Analytics unavailable") from exc
 

@@ -30,6 +30,21 @@ class FailingWorkloadRepository:
         raise RuntimeError("ClickHouse connection refused")
 
 
+def build_workload_app(repository_factory, audit_repository_factory=lambda: None):
+    """Собирает приложение с сервисным секретом для внутренних маршрутов."""
+    from analytics_service.api.app import create_app
+
+    return create_app(
+        repository_factory,
+        audit_repository_factory=audit_repository_factory,
+        audit_service_token=WORKLOAD_TEST_TOKEN,
+    )
+
+
+WORKLOAD_TEST_TOKEN = "test-read"
+INTERNAL_HEADERS = {"Authorization": f"Bearer {WORKLOAD_TEST_TOKEN}"}
+
+
 def workload() -> ClassDailyWorkload:
     return ClassDailyWorkload(
         class_id=10,
@@ -41,14 +56,13 @@ def workload() -> ClassDailyWorkload:
 
 
 def test_get_workload_returns_materialized_result() -> None:
-    from analytics_service.api.app import create_app
-
-    app = create_app(repository_factory=lambda: FakeWorkloadRepository(workload()))
+    app = build_workload_app(lambda: FakeWorkloadRepository(workload()))
 
     with TestClient(app) as client:
         response = client.get(
-            "/workload",
+            "/internal/workload",
             params={"class_id": 10, "day": "2026-10-02"},
+            headers=INTERNAL_HEADERS,
         )
 
     assert response.status_code == 200
@@ -61,20 +75,38 @@ def test_get_workload_returns_materialized_result() -> None:
     }
 
 
+def test_internal_workload_requires_service_token() -> None:
+    app = build_workload_app(lambda: FakeWorkloadRepository(workload()))
+
+    with TestClient(app) as client:
+        without_token = client.get(
+            "/internal/workload",
+            params={"class_id": 10, "day": "2026-10-02"},
+        )
+        wrong_token = client.get(
+            "/internal/workload",
+            params={"class_id": 10, "day": "2026-10-02"},
+            headers={"Authorization": "Bearer wrong-token"},
+        )
+
+    assert without_token.status_code == 401
+    assert wrong_token.status_code == 401
+
+
 def test_get_workload_uses_fastapi_repository_dependency_override() -> None:
-    from analytics_service.api.app import create_app
     from analytics_service.api.dependencies import get_workload_repository
 
     repository_factory = Mock()
-    app = create_app(repository_factory=repository_factory)
+    app = build_workload_app(repository_factory)
     app.dependency_overrides[get_workload_repository] = lambda: FakeWorkloadRepository(
         workload()
     )
 
     with TestClient(app) as client:
         response = client.get(
-            "/workload",
+            "/internal/workload",
             params={"class_id": 10, "day": "2026-10-02"},
+            headers=INTERNAL_HEADERS,
         )
 
     assert response.status_code == 200
@@ -82,14 +114,13 @@ def test_get_workload_uses_fastapi_repository_dependency_override() -> None:
 
 
 def test_get_workload_returns_404_when_workload_is_missing() -> None:
-    from analytics_service.api.app import create_app
-
-    app = create_app(repository_factory=lambda: FakeWorkloadRepository(None))
+    app = build_workload_app(lambda: FakeWorkloadRepository(None))
 
     with TestClient(app) as client:
         response = client.get(
-            "/workload",
+            "/internal/workload",
             params={"class_id": 10, "day": "2026-10-02"},
+            headers=INTERNAL_HEADERS,
         )
 
     assert response.status_code == 404
@@ -97,14 +128,13 @@ def test_get_workload_returns_404_when_workload_is_missing() -> None:
 
 
 def test_get_workload_returns_503_when_clickhouse_query_fails() -> None:
-    from analytics_service.api.app import create_app
-
-    app = create_app(repository_factory=FailingWorkloadRepository)
+    app = build_workload_app(FailingWorkloadRepository)
 
     with TestClient(app, raise_server_exceptions=False) as client:
         response = client.get(
-            "/workload",
+            "/internal/workload",
             params={"class_id": 10, "day": "2026-10-02"},
+            headers=INTERNAL_HEADERS,
         )
 
     assert response.status_code == 503
@@ -112,30 +142,28 @@ def test_get_workload_returns_503_when_clickhouse_query_fails() -> None:
 
 
 def test_get_workload_rejects_non_positive_class_id() -> None:
-    from analytics_service.api.app import create_app
-
     repository_factory = Mock()
-    app = create_app(repository_factory=repository_factory)
+    app = build_workload_app(repository_factory)
 
     with TestClient(app) as client:
         response = client.get(
-            "/workload",
+            "/internal/workload",
             params={"class_id": 0, "day": "2026-10-02"},
+            headers=INTERNAL_HEADERS,
         )
 
     assert response.status_code == 422
 
 
 def test_get_workload_rejects_invalid_day() -> None:
-    from analytics_service.api.app import create_app
-
     repository_factory = Mock()
-    app = create_app(repository_factory=repository_factory)
+    app = build_workload_app(repository_factory)
 
     with TestClient(app) as client:
         response = client.get(
-            "/workload",
+            "/internal/workload",
             params={"class_id": 10, "day": "not-a-date"},
+            headers=INTERNAL_HEADERS,
         )
 
     assert response.status_code == 422
