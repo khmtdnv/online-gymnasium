@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 from urllib.request import build_opener, ProxyHandler
 
 from bootstrap import check_compose, check_directory
-from manifest import APIS, ENV_DIR, JOBS, PORT, PROJECT, ROOT, STORES, VOL_NAMES, WORKERS, verify_manifest
+from manifest import APIS, ENV_DIR, JOBS, KAFKA_READY, PORT, PROJECT, ROOT, STORES, VOL_NAMES, WORKERS, verify_manifest
 
 CONFIG = Path(ENV_DIR)
 MANIFEST = CONFIG / 'compose.json'
@@ -99,6 +99,13 @@ def verify_runtime(manifest):
                 or item['HostConfig']['MemorySwap'] != item['HostConfig']['Memory']
                 or (item['HostConfig'].get('PortBindings') or {}) != ({'80/tcp': [{'HostIp':'127.0.0.1','HostPort':str(PORT)}]} if name == 'web' else {})):
             raise RuntimeError(f'Runtime limits mismatch: {name}')
+        if name == 'schedule-kafka':
+            source, target, _mode = KAFKA_READY.split(':')
+            if item['Config'].get('Healthcheck', {}).get('Test') != spec['healthcheck']['test'] or not any(
+                mount['Type'] == 'bind' and mount['Source'] == str(ROOT / source)
+                and mount['Destination'] == target and not mount['RW'] for mount in item['Mounts']
+            ):
+                raise RuntimeError('Kafka probe not applied to runtime')
         if set(item['NetworkSettings']['Networks']) != {f'{PROJECT}_{key}' for key in spec['networks']}:
             raise RuntimeError(f'Runtime network mismatch: {name}')
         for mount in item['Mounts']:
@@ -133,8 +140,8 @@ def start(manifest):
         verify_runtime(manifest)
         return
     resources(min_ram=1550)
-    # Kafka's health window (35s interval x 8 retries + start period) can take ~5
-    # minutes on a cold start; wait the full window before failing.
+    # Allow for cold stores and Kafka's startup grace period. A health check
+    # does not launch a second JVM inside Kafka's memory cgroup.
     compose('up','-d','--no-deps','--no-build','--wait','--wait-timeout','300',*sorted(STORES),timeout=380)
     for job in JOBS:
         resources(min_ram=1400)

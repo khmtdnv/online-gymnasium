@@ -3,6 +3,8 @@ from copy import deepcopy
 from pathlib import Path
 import importlib
 import shutil
+import socket
+import struct
 import subprocess as sp
 import tempfile
 import types
@@ -75,6 +77,39 @@ class PreviewContract(unittest.TestCase):
         bad['services']['foreign-api'] = {'image':'anything'}
         with self.assertRaises(ValueError):
             manifest.compile_manifest(bad)
+
+    @unittest.skipUnless(shutil.which('bash') and shutil.which('od'), 'Probe requires bash and od')
+    def test_kafka_readiness_requires_a_complete_protocol_response(self):
+        # The listener sends an ApiVersions v0 response, not just a TCP SYN/ACK.
+        valid = struct.pack('!i4shi3h', 16, b'OGV2', 0, 1, 18, 0, 4)
+        variants = (
+            (valid, True), (b'', False), (valid[:-1], False),
+            (valid.replace(b'OGV2', b'FAIL'), False),
+            (valid[:8] + b'\x00\x23' + valid[10:], False),
+            (valid[:3] + b'\x0f' + valid[4:], False),
+            (struct.pack('!i4shi', 10, b'OGV2', 0, 0), False),
+        )
+        probe = manifest.ROOT / 'deploy/v2/kafka-ready.sh'
+        for response, ok in variants:
+            with self.subTest(response=response), socket.socket() as listener:
+                listener.bind(('127.0.0.1', 0))
+                listener.listen(1)
+                listener.settimeout(4)
+                with sp.Popen(['bash', str(probe), str(listener.getsockname()[1])]) as process:
+                    client, _ = listener.accept()
+                    with client, client.makefile('rb') as request:
+                        client.settimeout(4)
+                        self.assertEqual(request.read(14), struct.pack('!ihh4sh', 10, 18, 0, b'OGV2', 0))
+                        client.sendall(response)
+                        client.shutdown(socket.SHUT_WR)
+                        self.assertEqual(process.wait(timeout=4) == 0, ok)
+        kafka = self.topology['services']['schedule-kafka']
+        self.assertIn(manifest.KAFKA_READY, kafka['volumes'])
+        self.assertEqual(kafka['healthcheck']['test'][:3], ['CMD', '/usr/bin/timeout', '4s'])
+        changed = deepcopy(self.topology)
+        changed['services']['schedule-kafka']['healthcheck']['test'] = ['CMD', 'true']
+        with self.assertRaisesRegex(ValueError, 'bounded readiness probe'):
+            manifest.verify_manifest(changed)
 
     def test_new_credentials_match_only_intended_resources(self):
         s = self.settings

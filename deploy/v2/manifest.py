@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compile a deliberately closed VPS topology from the tracked service contracts."""
 import collections
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -49,7 +50,12 @@ VOL_NAMES = {'db', 'kafka', 'kafka_config', 'kafka_secrets', 'rabbitmq', 'analyt
 POSTGRES_INIT = './deploy/v2/postgres-init.sh:/docker-entrypoint-initdb.d/10-domain-databases.sh:ro'
 CLICKHOUSE_LIMITS = './deploy/v2/clickhouse-budget.xml:/etc/clickhouse-server/config.d/og-v2-budget.xml:ro'
 RABBIT_LIMITS = './deploy/v2/rabbitmq-budget.conf:/etc/rabbitmq/conf.d/90-og-v2-budget.conf:ro'
-REPO_BINDS = {'./services/homework/minio:/init:ro', POSTGRES_INIT, CLICKHOUSE_LIMITS, RABBIT_LIMITS}
+KAFKA_READY = './deploy/v2/kafka-ready.sh:/usr/local/lib/og-v2/kafka-ready.sh:ro'
+KAFKA_HEALTH = {
+    'test': ['CMD', '/usr/bin/timeout', '4s', '/bin/bash', '/usr/local/lib/og-v2/kafka-ready.sh'],
+    'interval': '10s', 'timeout': '6s', 'retries': 8, 'start_period': '90s',
+}
+REPO_BINDS = {'./services/homework/minio:/init:ro', POSTGRES_INIT, CLICKHOUSE_LIMITS, RABBIT_LIMITS, KAFKA_READY}
 
 
 def env_name(path):
@@ -118,9 +124,11 @@ def compile_manifest(base):
                         'interval': '5s', 'timeout': '3s', 'retries': 20, 'start_period': '10s'},
         'volumes': ['db:/var/lib/postgresql', POSTGRES_INIT],
     }
-    services['schedule-kafka'].update(volumes=['kafka:/var/lib/kafka/data', 'kafka_config:/mnt/shared/config', 'kafka_secrets:/etc/kafka/secrets'],
-        healthcheck={'test': ['CMD-SHELL', 'JMX_PORT= KAFKA_HEAP_OPTS="-Xms24m -Xmx96m" /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:19092 --list >/dev/null'],
-                     'interval': '35s', 'timeout': '12s', 'retries': 8, 'start_period': '25s'})
+    services['schedule-kafka'].update(
+        volumes=['kafka:/var/lib/kafka/data', 'kafka_config:/mnt/shared/config',
+                 'kafka_secrets:/etc/kafka/secrets', KAFKA_READY],
+        healthcheck=deepcopy(KAFKA_HEALTH),
+    )
     services['schedule-redis']['command'] = ['redis-server', '--maxmemory', '48mb', '--maxmemory-policy', 'allkeys-lru', '--save', '', '--appendonly', 'no']
     services['analytics-clickhouse']['ulimits'] = {'nofile': {'soft': 32768, 'hard': 32768}}
     services['analytics-clickhouse']['volumes'].append(CLICKHOUSE_LIMITS)
@@ -173,6 +181,9 @@ def verify_manifest(manifest):
         for bind in service.get('volumes', []):
             if bind not in REPO_BINDS and bind.split(':', 1)[0] not in VOL_NAMES:
                 raise ValueError(f'Mount escaped at {name}')
+    kafka = services['schedule-kafka']
+    if kafka.get('healthcheck') != KAFKA_HEALTH or KAFKA_READY not in kafka.get('volumes', []):
+        raise ValueError('Kafka must use the bounded readiness probe')
     counts = collections.Counter(service['image'] for service in services.values() if 'build' in service)
     if any(n != 1 for n in counts.values()) or set(counts) != {service['image'] for service in services.values() if service.get('pull_policy') == 'never'}:
         raise ValueError('Build image sharing mismatch')
