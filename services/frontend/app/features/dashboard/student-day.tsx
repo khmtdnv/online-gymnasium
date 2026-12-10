@@ -557,9 +557,7 @@ export function StudentDay() {
               <strong>
                 {new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(average)}
               </strong>
-              <small>
-                {gradeCount} {pluralRu(gradeCount, 'оценка', 'оценки', 'оценок')}
-              </small>
+              <small>{pluralRu(gradeCount, 'оценка', 'оценки', 'оценок')}</small>
             </div>
           ) : (
             <p>Оценок за четверть пока нет.</p>

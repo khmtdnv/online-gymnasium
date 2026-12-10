@@ -312,6 +312,40 @@ test('UI mock: статус урока обновляется на открыт�
   await expect(page.getByText('Алгебра — до 09:45')).toBeVisible();
 });
 
+test('UI mock: средний балл ученика учитывает число оценок по предмету', async ({
+  page,
+  context,
+}) => {
+  await mockBackend(context, 'student');
+  await mockDashboardSchedule(context, false);
+  await mockStudentDashboardData(context);
+  await context.route('**/api/v1/diary', (route) =>
+    route.fulfill({
+      json: {
+        week_start: '2026-10-19',
+        timezone: 'Asia/Yekaterinburg',
+        demo_cutoff: null,
+        quarter: 1,
+        lessons: [],
+        summary: {
+          quarter: 1,
+          quarter_from: '2026-09-01',
+          quarter_to: '2026-10-24',
+          absences: [],
+          subject_averages: [
+            { subject_id: 1, average: 4, grade_count: 3, quarter_grade: 4 },
+            { subject_id: 2, average: 5, grade_count: 1, quarter_grade: 5 },
+          ],
+        },
+      },
+    }),
+  );
+  await login(page, 'student-home');
+  const progress = page.getByRole('region', { name: 'Мой прогресс', exact: true });
+  await expect(progress.getByText('4,25', { exact: true })).toBeVisible();
+  await expect(progress.getByText('4 оценки', { exact: true })).toBeVisible();
+});
+
 test('UI mock: ученик повторяет загрузку расписания и заданий', async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 844 });
   await mockBackend(context, 'student');
