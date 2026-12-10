@@ -110,6 +110,32 @@ class PreviewContract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bootstrap.check_directory(path)
 
+    def test_local_billing_requires_the_v2_database_and_no_external_keys(self):
+        def check(**overrides):
+            with tempfile.TemporaryDirectory() as root:
+                path = Path(root) / 'private'
+                settings = deepcopy(self.settings)
+                password = settings['postgres.env']['OGV2_PG_billing']
+                settings['billing.env'].update(
+                    BILLING_LOCAL_PREVIEW='true',
+                    DATABASE_URL=f'postgresql+asyncpg://billing:{password}@postgres:5432/billing',
+                )
+                settings['billing.env'].update(overrides)
+                bootstrap.write_settings(path, settings)
+                bootstrap.check_directory(path)
+
+        check()
+        for overrides in (
+            {'BILLING_LOCAL_PREVIEW': 'yes'},
+            {'YOOKASSA_SHOP_ID': 'external'},
+            {'YOOKASSA_SECRET_KEY': 'external'},
+            {'PUBLIC_ORIGIN': 'https://example.test'},
+            {'DATABASE_URL': f'postgresql+asyncpg://billing:{self.settings["postgres.env"]["OGV2_PG_billing"]}@billing-postgres:5432/billing'},
+            {'DATABASE_URL': 'postgresql+asyncpg://billing:wrong@postgres:5432/billing'},
+        ):
+            with self.subTest(setting=next(iter(overrides))), self.assertRaises(ValueError):
+                check(**overrides)
+
     def test_compose_manifest_lifecycle(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / 'private'

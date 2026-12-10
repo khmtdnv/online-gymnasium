@@ -117,6 +117,7 @@ def create_app(
         return {
             "configured": service.provider is not None,
             "test_only": True,
+            **({"local_preview": True} if service.local_preview else {}),
             "price_kopecks": service.price_kopecks,
             "quarter_price_kopecks": service.quarter_price_kopecks,
             "currency": "RUB",

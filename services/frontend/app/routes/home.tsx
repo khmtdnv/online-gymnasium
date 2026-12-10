@@ -159,8 +159,7 @@ function ParentDay() {
                   {rubles(unpaid.amount_kopecks)}
                 </h2>
                 <p className="focus-note">
-                  Оплата обучения проходит через защищённый шлюз ЮKassa. Статус платежа, чек и
-                  история — в разделе «Оплата и биллинг».
+                  Доступный способ оплаты, статус платежа и квитанции — в разделе «Оплата и биллинг».
                 </p>
                 <div className="focus-actions">
                   {unpaid.payment?.status === 'pending' && unpaid.payment.confirmation_url ? (

@@ -28,7 +28,9 @@ logger = logging.getLogger(__name__)
 class WorkerSettings(BillingSettings):
     """API и worker разделяют данные БД, транспорт вынесен в.worker.env."""
 
-    model_config = SettingsConfigDict(env_file=(".env", ".worker.env"), extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(".env", ".worker.env"), extra="ignore", hide_input_in_errors=True
+    )
     kafka_bootstrap_servers: str = ""
     platform_events_topic: str = "platform.events.v1"
     journal_base_url: str = ""

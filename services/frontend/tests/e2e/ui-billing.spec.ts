@@ -125,6 +125,76 @@ test('оплата: отключённый магазин и безопасны�
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('песочница явно обозначена и не отправляет ученика в банк', async ({ page, context }) => {
+  let settled = false;
+  const destinations: string[] = [];
+  await context.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname === '127.0.0.1') return route.fallback();
+    destinations.push(url.origin);
+    return route.abort();
+  });
+  await context.route('**/api/v1/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    switch (path) {
+      case '/api/v1/auth/refresh':
+        return route.fulfill({ json: { access_token: 'test' } });
+      case '/api/v1/auth/me':
+        return route.fulfill({
+          json: { id: student, role: 'student', email: 'student@example.test' },
+        });
+      case '/api/v1/billing/config':
+        return route.fulfill({
+          json: {
+            configured: true,
+            test_only: true,
+            local_preview: true,
+            price_kopecks: 300000,
+            currency: 'RUB',
+          },
+        });
+      case '/api/v1/billing/students':
+        return route.fulfill({ json: [{ id: student, name: 'Петров Иван' }] });
+      case '/api/v1/billing/orders':
+        return route.fulfill({
+          json: [
+            {
+              id: 2,
+              student_id: student,
+              study_month: '2026-11-01',
+              period_type: 'quarter',
+              amount_kopecks: 900000,
+              currency: 'RUB',
+              status: settled ? 'paid' : 'unpaid',
+              payment: settled ? payment({ status: 'succeeded', amount_kopecks: 900000 }) : null,
+            },
+          ],
+        });
+      case '/api/v1/billing/payments':
+        expect(route.request().postDataJSON()).toMatchObject({
+          student_id: student,
+          study_month: '2026-11-01',
+          period_type: 'quarter',
+        });
+        settled = true;
+        return route.fulfill({
+          status: 202,
+          json: payment({ status: 'succeeded', amount_kopecks: 900000 }),
+        });
+      default:
+        return route.fulfill({ json: [] });
+    }
+  });
+  await page.goto('/billing');
+  await page.getByLabel('Начало учебного года').fill('2026');
+  await page.getByLabel('Учебная четверть').selectOption('11');
+  await expect(page.getByText('Учебная симуляция:', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Симулировать оплату четверти' }).click();
+  await expect(page.getByText('Платёж №1: Оплачено')).toBeVisible();
+  await expect(page.getByRole('link', { name: /ЮKassa/ })).toHaveCount(0);
+  expect(destinations).toEqual([]);
+});
+
 test('история родителя: семь статусов из таблицы спецификации и действия по статусу', async ({
   page,
   context,

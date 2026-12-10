@@ -38,7 +38,10 @@ def parse(path):
         if not raw or raw.lstrip().startswith('#'):
             continue
         key, equals, value = raw.partition('=')
-        if not equals or not NAME.fullmatch(key) or key in pairs:
+        scoped_db_key = path.name == 'postgres.env' and key in {
+            f'OGV2_PG_{name}' for name in DB_SERVICES
+        }
+        if not equals or not (NAME.fullmatch(key) or scoped_db_key) or key in pairs:
             raise ValueError(f'Unsupported or duplicate assignment in {path.name}')
         pairs[key] = value
     return pairs
@@ -74,7 +77,8 @@ def build_values(root):
     settings['gateway.env'].update(PUBLIC_ORIGIN=ORIGIN, REFRESH_COOKIE_SECURE='false', ENFORCE_TUITION_ACCESS='false')
     settings['backoffice.env'].update(BACKOFFICE_DEBUG='False', BACKOFFICE_CSRF_TRUSTED_ORIGINS=ORIGIN,
                                       BACKOFFICE_SECURE_COOKIES='False', BACKOFFICE_TRUST_PROXY='False')
-    settings['billing.env'].update(PUBLIC_ORIGIN=ORIGIN, YOOKASSA_SHOP_ID='', YOOKASSA_SECRET_KEY='')
+    settings['billing.env'].update(PUBLIC_ORIGIN=ORIGIN, YOOKASSA_SHOP_ID='',
+                                   YOOKASSA_SECRET_KEY='', BILLING_LOCAL_PREVIEW='false')
     kafka = settings['schedule.kafka.env']
     kafka.update(CLUSTER_ID=base64.urlsafe_b64encode(secrets.token_bytes(16)).decode().rstrip('='),
                  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP='CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT',
@@ -153,6 +157,16 @@ def check_directory(path):
     billing = parse(path / 'billing.env')
     if billing.get('PUBLIC_ORIGIN') != ORIGIN or billing.get('YOOKASSA_SHOP_ID') != '' or billing.get('YOOKASSA_SECRET_KEY') != '':
         raise ValueError('External billing credentials are prohibited')
+    mode = billing.get('BILLING_LOCAL_PREVIEW', 'false')
+    if mode not in {'true', 'false'}:
+        raise ValueError('Invalid local billing mode')
+    if mode == 'true':
+        db = parse(path / 'postgres.env')
+        password = db.get('OGV2_PG_billing', '')
+        if not re.fullmatch(r'[0-9a-f]{48}', password) or billing.get('DATABASE_URL') != (
+            f'postgresql+asyncpg://billing:{password}@postgres:5432/billing'
+        ):
+            raise ValueError('Local settlement must use scoped V2 billing credentials')
 
 
 def check_compose(path, root):

@@ -58,6 +58,7 @@ class BillingConfig(BillingData):
 
     configured: bool = Field(strict=True)
     test_only: Literal[True]
+    local_preview: Literal[True] | None = None
     price_kopecks: int = Field(strict=True, ge=100, le=100000000)
     quarter_price_kopecks: int = Field(
         default=900000, strict=True, ge=100, le=100000000

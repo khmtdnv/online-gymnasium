@@ -9,8 +9,11 @@ from billing_service.provider import (
     RefundNotAllowedError,
     YooKassaClient,
 )
+from billing_service.sandbox import PreviewSettlement
 from billing_service.storage import BillingConflictError, BillingStore
 from billing_service.study_quarters import study_quarter_for_date
+
+BillingProvider = YooKassaClient | PreviewSettlement
 
 
 class BillingService:
@@ -19,14 +22,18 @@ class BillingService:
     def __init__(
         self,
         store: BillingStore,
-        provider: YooKassaClient | None,
+        provider: BillingProvider | None,
         price_kopecks: int,
         quarter_price_kopecks: int = 900000,
     ) -> None:
         self.store, self.provider, self.price_kopecks = store, provider, price_kopecks
         self.quarter_price_kopecks = quarter_price_kopecks
 
-    def require_provider(self) -> YooKassaClient:
+    @property
+    def local_preview(self) -> bool:
+        return isinstance(self.provider, PreviewSettlement)
+
+    def require_provider(self) -> BillingProvider:
         if self.provider is None:
             raise ProviderUnavailableError
         return self.provider

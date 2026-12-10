@@ -75,7 +75,9 @@ export default function BillingPage() {
 function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) {
   const { billing } = useFeatures();
   const [searchParams] = useSearchParams();
-  const [selection, setSelection] = useState(() => (parent ? searchParams.get('student_id') ?? '' : ''));
+  const [selection, setSelection] = useState(() =>
+    parent ? (searchParams.get('student_id') ?? '') : '',
+  );
   const [year, setYear] = useState(() => {
     const now = new Date();
     return now.getUTCMonth() < 5 ? now.getUTCFullYear() - 1 : now.getUTCFullYear();
@@ -117,12 +119,14 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
     queryKey: ['billing-config'],
     queryFn: ({ signal }) => billing.config(signal),
   });
+  const localPreview = config.data?.local_preview === true;
   const students = useQuery({
     queryKey: ['billing-students'],
     enabled: !admin,
     queryFn: ({ signal }) => billing.students(signal),
   });
-  const student = students.data?.find((item) => item.id === selection)?.id || students.data?.[0]?.id || '';
+  const student =
+    students.data?.find((item) => item.id === selection)?.id || students.data?.[0]?.id || '';
   const orders = useQuery({
     queryKey: ['billing-orders', student, offset],
     enabled: !admin && !!student,
@@ -175,7 +179,9 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
               ? 'Оплата возвращена'
               : 'Счёт выставлен, ожидает оплаты';
   const resumeUrl =
-    selectedOrder?.payment?.status === 'pending' ? selectedOrder.payment.confirmation_url : null;
+    !localPreview && selectedOrder?.payment?.status === 'pending'
+      ? selectedOrder.payment.confirmation_url
+      : null;
   return (
     <div className="billing-page">
       <header className="page-head">
@@ -187,8 +193,9 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
         </div>
       </header>
       <Alert>
-        Только тестовый магазин ЮKassa. Настоящих списаний нет. Возвращение с платёжной страницы
-        само по себе не подтверждает оплату.
+        {localPreview
+          ? 'Учебная симуляция: деньги не списываются, банковские данные не нужны. Статус меняется только в этом предпросмотре.'
+          : 'Только тестовый магазин ЮKassa. Настоящих списаний нет. Возвращение с платёжной страницы само по себе не подтверждает оплату.'}
       </Alert>
       {config.error && <Alert tone="error">{explainError(config.error)}</Alert>}
       {config.data && !config.data.configured && (
@@ -285,8 +292,8 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
             {resumeUrl && (
               <div className="billing-resume">
                 <p>
-                  Для этой четверти уже создан платёж. Продолжите оплату или проверьте её статус
-                  в истории ниже.
+                  Для этой четверти уже создан платёж. Продолжите оплату или проверьте её статус в
+                  истории ниже.
                 </p>
                 <a
                   className="button button-primary"
@@ -322,14 +329,19 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
                         keyFor(name),
                         'quarter',
                       );
-                      if (['canceled', 'refunded'].includes(result.status)) keys.current.delete(name);
+                      if (['canceled', 'refunded'].includes(result.status))
+                        keys.current.delete(name);
                       return result;
                     });
                   }}
                 >
-                  Перейти к оплате четверти
+                  {localPreview ? 'Симулировать оплату четверти' : 'Перейти к оплате четверти'}
                 </Button>
-                <small>ЮKassa · тестовый режим: реальные списания не проходят</small>
+                <small>
+                  {localPreview
+                    ? 'Без перехода в банк и без списаний'
+                    : 'ЮKassa · тестовый режим: реальные списания не проходят'}
+                </small>
               </div>
             )}
           </div>
@@ -340,7 +352,7 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
           <p className="billing-result-line" role="status">
             Платёж №{latest.id}: {labels[latest.status]}
           </p>
-          {latest.confirmation_url && latest.status === 'pending' && (
+          {!localPreview && latest.confirmation_url && latest.status === 'pending' && (
             <a
               className="button button-primary"
               href={latest.confirmation_url}
@@ -411,6 +423,7 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
                     admin={admin}
                     busy={busy}
                     configured={!!config.data?.configured}
+                    localPreview={localPreview}
                     refundOpen={refundId === payment.id}
                     providerId={providerId}
                     onProviderId={setProviderId}
@@ -421,7 +434,10 @@ function BillingContent({ admin, parent }: { admin: boolean; parent: boolean }) 
                     onRefundCancel={() => setRefundId(null)}
                     onRefund={() => {
                       void run(async () => {
-                        const result = await billing.refund(payment.id, keyFor(`refund:${payment.id}`));
+                        const result = await billing.refund(
+                          payment.id,
+                          keyFor(`refund:${payment.id}`),
+                        );
                         setRefundId(null);
                         return result;
                       });
@@ -462,6 +478,7 @@ function PaymentRow({
   admin,
   busy,
   configured,
+  localPreview,
   refundOpen,
   providerId,
   onProviderId,
@@ -475,6 +492,7 @@ function PaymentRow({
   admin: boolean;
   busy: boolean;
   configured: boolean;
+  localPreview: boolean;
   refundOpen: boolean;
   providerId: string;
   onProviderId: (value: string) => void;
@@ -515,7 +533,7 @@ function PaymentRow({
       </td>
       <td className="pay-actions">
         <div className="billing-row-actions">
-          {payment.confirmation_url && payment.status === 'pending' && (
+          {!localPreview && payment.confirmation_url && payment.status === 'pending' && (
             <a
               className="button button-primary"
               href={payment.confirmation_url}
@@ -538,7 +556,7 @@ function PaymentRow({
             disabled={busy || !configured || payment.status === 'creating'}
             onClick={onRefresh}
           >
-            Проверить статус в ЮKassa
+            {localPreview ? 'Проверить статус' : 'Проверить статус в ЮKassa'}
           </Button>
           {admin && payment.status === 'succeeded' && !payment.refund_status && (
             <Button variant="danger" disabled={busy} onClick={onRefundOpen}>
@@ -546,7 +564,7 @@ function PaymentRow({
             </Button>
           )}
         </div>
-        {admin && payment.status === 'manual_review' && (
+        {admin && !localPreview && payment.status === 'manual_review' && (
           <div className="billing-reconcile">
             <label>
               UUID платежа из тестового кабинета
@@ -564,7 +582,8 @@ function PaymentRow({
         {refundOpen && (
           <div className="billing-refund" role="group" aria-label="Подтверждение возврата">
             <p>
-              Вернуть всю сумму {money(payment.amount_kopecks)}? Частичный возврат не поддерживается.
+              Вернуть всю сумму {money(payment.amount_kopecks)}? Частичный возврат не
+              поддерживается.
             </p>
             <div className="billing-refund-actions">
               <Button variant="danger" disabled={busy} onClick={onRefund}>

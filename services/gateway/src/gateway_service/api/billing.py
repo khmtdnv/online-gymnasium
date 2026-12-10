@@ -56,7 +56,7 @@ async def check_student(request, viewer, student_id):
         raise HTTPException(503, "User data unavailable") from exc
 
 
-@router.get("/config", response_model=BillingConfig)
+@router.get("/config", response_model=BillingConfig, response_model_exclude_none=True)
 async def config(request: Request, response: Response, viewer: Viewer):
     """Цена приходит с сервера, наличие настроек не равно успешной оплате."""
     response.headers["Cache-Control"] = "private, no-store"

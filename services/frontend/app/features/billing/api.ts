@@ -72,6 +72,7 @@ export function createBillingApi(client: ApiClient) {
         z.strictObject({
           configured: z.boolean(),
           test_only: z.literal(true),
+          local_preview: z.literal(true).optional(),
           price_kopecks: price,
           quarter_price_kopecks: price.default(900000),
           currency: z.literal('RUB'),
