@@ -1,0 +1,33 @@
+/* The compact native disclosure keeps all staff tools reachable without a clipped ribbon. */
+.og-admin-nav-menu, .og-ops-scroll-note { display: none; }
+.og-event-details { min-width: 9.5rem; }
+.og-event-details summary, .og-admin-nav-menu summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+.og-event-details summary:focus-visible, .og-admin-nav-menu summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.og-event-details .og-payload {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  max-width: min(390px, 55vw);
+  max-height: 18rem;
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 8px;
+  color: var(--text);
+  background: var(--surface-dim);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.og-payment-state { display: block; }
+#content .og-table-action { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; text-underline-offset: .2em; text-decoration: underline; }
+@media (max-width: 767px) {
+  #header .og-admin-nav-desktop { display: none; }
+  #header .og-admin-nav-menu { display: block; width: 100%; min-width: 0; border-top: 1px solid var(--border); }
+  .og-admin-nav-menu summary { padding: 10px 4px; min-height: 24px; }
+  #header .og-admin-nav-menu .og-admin-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr)); gap: 5px; overflow: visible; }
+  #header .og-admin-nav-menu a { min-height: 44px; display: flex; align-items: center; box-sizing: border-box; white-space: normal; }
+  #user-tools { white-space: normal; overflow-wrap: anywhere; }
+  .og-ops-scroll-note { display: block; margin: 6px 0 10px; color: var(--muted); font-size: .85rem; }
+  .og-ops-table { overscroll-behavior-inline: contain; }
+  #content .og-table-action { min-height: 44px; }
+}

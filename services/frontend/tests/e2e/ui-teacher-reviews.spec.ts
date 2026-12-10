@@ -113,7 +113,12 @@ test('преподаватель открывает и проверяет раб
   await expect(page.getByLabel('Комментарий преподавателя')).toBeFocused();
   expect(writes).toBe(0);
   await page.getByLabel('Комментарий преподавателя').fill('Хорошее объяснение');
-  await page.getByRole('button', { name: /Поставить оценку/ }).click();
+  const grade = page.getByRole('combobox', { name: 'Оценка', exact: true });
+  const submitGrade = page.getByRole('button', { name: /Поставить оценку/ });
+  await expect(grade).toHaveValue('');
+  await expect(submitGrade).toBeDisabled();
+  await grade.selectOption('5');
+  await submitGrade.click();
   await expect(page.getByText('Оценка: 5')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Оценка выставлена', exact: true })).toBeVisible();
   expect(writes).toBe(1);

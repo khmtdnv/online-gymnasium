@@ -5,6 +5,7 @@ import { useParentFamily } from '../components/parent-family';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { Dialog } from '../components/ui/dialog';
 import { useSession } from '../features/auth/session-context';
 import type { Payment } from '../features/billing/api';
 import { utcDateTime } from '../features/schedule/utc';
@@ -114,6 +115,8 @@ function BillingContent({
     : 'Укажите учебный год';
   const [offset, setOffset] = useState(0);
   const [busy, setBusy] = useState(false);
+  const active = useRef(false);
+  const [confirmRepeat, setConfirmRepeat] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [latest, setLatest] = useState<Payment | null>(null);
   const [refundId, setRefundId] = useState<number | null>(null);
@@ -163,6 +166,8 @@ function BillingContent({
     ? rows.filter((payment) => activeFilter.statuses!.includes(payment.status))
     : rows;
   const run = async (operation: () => Promise<Payment>) => {
+    if (active.current) return;
+    active.current = true;
     setBusy(true);
     setError('');
     try {
@@ -175,9 +180,38 @@ function BillingContent({
           : explainError(failure),
       );
     } finally {
+      active.current = false;
       setBusy(false);
     }
   };
+  const attempt = selectedOrder?.payment;
+  const refundPending =
+    attempt?.refund_status === 'creating' || attempt?.refund_status === 'pending';
+  const refundReview =
+    attempt?.refund_status === 'unknown' || attempt?.refund_status === 'manual_review';
+  const refunded = selectedOrder?.status === 'refunded' && attempt?.status === 'refunded';
+  const checkoutReady = Boolean(
+    !busy &&
+    student &&
+    /^\d{4}-\d{2}$/.test(month) &&
+    year >= 2020 &&
+    year <= 2099 &&
+    config.data?.configured &&
+    orders.isSuccess &&
+    !orders.isFetching &&
+    offset === 0 &&
+    selectedOrder &&
+    ((!attempt && selectedOrder.status === 'unpaid') ||
+      (attempt?.status === 'canceled' && selectedOrder.status !== 'paid') ||
+      refunded),
+  );
+  function startCheckout() {
+    if (!checkoutReady || !selectedOrder) return;
+    // Distinguish a newly authorized attempt after a terminal payment from a
+    // retry of the same (possibly committed) request after a lost response.
+    const name = JSON.stringify([student, selectedOrder.id, attempt?.id ?? null]);
+    void run(() => billing.start(student, month + '-01', keyFor(name), 'quarter'));
+  }
   const invoiceState =
     orders.isPending || orders.isFetching
       ? 'Проверяем счёт…'
@@ -185,11 +219,21 @@ function BillingContent({
         ? 'Состояние счёта недоступно'
         : !selectedOrder
           ? 'Счёт ещё не создан'
-          : selectedOrder.status === 'paid'
-            ? 'Счёт оплачен'
-            : selectedOrder.status === 'refunded'
-              ? 'Оплата возвращена'
-              : 'Счёт выставлен, ожидает оплаты';
+          : refundPending
+            ? 'Возврат ожидается'
+            : refundReview
+              ? 'Уточняем результат возврата'
+              : attempt?.status === 'canceled'
+                ? 'Последняя попытка оплаты отменена'
+                : attempt?.status === 'creating'
+                  ? 'Создаём платёж'
+                  : attempt?.status === 'unknown' || attempt?.status === 'manual_review'
+                    ? 'Уточняем результат оплаты'
+                    : selectedOrder.status === 'paid'
+                      ? 'Счёт оплачен'
+                      : selectedOrder.status === 'refunded' && attempt?.status !== 'pending'
+                        ? 'Оплата возвращена'
+                        : 'Счёт выставлен, ожидает оплаты';
   const resumeUrl =
     !localPreview && selectedOrder?.payment?.status === 'pending'
       ? selectedOrder.payment.confirmation_url
@@ -317,34 +361,17 @@ function BillingContent({
             {!resumeUrl && (
               <div className="bill-actions">
                 <Button
-                  disabled={
-                    busy ||
-                    !student ||
-                    !/^\d{4}-\d{2}$/.test(month) ||
-                    year < 2020 ||
-                    year > 2099 ||
-                    !config.data?.configured ||
-                    !orders.isSuccess ||
-                    offset !== 0 ||
-                    (!!selectedOrder?.payment &&
-                      !['canceled', 'refunded'].includes(selectedOrder.payment.status))
-                  }
+                  disabled={!checkoutReady}
                   onClick={() => {
-                    const name = `${student}:${month}`;
-                    void run(async () => {
-                      const result = await billing.start(
-                        student,
-                        month + '-01',
-                        keyFor(name),
-                        'quarter',
-                      );
-                      if (['canceled', 'refunded'].includes(result.status))
-                        keys.current.delete(name);
-                      return result;
-                    });
+                    if (refunded && attempt) setConfirmRepeat(attempt.id);
+                    else startCheckout();
                   }}
                 >
-                  {localPreview ? 'Симулировать оплату четверти' : 'Перейти к оплате четверти'}
+                  {refunded
+                    ? 'Оплатить заново…'
+                    : localPreview
+                      ? 'Симулировать оплату четверти'
+                      : 'Перейти к оплате четверти'}
                 </Button>
                 <small>
                   {localPreview
@@ -356,6 +383,29 @@ function BillingContent({
           </div>
         </section>
       )}
+      <Dialog
+        open={confirmRepeat !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmRepeat(null);
+        }}
+        title="Начать новую оплату?"
+        description="Предыдущий платёж возвращён и не считается задолженностью. Если хотите снова оплатить эту четверть, подтвердите создание нового платежа."
+      >
+        <div className="form-actions">
+          <Button variant="secondary" onClick={() => setConfirmRepeat(null)}>
+            Назад
+          </Button>
+          <Button
+            disabled={!checkoutReady || !refunded || attempt?.id !== confirmRepeat}
+            onClick={() => {
+              setConfirmRepeat(null);
+              startCheckout();
+            }}
+          >
+            {localPreview ? 'Симулировать новую оплату' : 'Подтвердить новую оплату'}
+          </Button>
+        </div>
+      </Dialog>
       {latest && (
         <section className="sec billing-result" aria-label="Результат операции">
           <p className="billing-result-line" role="status">

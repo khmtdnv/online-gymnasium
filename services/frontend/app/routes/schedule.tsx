@@ -12,13 +12,13 @@ import { LessonForm } from '../features/schedule/lesson-form';
 import { LessonList } from '../features/schedule/lesson-list';
 import { scheduleKeys, workloadKeys } from '../features/schedule/query-keys';
 import type { SchoolPeriod } from '../features/schedule/school-periods';
-import { utcDateTime } from '../features/schedule/utc';
+import { schoolDay, schoolDatetime } from '../features/schedule/school-dates';
 import type { Lesson } from '../lib/api/contracts';
 import { useFeatures } from '../lib/api/context';
 import { ApiError, errorRequestId, explainError } from '../lib/api/errors';
 
 export default function Schedule() {
-  const selection = useDaySelection();
+  const selection = useDaySelection(schoolDay());
   const { schedule } = useFeatures();
   const queryClient = useQueryClient();
   const [editor, setEditor] = useState<Lesson | 'create' | null>(null);
@@ -44,9 +44,13 @@ export default function Schedule() {
   function refreshDays(updated: Lesson, previous?: Lesson) {
     const affected = [updated, ...(previous ? [previous] : [])];
     for (const lesson of affected) {
-      const day = new Date(lesson.starts_at).toISOString().slice(0, 10);
-      void queryClient.invalidateQueries({ queryKey: scheduleKeys.day(lesson.class_id, day) });
-      void queryClient.invalidateQueries({ queryKey: workloadKeys.day(lesson.class_id, day) });
+      const starts = new Date(lesson.starts_at);
+      void queryClient.invalidateQueries({
+        queryKey: scheduleKeys.day(lesson.class_id, schoolDay(starts)),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: workloadKeys.day(lesson.class_id, starts.toISOString().slice(0, 10)),
+      });
     }
   }
   async function cancel() {
@@ -76,7 +80,7 @@ export default function Schedule() {
       <PageHeader
         title="Расписание"
         eyebrow="Школьный ритм"
-        description="Уроки выбранного класса на один день. Время уроков — UTC; периоды сетки — школьное время."
+        description="Уроки выбранного класса на один учебный день. Время указано по Екатеринбургу."
         action={
           <Button
             onClick={() => {
@@ -94,19 +98,31 @@ export default function Schedule() {
         classIdText={selection.classIdText}
         day={selection.day}
         classes={directory.data?.classes}
+        schoolTime
         onChange={selection.change}
       />
+      {directory.isError && (
+        <AsyncState
+          state="error"
+          title="Справочники недоступны"
+          message="Имена классов и предметов могут отсутствовать."
+          onRetry={() => void directory.refetch()}
+        />
+      )}
       {notice && <Alert tone="success">{notice}</Alert>}
       {selection.classId === null ? (
         <AsyncState
           state="empty"
           title="Выберите класс и день"
-          message="Используйте числовой ID класса из сервиса расписания."
+          message="Выберите класс из списка, чтобы открыть уроки."
         />
       ) : (
         <>
           <div className="page-header">
-            <h2>Класс · ID {selection.classId}</h2>
+            <h2>
+              {directory.data?.classes.find(({ id }) => id === selection.classId)?.name ??
+                'Занятия класса'}
+            </h2>
             <div className="form-actions">
               <Link
                 className="button button-secondary"
@@ -147,6 +163,7 @@ export default function Schedule() {
           ) : (
             <LessonList
               lessons={query.data}
+              directory={directory.data}
               periods={directory.data?.periods ?? []}
               onEdit={(lesson) => {
                 setEditorConflict(null);
@@ -176,7 +193,7 @@ export default function Schedule() {
           if (!open) setEditor(null);
         }}
         title={editor === 'create' ? 'Новый урок' : 'Перенос урока'}
-        description="Проверяем время и числовые ID. Изменение урока использует прочитанную версию."
+        description="Укажите школьный день и номер урока."
       >
         {editorConflict && (
           <Alert>
@@ -185,8 +202,9 @@ export default function Schedule() {
             ) : (
               <>
                 Текущее состояние: версия {editorConflict.version},{' '}
-                {utcDateTime(editorConflict.starts_at)} — {utcDateTime(editorConflict.ends_at)}.
-                Введённый перенос сохранён. Сверьте его перед повторным сохранением.
+                {schoolDatetime(editorConflict.starts_at)} —{' '}
+                {schoolDatetime(editorConflict.ends_at)}. Введённый перенос сохранён. Сверьте его
+                перед повторным сохранением.
                 <Button
                   variant="secondary"
                   onClick={() => {
@@ -256,8 +274,8 @@ export default function Schedule() {
               'Урок не найден с более новой версией на этом дне. Найдите актуальный урок перед отменой.'
             ) : (
               <>
-                Текущая версия {cancelConflict.version}: {utcDateTime(cancelConflict.starts_at)} —{' '}
-                {utcDateTime(cancelConflict.ends_at)}. Отмена не выполнена автоматически.
+                Текущая версия {cancelConflict.version}: {schoolDatetime(cancelConflict.starts_at)}{' '}
+                — {schoolDatetime(cancelConflict.ends_at)}. Отмена не выполнена автоматически.
                 <Button
                   variant="secondary"
                   onClick={() => {

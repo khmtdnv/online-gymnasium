@@ -54,6 +54,12 @@ class AdminLessonResponse(BaseModel):
     version: int = Field(strict=True, ge=1)
 
 
+class NamedAdminLessonResponse(AdminLessonResponse):
+    """Название для показа администратору без расширения прав на профили."""
+
+    teacher_name: str | None = None
+
+
 class CreateAdminLessonRequest(BaseModel):
     """Создание урока: класс, преподаватель, предмет и интервал UTC."""
 
@@ -111,21 +117,45 @@ def _forward_error(code: int, body: Any) -> HTTPException:
     return HTTPException(status_code=code, detail=message)
 
 
-@router.get("/lessons", response_model=list[AdminLessonResponse])
+@router.get(
+    "/lessons",
+    response_model=list[NamedAdminLessonResponse],
+    response_model_exclude_none=True,
+)
 async def list_lessons(
     class_id: Annotated[int, Query(gt=0)],
     date: Annotated[str, Query(min_length=10, max_length=10)],
     client: Annotated[ScheduleClient, Depends(get_schedule_client)],
-) -> list[AdminLessonResponse]:
+    request: Request,
+    include_teacher_names: bool = False,
+) -> list[NamedAdminLessonResponse]:
     """Уроки класса за учебный день."""
     try:
         rows = await client.admin_list_lessons(class_id, date)
     except ScheduleUnavailableError as exc:
         raise HTTPException(503, "Service unavailable") from exc
     try:
-        return [AdminLessonResponse(**row) for row in rows]
+        lessons = [NamedAdminLessonResponse(**row) for row in rows]
     except Exception as exc:
         raise HTTPException(502, "Unexpected schedule response") from exc
+    if not lessons or not include_teacher_names:
+        return lessons
+    teacher_ids = list(dict.fromkeys(row.teacher_id for row in lessons))
+    async with request.app.state.uow_factory() as uow:
+        teachers = await uow.users.get_by_ids(teacher_ids)
+    names = {
+        teacher.id: " ".join(
+            part
+            for part in (teacher.last_name, teacher.first_name, teacher.middle_name)
+            if part
+        )
+        for teacher in teachers
+        if teacher.role == Role.TEACHER
+    }
+    return [
+        row.model_copy(update={"teacher_name": names.get(row.teacher_id) or None})
+        for row in lessons
+    ]
 
 
 @router.post(

@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { FeaturesContext, type Features } from '../app/lib/api/context';
 import Schedule from '../app/routes/schedule';
 import { LessonForm } from '../app/features/schedule/lesson-form';
+import { createScheduleApi } from '../app/features/schedule/api';
+import type { ApiClient } from '../app/lib/api/client';
 import { ApiError, ApiNetworkError } from '../app/lib/api/errors';
 
 /** Контракная сетка: семь периодов школьского дня (местное время школы). */
@@ -29,6 +31,7 @@ const lesson = {
   ends_at: '2026-10-05T04:45:00Z',
   status: 'planned' as const,
   version: 3,
+  teacher_name: 'Иванов Иван',
 };
 
 function setup(listLessons = vi.fn().mockResolvedValue([])) {
@@ -82,7 +85,7 @@ describe('расписание', () => {
       .mockResolvedValue([{ ...lesson, version: 4 }]);
     const { schedule } = setup(list);
     schedule.cancelLesson.mockRejectedValueOnce(new ApiError(409, 'version_conflict', 'Conflict'));
-    await screen.findByText('Предмет · ID 1000');
+    await screen.findByRole('heading', { name: 'Математика' });
     await userEvent.click(screen.getByRole('button', { name: 'Отменить урок 501' }));
     await userEvent.click(screen.getByRole('button', { name: 'Подтвердить отмену' }));
     await screen.findByText(/Текущая версия 4:/);
@@ -105,7 +108,7 @@ describe('расписание', () => {
     schedule.updateLesson.mockRejectedValueOnce(
       new ApiError(409, 'version_conflict', 'Lesson version conflict'),
     );
-    await screen.findByText('Предмет · ID 1000');
+    await screen.findByRole('heading', { name: 'Математика' });
     await userEvent.click(screen.getByRole('button', { name: 'Перенести урок 501' }));
     const period = screen.getByLabelText('Период');
     expect(period).toHaveValue('1');
@@ -181,9 +184,13 @@ describe('расписание', () => {
     expect(schedule.createLesson).toHaveBeenCalledTimes(1);
   });
 
-  it('показывает UTC, ID и подтверждение отмены с текущей версией', async () => {
+  it('показывает имена и школьное время, оставляя UTC в подробностях', async () => {
     const { schedule } = setup(vi.fn().mockResolvedValue([lesson]));
-    expect(await screen.findByText('Предмет · ID 1000')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Математика' })).toBeInTheDocument();
+    expect(screen.getByText('Иванов Иван · 9А')).toBeVisible();
+    expect(screen.getByText(/UTC:.*04:00/)).not.toBeVisible();
+    await userEvent.click(screen.getByText('Технические сведения'));
+    expect(screen.getByText(/UTC:.*04:00/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Отменить урок 501' }));
     expect(schedule.cancelLesson).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Подтвердить отмену' }));
@@ -270,4 +277,17 @@ describe('расписание', () => {
     expect(submit.mock.calls[0][0].starts_at).toBe('2026-10-05T04:00:00.000Z');
     expect(submit.mock.calls[0][0].ends_at).toBe('2026-10-05T04:45:00.000Z');
   });
+});
+
+it('собирает школьный день из двух UTC-дат и исключает соседние занятия', async () => {
+  const early = { ...lesson, id: 502, starts_at: '2026-10-04T20:00:00Z' };
+  const next = { ...lesson, id: 503, starts_at: '2026-10-05T20:00:00Z' };
+  const json = vi.fn(async (path: string) =>
+    new URL(path, 'https://test.invalid').searchParams.get('date') === '2026-10-04'
+      ? [early]
+      : [lesson, next],
+  );
+  const api = createScheduleApi({ json } as unknown as ApiClient);
+  expect(await api.listLessons(9021, '2026-10-05')).toEqual([lesson, early]);
+  expect(json).toHaveBeenCalledTimes(2);
 });

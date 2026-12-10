@@ -16,10 +16,10 @@ export const textIdSchema = z
   );
 const filterSchema = z.object({ class_id: textIdSchema, day: daySchema });
 
-export function useDaySelection() {
+export function useDaySelection(defaultDay = new Date().toISOString().slice(0, 10)) {
   const [params, setParams] = useSearchParams();
   const classId = params.get('class_id') ?? '';
-  const day = params.get('day') ?? new Date().toISOString().slice(0, 10);
+  const day = params.get('day') ?? defaultDay;
   const valid = filterSchema.safeParse({ class_id: classId, day });
   return {
     classIdText: classId,
@@ -34,10 +34,12 @@ export function DayFilters({
   day,
   classes,
   onChange,
+  schoolTime = false,
 }: {
   classIdText: string;
   day: string;
   classes?: { id: number; name: string }[];
+  schoolTime?: boolean;
   onChange: (values: z.infer<typeof filterSchema>) => void;
 }) {
   const {
@@ -83,7 +85,7 @@ export function DayFilters({
         )}
       </div>
       <div className="field">
-        <label htmlFor="filter-day">День · UTC</label>
+        <label htmlFor="filter-day">{schoolTime ? 'Учебный день' : 'День · UTC'}</label>
         <Input
           id="filter-day"
           type="date"

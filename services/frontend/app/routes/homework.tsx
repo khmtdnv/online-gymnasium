@@ -48,7 +48,15 @@ function StudentHomework() {
   const query = useQuery({
     queryKey: ['my-homework', from, until, state, offset],
     enabled: valid,
-    queryFn: ({ signal }) => homework.listMyHomework(from, until, state, offset, signal),
+    queryFn: ({ signal }) =>
+      homework.listMyHomework(
+        from,
+        until,
+        state,
+        offset,
+        AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      ),
+    retry: false,
   });
   const total = query.data?.total;
   const shown =
@@ -124,8 +132,22 @@ function StudentHomework() {
           Сроки с {formatSchoolDay(from)} по {formatSchoolDay(until)} · время школы UTC+5
         </p>
       )}
-      {query.isPending && valid && <p role="status">Загружаем задания…</p>}
-      {query.isError && <Alert tone="error">{explainError(query.error)}</Alert>}
+      {valid && query.isLoading && <p role="status">Загружаем задания…</p>}
+      {valid && query.isPending && query.isPaused && (
+        <Alert>Нет подключения. Задания загрузятся, когда связь восстановится.</Alert>
+      )}
+      {valid && query.isError && (
+        <div>
+          <Alert tone="error">{explainError(query.error)}</Alert>
+          <Button
+            variant="secondary"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            Повторить загрузку
+          </Button>
+        </div>
+      )}
       {valid && query.data && (
         <>
           <HomeworkList items={query.data.items} />

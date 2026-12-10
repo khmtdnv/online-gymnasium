@@ -383,3 +383,85 @@ test('административная сверка и полный возвра
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
   );
 });
+
+test('возвращённый платёж не долг; новую оплату надо подтвердить, повтор сохраняет ключ', async ({
+  page,
+  context,
+}) => {
+  const keys: string[] = [];
+  let settled = false;
+  await context.route('**/api/v1/**', async (route) => {
+    switch (new URL(route.request().url()).pathname) {
+      case '/api/v1/auth/refresh':
+        return route.fulfill({ json: { access_token: 'test' } });
+      case '/api/v1/auth/me':
+        return route.fulfill({
+          json: { id: student, role: 'student', email: 'student@example.test' },
+        });
+      case '/api/v1/billing/config':
+        return route.fulfill({
+          json: {
+            configured: true,
+            test_only: true,
+            local_preview: true,
+            price_kopecks: 300000,
+            currency: 'RUB',
+          },
+        });
+      case '/api/v1/billing/students':
+        return route.fulfill({ json: [{ id: student, name: 'Петров Иван' }] });
+      case '/api/v1/billing/orders':
+        return route.fulfill({
+          json: [
+            {
+              id: 8,
+              student_id: student,
+              study_month: '2026-11-01',
+              period_type: 'quarter',
+              amount_kopecks: 900000,
+              currency: 'RUB',
+              status: settled ? 'paid' : 'refunded',
+              payment: payment({
+                id: settled ? 12 : 11,
+                order_id: 8,
+                status: settled ? 'succeeded' : 'refunded',
+                amount_kopecks: 900000,
+              }),
+            },
+          ],
+        });
+      case '/api/v1/billing/payments': {
+        keys.push(route.request().postDataJSON().request_key);
+        if (keys.length === 1) return route.abort();
+        settled = true;
+        return route.fulfill({
+          status: 202,
+          json: payment({ id: 12, order_id: 8, status: 'succeeded' }),
+        });
+      }
+      default:
+        return route.fulfill({ json: [] });
+    }
+  });
+  await page.goto('/billing');
+  await page.getByLabel('Начало учебного года').fill('2026');
+  await page.getByLabel('Учебная четверть').selectOption('11');
+  await expect(page.getByText('Оплата возвращена', { exact: true })).toBeVisible();
+  const repeat = page.getByRole('button', { name: 'Оплатить заново…' });
+  const dialog = page.getByRole('dialog', { name: 'Начать новую оплату?' });
+  await repeat.click();
+  await expect(dialog).toContainText('не считается задолженностью');
+  await dialog.getByRole('button', { name: 'Назад' }).click();
+  expect(keys).toEqual([]);
+  for (let i = 0; i < 2; i++) {
+    await repeat.click();
+    await dialog.getByRole('button', { name: 'Симулировать новую оплату' }).click();
+    if (i === 0)
+      await expect(
+        page.getByRole('alert').filter({ hasText: 'Не удалось связаться' }),
+      ).toBeVisible();
+  }
+  await expect(page.getByText('Счёт оплачен', { exact: true })).toBeVisible();
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBe(keys[1]);
+});

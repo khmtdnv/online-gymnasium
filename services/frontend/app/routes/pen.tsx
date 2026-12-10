@@ -94,6 +94,7 @@ export default function PenPage() {
         readonly={teacher}
         title={title}
         aside={picker}
+        lessonInfo={lesson.data ? 'available' : lesson.isPending ? 'loading' : 'unavailable'}
       />
     );
   }

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { ApiClient } from '../../lib/api/client';
 import { createMyScheduleApi } from './my-schedule-api';
 import { schoolPeriodSchema } from './school-periods';
+import { addSchoolDays, schoolDay } from './school-dates';
 import {
   daySchema,
   instantSchema,
@@ -58,6 +59,8 @@ export const teacherOptionSchema = z.object({
   full_name: z.string().min(1),
   email: z.string(),
 });
+const namedLessonSchema = lessonSchema.extend({ teacher_name: z.string().min(1).optional() });
+export type NamedLesson = z.infer<typeof namedLessonSchema>;
 export type Directory = z.infer<typeof directorySchema>;
 export type TeacherOption = z.infer<typeof teacherOptionSchema>;
 
@@ -75,12 +78,26 @@ export function createScheduleApi(client: ApiClient) {
         z.array(teacherOptionSchema),
       );
     },
-    listLessons(classId: number, day: string, signal?: AbortSignal) {
-      const query = new URLSearchParams({
-        class_id: String(positiveIdSchema.parse(classId)),
-        date: daySchema.parse(day),
-      });
-      return client.json(`/api/v1/schedule/lessons?${query}`, { signal }, z.array(lessonSchema));
+    async listLessons(classId: number, day: string, signal?: AbortSignal) {
+      // School midnight (+05) starts on the preceding UTC date. Preserve the
+      // legacy UTC-day transport and keep only rows starting on this school day.
+      const selectedDay = daySchema.parse(day);
+      const class_id = String(positiveIdSchema.parse(classId));
+      const get = (date: string) => {
+        const query = new URLSearchParams({ class_id, date, include_teacher_names: 'true' });
+        return client.json(
+          `/api/v1/schedule/lessons?${query}`,
+          { signal },
+          z.array(namedLessonSchema),
+        );
+      };
+      const days = await Promise.all([get(selectedDay), get(addSchoolDays(selectedDay, -1))]);
+      const rows = new Map<number, NamedLesson>();
+      for (const lesson of days.flat()) {
+        if (schoolDay(new Date(lesson.starts_at)) === selectedDay && !rows.has(lesson.id))
+          rows.set(lesson.id, lesson);
+      }
+      return [...rows.values()];
     },
     createLesson(input: CreateLessonInput, idempotencyKey: string) {
       return client.json(

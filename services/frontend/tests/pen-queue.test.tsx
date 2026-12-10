@@ -65,7 +65,7 @@ it('снимает предупреждение заполненной очер�
       });
     }
   });
-  expect(result.current.message).toBe('Подключено. Все штрихи сохранены.');
+  expect(result.current.message).toBe('Связь с тетрадью установлена. Все штрихи сохранены.');
   expect(result.current.queue).toBe(0);
   expect(result.current.status).toBe('online');
   expect(sockets).toHaveLength(1);
@@ -79,7 +79,7 @@ it('снимает предупреждение заполненной очер�
     await socket.onclose?.({ code: 1006 });
   });
   expect(result.current.status).toBe('offline');
-  expect(result.current.message).toContain('Соединение прервано');
+  expect(result.current.message).toContain('Канал синхронизации закрыт');
   expect(result.current.queue).toBe(1);
   act(() => socket.onmessage?.({ data: 'invalid JSON' }));
   expect(result.current.message).toContain('неподходящие данные');

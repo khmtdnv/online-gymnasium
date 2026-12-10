@@ -1,10 +1,21 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { LoginForm } from '../app/features/auth/login-form';
 import { ApiError } from '../app/lib/api/errors';
 
 describe('форма входа', () => {
+  it('показывает ошибки полей и не отправляет незаполненную форму', async () => {
+    const login = vi.fn();
+    render(<LoginForm onLogin={login} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Войти' }));
+    expect(await screen.findByText('Введите email.')).toBeVisible();
+    expect(screen.getByText('Введите пароль.')).toBeVisible();
+    expect(document.activeElement).toBe(screen.getByLabelText('Email'));
+    expect(login).not.toHaveBeenCalled();
+    expect(screen.queryByRole('group', { name: 'Демо-доступ' })).toBeNull();
+  });
+
   it('передаёт данные и очищает пароль после успешной попытки', async () => {
     const login = vi.fn().mockResolvedValue(undefined);
     render(<LoginForm onLogin={login} />);
@@ -68,9 +79,11 @@ describe('форма входа', () => {
   });
 });
 
+const loadDemo = () => import('../app/features/auth/demo-accounts');
+
 describe('демо-доступ на форме входа', () => {
   it('рендерит три кнопки ролей и не предлагает админа', () => {
-    render(<LoginForm onLogin={vi.fn()} />);
+    render(<LoginForm loadDemo={loadDemo} onLogin={vi.fn()} />);
     const group = screen.getByRole('group', { name: 'Демо-доступ' });
     expect(group).toHaveTextContent('Учитель');
     expect(group).toHaveTextContent('Ученик');
@@ -78,25 +91,27 @@ describe('демо-доступ на форме входа', () => {
     expect(screen.queryByRole('button', { name: /админ/i })).toBeNull();
   });
 
-  it('кнопка «Учитель» заполняет поля и входит демо-учёткой', async () => {
+  it('кнопка «Учитель» входит демо-учёткой, не заполняя поля', async () => {
     const login = vi.fn().mockResolvedValue(undefined);
-    render(<LoginForm onLogin={login} />);
+    render(<LoginForm loadDemo={loadDemo} onLogin={login} />);
     await userEvent.click(screen.getByRole('button', { name: 'Учитель' }));
-    expect(login).toHaveBeenCalledWith('teacher01@demo.og.test', 'DemoSchool2026!');
-    expect(screen.getByLabelText('Email')).toHaveValue('teacher01@demo.og.test');
+    await waitFor(() =>
+      expect(login).toHaveBeenCalledWith('teacher01@demo.og.test', 'DemoSchool2026!'),
+    );
+    expect(screen.getByLabelText('Email')).toHaveValue('');
     expect(screen.getByLabelText('Пароль')).toHaveValue('');
   });
 
   it('кнопка «Родитель» входит родительской демо-учёткой', async () => {
     const login = vi.fn().mockResolvedValue(undefined);
-    render(<LoginForm onLogin={login} />);
+    render(<LoginForm loadDemo={loadDemo} onLogin={login} />);
     await userEvent.click(screen.getByRole('button', { name: 'Родитель' }));
     expect(login).toHaveBeenCalledWith('parent01@demo.og.test', 'DemoSchool2026!');
   });
 
   it('демо-кнопки блокируются, пока вход выполняется', async () => {
     const login = vi.fn(() => new Promise<void>(() => undefined));
-    render(<LoginForm onLogin={login} />);
+    render(<LoginForm loadDemo={loadDemo} onLogin={login} />);
     const submit = screen.getByRole('button', { name: 'Войти' });
     await userEvent.click(screen.getByRole('button', { name: 'Ученик' }));
     expect(screen.getByRole('button', { name: 'Учитель' })).toBeDisabled();
@@ -111,7 +126,7 @@ describe('демо-доступ на форме входа', () => {
     const login = vi
       .fn()
       .mockRejectedValue(new ApiError(401, 'invalid_credentials', 'Неверные учетные данные.'));
-    render(<LoginForm onLogin={login} />);
+    render(<LoginForm loadDemo={loadDemo} onLogin={login} />);
     await userEvent.click(screen.getByRole('button', { name: 'Учитель' }));
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent('Демо-вход недоступен');
@@ -125,14 +140,14 @@ describe('демо-доступ на форме входа', () => {
       .mockRejectedValue(
         new ApiError(429, 'rate_limit_exceeded', 'Too many attempts', undefined, 5 * 60_000),
       );
-    render(<LoginForm onLogin={login} />);
+    render(<LoginForm loadDemo={loadDemo} onLogin={login} />);
     await userEvent.click(screen.getByRole('button', { name: 'Учитель' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Повторите через 5 мин.');
   });
 
   it('повторный клик демо-кнопки после ошибки снова подставляет пароль', async () => {
     const login = vi.fn().mockRejectedValueOnce(new Error('network'));
-    render(<LoginForm onLogin={login} />);
+    render(<LoginForm loadDemo={loadDemo} onLogin={login} />);
     await userEvent.click(screen.getByRole('button', { name: 'Ученик' }));
     await userEvent.click(screen.getByRole('button', { name: 'Ученик' }));
     expect(login).toHaveBeenNthCalledWith(2, 'student01.1@demo.og.test', 'DemoSchool2026!');

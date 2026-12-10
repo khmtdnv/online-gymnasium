@@ -73,10 +73,15 @@ def make_admin_app(role=Role.ADMIN):
     async def search_users(q, role, active_only, limit):
         return [teacher]
 
+    async def get_by_ids(ids):
+        return [teacher] if teacher.id in ids else []
+
     @asynccontextmanager
     async def factory():
         yield SimpleNamespace(
-            users=SimpleNamespace(get_by_id=get_by_id, search_users=search_users)
+            users=SimpleNamespace(
+                get_by_id=get_by_id, search_users=search_users, get_by_ids=get_by_ids
+            )
         )
 
     tokens = PyJwtTokenService(settings)
@@ -113,6 +118,7 @@ def auth(token):
     "path",
     [
         "/api/v1/schedule/lessons?class_id=7&date=2026-11-23",
+        "/api/v1/schedule/lessons?class_id=7&date=2026-11-23&include_teacher_names=true",
         "/api/v1/schedule/directory",
         "/api/v1/schedule/teachers?q=ива",
     ],
@@ -133,6 +139,22 @@ def test_list_lessons_maps_rows():
     assert response.status_code == 200
     assert response.json() == [LESSON]
     schedule.admin_list_lessons.assert_awaited_once_with(7, "2026-11-23")
+
+
+def test_named_lessons_resolve_teachers_without_exposing_profiles():
+    app, token, schedule, _ = make_admin_app()
+    unknown = {**LESSON, "id": 12, "teacher_id": str(UUID(int=999))}
+    schedule.admin_list_lessons.return_value = [dict(LESSON), unknown]
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/v1/schedule/lessons?class_id=7&date=2026-11-23&include_teacher_names=true",
+            headers=auth(token),
+        )
+    assert response.status_code == 200
+    assert response.json() == [
+        {**LESSON, "teacher_name": "Иванов Иван Иванович"},
+        unknown,
+    ]
 
 
 def test_list_lessons_requires_class_and_date():

@@ -1,163 +1,172 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Eye, EyeOff } from 'lucide-react';
+import { Alert } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Alert } from '../../components/ui/alert';
 import { ApiError, errorRequestId, explainError } from '../../lib/api/errors';
-import { DEMO_LOGIN_PASSWORD, demoAccounts } from './demo-accounts';
 
 const schema = z.object({
-  email: z.email('Введите корректный email.'),
+  email: z.string().trim().min(1, 'Введите email.').pipe(z.email('Введите корректный email.')),
   password: z.string().min(1, 'Введите пароль.'),
 });
+type Credentials = z.infer<typeof schema>;
+type DemoModule = typeof import('./demo-accounts');
+const roles = ['Учитель', 'Ученик', 'Родитель'] as const;
 
-/** Кнопочному демо-входу не подходят упрёки ручной формы: посетитель ничего не вводил. */
 function failureText(error: unknown, demo: boolean): string {
-  if (error instanceof ApiError && demo) {
+  if (error instanceof ApiError) {
     if (error.status === 401)
-      return 'Демо-вход недоступен: сервер не принял демо-учётку. Попробуйте позже.';
+      return demo
+        ? 'Демо-вход недоступен. Попробуйте позже.'
+        : 'Email или пароль не подошли. Проверьте данные.';
     if (error.status === 429) {
       const minutes = error.retryAfterMs
-        ? Math.max(1, Math.round(error.retryAfterMs / 60_000))
+        ? Math.max(1, Math.ceil(error.retryAfterMs / 60_000))
         : null;
       return minutes === null
-        ? 'Демо-вход временно ограничен. Повторите позже.'
-        : `Демо-вход временно ограничен. Повторите через ${minutes} мин.`;
+        ? 'Слишком много попыток входа. Повторите позже.'
+        : `Слишком много попыток входа. Повторите через ${minutes} мин.`;
     }
   }
-  if (error instanceof ApiError && error.status === 401)
-    return 'Email или пароль не подошли. Проверьте данные.';
   return explainError(error);
 }
 
-/** Форма входа «Графит»: поля с подписями-метками, демо-доступ кнопками-строками.
- */
 export function LoginForm({
   onLogin,
+  loadDemo,
 }: {
   onLogin: (email: string, password: string) => Promise<void>;
+  loadDemo?: () => Promise<DemoModule>;
 }) {
   const [failure, setFailure] = useState<{ error: unknown; demo: boolean } | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const active = useRef(false);
   const {
     register,
     handleSubmit,
     setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<z.infer<typeof schema>>({
+    formState: { errors },
+  } = useForm<Credentials>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
   });
-  async function submit({ email, password }: z.infer<typeof schema>, demo: boolean) {
+
+  async function submit(credentials: () => Credentials | Promise<Credentials>, demo = false) {
+    if (active.current) return;
+    active.current = true;
+    setBusy(true);
     setFailure(null);
+    setPasswordVisible(false);
     try {
+      const { email, password } = await credentials();
       await onLogin(email, password);
     } catch (error) {
       setFailure({ error, demo });
     } finally {
       setValue('password', '');
+      active.current = false;
+      setBusy(false);
     }
   }
-  /** Демо-кнопка идёт тем же путём, что и ручной сабмит: валидация, ошибки, блокировка. */
-  function loginAsDemo(email: string) {
-    setValue('email', email, { shouldValidate: true });
-    setValue('password', DEMO_LOGIN_PASSWORD, { shouldValidate: true });
-    void handleSubmit((values) => submit(values, true))();
-  }
+
   return (
     <form
       className="login-form"
       noValidate
-      onSubmit={handleSubmit((values) => submit(values, false))}
+      onSubmit={handleSubmit((values) => submit(() => values))}
     >
-      <h2 className="label login-form-title">Вход в портал</h2>
       {failure !== null && (
         <Alert tone="error" requestId={errorRequestId(failure.error)}>
           {failureText(failure.error, failure.demo)}
         </Alert>
       )}
-      <label className="login-field" htmlFor="login-email">
-        <span className="label">Email</span>
+      <div className="portal-entry-field">
+        <label htmlFor="login-email">Email</label>
         <Input
           id="login-email"
           type="email"
           autoComplete="username"
           autoCapitalize="none"
+          spellCheck={false}
+          required
+          readOnly={busy}
           placeholder="имя@школа.рф"
-          className={errors.email ? 'is-invalid' : undefined}
           {...register('email')}
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? 'login-email-error' : undefined}
         />
         {errors.email && (
-          <p className="login-field-error" id="login-email-error">
+          <p className="portal-entry-field-error" id="login-email-error">
             {errors.email.message}
           </p>
         )}
-      </label>
-      <label className="login-field login-field-password" htmlFor="login-password">
-        <span className="label">Пароль</span>
-        <Input
-          id="login-password"
-          type={passwordVisible ? 'text' : 'password'}
-          autoComplete="current-password"
-          placeholder="••••••••"
-          className={errors.password ? 'is-invalid' : undefined}
-          {...register('password')}
-          aria-invalid={!!errors.password}
-          aria-describedby={errors.password ? 'login-password-error' : undefined}
-        />
-        <button
-          type="button"
-          className="login-reveal"
-          aria-label="Показать/скрыть пароль"
-          aria-pressed={passwordVisible}
-          disabled={isSubmitting}
-          onClick={() => {
-            setPasswordVisible((visible) => !visible);
-          }}
-        >
-          {passwordVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-        </button>
+      </div>
+      <div className="portal-entry-field">
+        <label htmlFor="login-password">Пароль</label>
+        <div className="portal-entry-password">
+          <Input
+            id="login-password"
+            type={passwordVisible ? 'text' : 'password'}
+            autoComplete="current-password"
+            required
+            readOnly={busy}
+            {...register('password')}
+            aria-invalid={!!errors.password}
+            aria-describedby={errors.password ? 'login-password-error' : undefined}
+          />
+          <button
+            type="button"
+            className="portal-entry-reveal"
+            aria-label="Показать/скрыть пароль"
+            aria-pressed={passwordVisible}
+            disabled={busy}
+            onClick={() => setPasswordVisible((visible) => !visible)}
+          >
+            {passwordVisible ? (
+              <EyeOff size={18} aria-hidden="true" />
+            ) : (
+              <Eye size={18} aria-hidden="true" />
+            )}
+          </button>
+        </div>
         {errors.password && (
-          <p className="login-field-error" id="login-password-error">
+          <p className="portal-entry-field-error" id="login-password-error">
             {errors.password.message}
           </p>
         )}
-      </label>
-      <Button type="submit" className="login-submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Входим…' : 'Войти'}
+      </div>
+      <Button type="submit" className="portal-entry-submit" disabled={busy}>
+        <span aria-live="polite">{busy ? 'Входим…' : 'Войти'}</span>
       </Button>
-      <p className="login-note">Забыли пароль — восстановите через классного руководителя.</p>
-
-      <div className="login-divider" aria-hidden="true">
-        <span className="label">Демо-доступ</span>
-      </div>
-      <div className="login-demo-list" role="group" aria-label="Демо-доступ">
-        {demoAccounts.map((account) => (
-          <button
-            key={account.email}
-            type="button"
-            className="login-demo-btn"
-            aria-label={account.label}
-            disabled={isSubmitting}
-            onClick={() => {
-              loginAsDemo(account.email);
-            }}
-          >
-            <span className="login-demo-text">
-              <b>{account.label}</b>
-              {account.who && <small>{account.who}</small>}
-            </span>
-            <span className="login-demo-mark" aria-hidden="true">
-              Войти →
-            </span>
-          </button>
-        ))}
-      </div>
+      <p className="portal-entry-help">Забыли пароль? Обратитесь к классному руководителю.</p>
+      {loadDemo && (
+        <div className="portal-entry-demo" role="group" aria-label="Демо-доступ">
+          <p>Посмотреть на учебных данных</p>
+          <div className="portal-entry-roles">
+            {roles.map((role) => (
+              <button
+                key={role}
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void submit(async () => {
+                    const { demoAccounts, DEMO_LOGIN_PASSWORD } = await loadDemo();
+                    const account = demoAccounts.find(({ label }) => label === role);
+                    if (!account) throw new Error('Демо-роль недоступна.');
+                    return { email: account.email, password: DEMO_LOGIN_PASSWORD };
+                  }, true)
+                }
+              >
+                {role}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </form>
   );
 }

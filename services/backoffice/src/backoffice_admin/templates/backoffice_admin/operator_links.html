@@ -1,0 +1,9 @@
+<a href="/">В учебный портал ↗</a>
+{% url 'backoffice-list-users' as users_url %}
+{% if users_url %}<a href="{{ users_url }}">Пользователи</a>{% endif %}
+<a href="{% url 'backoffice-create-user' %}">Создать пользователя</a>
+<a href="{% url 'backoffice-link-parent-student' %}">Связать родителя и ученика</a>
+<a href="{% url 'backoffice-add-student-to-class' %}">Добавить ученика в класс</a>
+<a href="{% url 'backoffice-teacher-classes' %}">Преподаватели и классы</a>
+{% if user.is_superuser %}<a href="{% url 'backoffice-analytics' %}">Успеваемость и аудит</a>{% endif %}
+{% if user.is_superuser %}<a href="{% url 'backoffice-billing' %}">История платежей</a>{% endif %}

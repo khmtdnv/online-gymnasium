@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="{% static 'backoffice_admin/theme.css' %}?v=5">
   <link rel="stylesheet" href="{% static 'backoffice_admin/operations-v2.css' %}">
   <link rel="stylesheet" href="{% static 'backoffice_admin/changelist-v2.css' %}">
+  <link rel="stylesheet" href="{% static 'backoffice_admin/polish-v2.css' %}">
 {% endblock %}
 
 {% block branding %}
@@ -17,16 +18,14 @@
 
 {% block nav-global %}
   {% if user.is_active and user.is_staff %}
-    <nav class="og-admin-nav" aria-label="Действия Backoffice">
-      <a href="/">В учебный портал ↗</a>
-      {% url 'backoffice-list-users' as users_url %}
-      {% if users_url %}<a href="{{ users_url }}">Пользователи</a>{% endif %}
-      <a href="{% url 'backoffice-create-user' %}">Создать пользователя</a>
-      <a href="{% url 'backoffice-link-parent-student' %}">Связать родителя и ученика</a>
-      <a href="{% url 'backoffice-add-student-to-class' %}">Добавить ученика в класс</a>
-      <a href="{% url 'backoffice-teacher-classes' %}">Преподаватели и классы</a>
-      {% if user.is_superuser %}<a href="{% url 'backoffice-analytics' %}">Успеваемость и аудит</a>{% endif %}
-      {% if user.is_superuser %}<a href="{% url 'backoffice-billing' %}">История платежей</a>{% endif %}
+    <nav class="og-admin-nav og-admin-nav-desktop" aria-label="Действия Backoffice">
+      {% include 'backoffice_admin/operator_links.html' %}
     </nav>
+    <details class="og-admin-nav-menu">
+      <summary>Инструменты Backoffice</summary>
+      <nav class="og-admin-nav" aria-label="Действия Backoffice">
+        {% include 'backoffice_admin/operator_links.html' %}
+      </nav>
+    </details>
   {% endif %}
 {% endblock %}

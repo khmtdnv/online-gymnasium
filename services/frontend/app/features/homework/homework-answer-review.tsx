@@ -87,16 +87,18 @@ export function HomeworkAnswerReview({
 
 export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: HomeworkApi }) {
   const cache = useQueryClient();
-  const [grade, setGrade] = useState('5');
+  const [grade, setGrade] = useState('');
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const active = useRef<AbortController | null>(null);
+  const validGrade = ['2', '3', '4', '5'].includes(grade);
+  const pending = answer.files.some((file) => file.upload_status === 'pending');
   const commentInput = useRef<HTMLTextAreaElement>(null);
   useEffect(() => () => active.current?.abort(), []);
   async function review(event: FormEvent, status: 'graded' | 'returned') {
     event.preventDefault();
-    if (active.current) return;
+    if (active.current || (status === 'graded' && (!validGrade || pending))) return;
     if (status === 'returned' && !comment.trim()) {
       setError('При возврате напишите, что нужно исправить.');
       commentInput.current?.focus();
@@ -136,7 +138,6 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
       if (!controller.signal.aborted) setBusy(false);
     }
   }
-  const pending = answer.files.some((file) => file.upload_status === 'pending');
   return (
     <form className="review-form" onSubmit={(event) => void review(event, 'graded')}>
       <div className="review-form-head">
@@ -150,8 +151,14 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
           className="input"
           value={grade}
           disabled={busy}
-          onChange={(event) => setGrade(event.target.value)}
+          onChange={(event) => {
+            setGrade(event.target.value);
+            setError(null);
+          }}
         >
+          <option value="" disabled>
+            Выберите оценку
+          </option>
           {[2, 3, 4, 5].map((value) => (
             <option key={value}>{value}</option>
           ))}
@@ -175,7 +182,7 @@ export function ReviewForm({ answer, api }: { answer: HomeworkAnswer; api: Homew
         <p>Не все файлы загружены. Оценить пока нельзя; можно вернуть работу с комментарием.</p>
       )}
       <div className="review-form-actions">
-        <Button type="submit" disabled={busy || pending}>
+        <Button type="submit" disabled={busy || pending || !validGrade}>
           Поставить оценку
         </Button>{' '}
         <Button

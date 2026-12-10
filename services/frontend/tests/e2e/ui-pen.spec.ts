@@ -34,9 +34,9 @@ test('student sends points through WebSocket, receives ACK and restores the save
     });
   });
   await page.goto('/pen/lessons/1');
-  await expect(page.getByText('Подключено. Все штрихи сохранены.')).toBeVisible();
+  await expect(page.getByText('Связь с тетрадью установлена. Все штрихи сохранены.')).toBeVisible();
   // Панель связи s06: статус соединения и пустая очередь штрихов.
-  await expect(page.locator('.pen-status', { hasText: 'Подключено' })).toBeVisible();
+  await expect(page.locator('.pen-status', { hasText: 'WebSocket: связь есть' })).toBeVisible();
   await expect(page.getByText('Синхронизировано (0 в очереди)')).toBeVisible();
   const canvas = page.getByRole('img', { name: 'Холст умной ручки' });
   const box = await canvas.boundingBox();
@@ -51,7 +51,7 @@ test('student sends points through WebSocket, receives ACK and restores the save
   await expect(page.getByText('Синхронизировано (0 в очереди)')).toBeVisible();
   await page.reload();
   await expect(canvas.locator('polyline')).toHaveCount(1);
-  await expect(page.getByText('Подключено. Все штрихи сохранены.')).toBeVisible();
+  await expect(page.getByText('Связь с тетрадью установлена. Все штрихи сохранены.')).toBeVisible();
 });
 
 test('teacher chooses a named student and cannot draw on the read-only page', async ({

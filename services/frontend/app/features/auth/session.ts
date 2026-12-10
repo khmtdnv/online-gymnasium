@@ -5,7 +5,7 @@ import { createAuthApi } from './auth-api';
 
 export type SessionState =
   | { status: 'checking' }
-  | { status: 'anonymous'; message?: string }
+  | { status: 'anonymous'; message?: string; reason?: 'expired' }
   | { status: 'authenticated'; user: CurrentUser; accessToken: string }
   | { status: 'unavailable'; message: string };
 
@@ -56,14 +56,14 @@ export function createSessionManager({
     state = next;
     listeners.forEach((listener) => listener());
   };
-  function invalidate() {
+  function invalidate(reason?: 'expired') {
     epoch++;
     // Новая сессия не должна присоединяться к promise прошлого поколения.
     refreshFlight = null;
     bootstrapFlight = null;
     identity = null;
     queryClient.clear();
-    setState({ status: 'anonymous' });
+    setState(reason ? { status: 'anonymous', reason } : { status: 'anonymous' });
   }
   function assertEpoch(expected: number) {
     if (epoch !== expected) throw new SessionChangedError();
@@ -100,8 +100,9 @@ export function createSessionManager({
     })
       .catch((error: unknown) => {
         if (epoch === expected) {
-          if (error instanceof ApiError && error.status === 401) invalidate();
-          else
+          if (error instanceof ApiError && error.status === 401) {
+            invalidate(identity === null ? undefined : 'expired');
+          } else
             setState({
               status: 'unavailable',
               message: error instanceof Error ? error.message : 'Не удалось проверить сессию.',

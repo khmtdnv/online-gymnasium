@@ -1,21 +1,24 @@
 import { Clock3, Pencil, Plus, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
-import type { Lesson } from '../../lib/api/contracts';
+import type { Directory, NamedLesson } from './api';
+import { schoolTime } from './school-dates';
 import type { SchoolPeriod } from './school-periods';
 import { splitByPeriods } from './school-periods';
-import { utcTime } from './utc';
+import { utcDateTime } from './utc';
 
 export function LessonList({
   lessons,
   periods,
+  directory,
   onEdit,
   onCancel,
   onCreateAtPeriod,
 }: {
-  lessons: Lesson[];
+  lessons: NamedLesson[];
+  directory?: Directory;
   periods: SchoolPeriod[];
-  onEdit: (lesson: Lesson) => void;
-  onCancel: (lesson: Lesson) => void;
+  onEdit: (lesson: NamedLesson) => void;
+  onCancel: (lesson: NamedLesson) => void;
   onCreateAtPeriod?: (period: SchoolPeriod) => void;
 }) {
   const sorted = [...lessons].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
@@ -24,7 +27,13 @@ export function LessonList({
     return (
       <div className="lesson-list">
         {sorted.map((lesson) => (
-          <LessonRow key={lesson.id} lesson={lesson} onEdit={onEdit} onCancel={onCancel} />
+          <LessonRow
+            key={lesson.id}
+            lesson={lesson}
+            directory={directory}
+            onEdit={onEdit}
+            onCancel={onCancel}
+          />
         ))}
       </div>
     );
@@ -42,7 +51,13 @@ export function LessonList({
               </span>
             </div>
             {rows.map((lesson) => (
-              <LessonRow key={lesson.id} lesson={lesson} onEdit={onEdit} onCancel={onCancel} />
+              <LessonRow
+                key={lesson.id}
+                lesson={lesson}
+                directory={directory}
+                onEdit={onEdit}
+                onCancel={onCancel}
+              />
             ))}
             {rows.length === 0 && onCreateAtPeriod && (
               <button
@@ -69,6 +84,7 @@ export function LessonList({
               key={lesson.id}
               lesson={lesson}
               offGrid
+              directory={directory}
               onEdit={onEdit}
               onCancel={onCancel}
             />
@@ -81,36 +97,56 @@ export function LessonList({
 
 function LessonRow({
   lesson,
+  directory,
   offGrid = false,
   onEdit,
   onCancel,
 }: {
-  lesson: Lesson;
+  lesson: NamedLesson;
+  directory?: Directory;
   offGrid?: boolean;
-  onEdit: (lesson: Lesson) => void;
-  onCancel: (lesson: Lesson) => void;
+  onEdit: (lesson: NamedLesson) => void;
+  onCancel: (lesson: NamedLesson) => void;
 }) {
+  const subject = directory?.subjects.find((row) => row.id === lesson.subject_id)?.name;
+  const className = directory?.classes.find((row) => row.id === lesson.class_id)?.name;
+  const canceled = lesson.status === 'canceled';
   return (
     <article className={`card lesson-card${offGrid ? ' lesson-card--offgrid' : ''}`}>
       <div className="lesson-time">
-        {utcTime(lesson.starts_at)}
-        <small>{utcTime(lesson.ends_at)} · UTC</small>
+        {schoolTime(lesson.starts_at)}
+        <small>{schoolTime(lesson.ends_at)}</small>
       </div>
       <div className="lesson-details">
-        <h3>Предмет · ID {lesson.subject_id}</h3>
+        <h3>{subject ?? 'Предмет не указан в справочнике'}</h3>
         {offGrid && <p className="lesson-offgrid">вне сетки</p>}
         <p>
-          Учитель · ID {lesson.teacher_id} / Класс · ID {lesson.class_id}
+          {lesson.teacher_name ?? 'Имя преподавателя недоступно'} ·{' '}
+          {className ?? 'Класс не указан в справочнике'}
         </p>
         <p>
           <Clock3 size={14} aria-hidden="true" style={{ display: 'inline' }} />{' '}
-          {Math.round((Date.parse(lesson.ends_at) - Date.parse(lesson.starts_at)) / 60000)} мин ·
-          урок {lesson.id} · версия {lesson.version}
+          {Math.round((Date.parse(lesson.ends_at) - Date.parse(lesson.starts_at)) / 60000)} мин
+          {canceled ? ' · Отменён' : ''}
         </p>
+        <details>
+          <summary>Технические сведения</summary>
+          <p>
+            UTC: {utcDateTime(lesson.starts_at)} — {utcDateTime(lesson.ends_at)}
+          </p>
+          <p>
+            Урок {lesson.id} · предмет {lesson.subject_id} · класс {lesson.class_id} · версия{' '}
+            {lesson.version}
+          </p>
+          <p>
+            Преподаватель: <code>{lesson.teacher_id}</code>
+          </p>
+        </details>
       </div>
       <div className="lesson-actions">
         <Button
           variant="secondary"
+          disabled={canceled}
           onClick={() => onEdit(lesson)}
           aria-label={`Перенести урок ${lesson.id}`}
         >
@@ -119,6 +155,7 @@ function LessonRow({
         </Button>
         <Button
           variant="ghost"
+          disabled={canceled}
           onClick={() => onCancel(lesson)}
           aria-label={`Отменить урок ${lesson.id}`}
         >

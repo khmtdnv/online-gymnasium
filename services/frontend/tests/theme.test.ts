@@ -4,9 +4,8 @@ import { runInThisContext } from 'node:vm';
 import { createElement } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
-import { expect, it, vi } from 'vitest';
-import { AppShell } from '../app/components/app-shell';
+import { expect, it } from 'vitest';
+import { ThemeToggle } from '../app/components/app-shell';
 import {
   THEME_BOOTSTRAP_SCRIPT,
   THEME_STORAGE_KEY,
@@ -78,26 +77,11 @@ it('applyTheme обновляет атрибут и localStorage, выбор ч�
   expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
 });
 
-it('переключатель в оболочке обновляет атрибут и localStorage', async () => {
+it('переключатель темы обновляет атрибут и localStorage', async () => {
   document.documentElement.setAttribute('data-theme', 'light');
   localStorage.clear();
   const keyboard = userEvent.setup();
-  const user = {
-    id: '6c6f3434-e4cc-4619-8c2a-8d733913ecda',
-    email: 'admin@school.ru',
-    role: 'admin' as const,
-  };
-  render(
-    createElement(
-      MemoryRouter,
-      null,
-      createElement(AppShell, {
-        user,
-        onLogout: vi.fn(),
-        children: createElement('h1', null, 'Главная'),
-      }),
-    ),
-  );
+  render(createElement(ThemeToggle));
   const toggle = screen.getByRole('button', { name: /Переключить на тёмную/ });
   expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await keyboard.click(toggle);

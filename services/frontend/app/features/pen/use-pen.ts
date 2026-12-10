@@ -17,7 +17,7 @@ export function usePen(lessonId: number, studentId: string, readonly: boolean) {
   const [view, setView] = useState({
     batches: [] as PenBatch[],
     ready: false,
-    message: 'Подключаем ручку…',
+    message: 'Открываем канал синхронизации…',
     status: 'connecting' as PenConnectionStatus,
     queue: 0,
   });
@@ -62,12 +62,16 @@ export function usePen(lessonId: number, studentId: string, readonly: boolean) {
       message:
         error.current ??
         (!ready.current
-          ? 'Соединение прервано. Несохранённые штрихи пока в этой вкладке.'
+          ? opened.current
+            ? 'Канал синхронизации закрыт. Несохранённые штрихи пока в этой вкладке.'
+            : 'Открываем канал синхронизации…'
           : pending.current.length >= 50
             ? 'Очередь заполнена. Дождитесь сохранения и начните новый штрих.'
             : pending.current.length || buffer.current.length
               ? 'Сохраняем штрихи… Не закрывайте вкладку.'
-              : 'Подключено. Все штрихи сохранены.'),
+              : readonly
+                ? 'Сохранённые штрихи загружены.'
+                : 'Связь с тетрадью установлена. Все штрихи сохранены.'),
     });
   }
 
@@ -202,7 +206,13 @@ export function usePen(lessonId: number, studentId: string, readonly: boolean) {
           if (event.code === 4429)
             error.current = 'Слишком много сообщений или подключений. Закройте лишние вкладки.';
           publish();
-          if (error.current || event.code === 1000 || retries >= 3) return;
+          if (error.current || event.code === 1000 || retries >= 3) {
+            if (!error.current && !opened.current) {
+              error.current = 'Канал синхронизации не открылся. Переподключитесь.';
+              publish();
+            }
+            return;
+          }
           if (event.code === 4401) {
             try {
               await session!.refresh();

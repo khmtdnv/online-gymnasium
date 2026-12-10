@@ -6,17 +6,16 @@ import '../schedule/lesson-workspace.css';
 
 /** SVG — только холст симулятора; сами точки нормализованы и хранятся на сервере. */
 const CONNECTION_LABELS: Record<PenConnectionStatus, string> = {
-  online: 'Подключено',
-  connecting: 'Подключаем',
-  offline: 'Нет связи',
-  failure: 'Ошибка связи',
+  online: 'WebSocket: связь есть',
+  connecting: 'WebSocket: подключение',
+  offline: 'WebSocket: нет связи',
+  failure: 'WebSocket: проверьте связь',
 };
 
-/** Очередь несохранённых пачек: 0 — всё на сервере («Синхронизировано»). */
-function queueLabel(queue: number) {
+function queueLabel(queue: number, ready: boolean) {
   if (queue >= 50) return 'Очередь заполнена';
-  if (queue === 0) return 'Синхронизировано (0 в очереди)';
-  return `Сохраняем (${queue} в очереди)`;
+  if (queue === 0) return ready ? 'Синхронизировано (0 в очереди)' : 'Очередь пуста';
+  return ready ? `Сохраняем (${queue} в очереди)` : `Ждут синхронизации: ${queue}`;
 }
 
 /**
@@ -30,12 +29,14 @@ export function PenCanvas({
   readonly,
   title,
   aside,
+  lessonInfo,
 }: {
   lessonId: number;
   studentId: string;
   readonly: boolean;
   title: string;
   aside?: ReactNode;
+  lessonInfo: 'loading' | 'available' | 'unavailable';
 }) {
   const pen = usePen(lessonId, studentId, readonly);
   const strokes = useMemo(() => {
@@ -69,7 +70,7 @@ export function PenCanvas({
           {readonly ? (
             <span className="pen-queue">Только просмотр</span>
           ) : (
-            <span className={`pen-queue num${queueTone}`}>{queueLabel(pen.queue)}</span>
+            <span className={`pen-queue num${queueTone}`}>{queueLabel(pen.queue, pen.ready)}</span>
           )}
         </div>
       </header>
@@ -79,7 +80,18 @@ export function PenCanvas({
           <p className="pen-hint">
             {readonly
               ? 'Режим преподавателя: рисунок ученика, только просмотр.'
-              : 'Пишите мышью, пальцем или стилусом. Не закрывайте вкладку, пока штрихи сохраняются.'}
+              : pen.ready
+                ? 'Ввод в браузере: мышь, палец или стилус.'
+                : 'Ввод в браузере откроется после синхронизации.'}
+          </p>
+          <p className="pen-hint">
+            {lessonInfo === 'available'
+              ? 'Данные урока получены'
+              : lessonInfo === 'loading'
+                ? 'Загружаем данные урока…'
+                : 'Данные урока недоступны'}
+            {' · '}
+            {readonly ? 'Только просмотр' : 'Физическая Neo Smart Pen не подключена'}
           </p>
           <div className="canvas-art og-pen-paper">
             <svg
@@ -133,7 +145,7 @@ export function PenCanvas({
               <p className="pen-autosave-note">
                 {readonly
                   ? 'Показаны сохранённые штрихи выбранного ученика.'
-                  : 'Неотправленные штрихи остаются в очереди до переподключения, пока вкладка открыта. Физическая Neo Smart Pen не подключена.'}
+                  : 'Неотправленные штрихи остаются в очереди до переподключения, пока вкладка открыта.'}
               </p>
             </div>
             <Button variant="ghost" onClick={pen.reconnect}>
