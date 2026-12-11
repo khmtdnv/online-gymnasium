@@ -318,7 +318,9 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   cursor: pointer;
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  transition:
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
 }
 .f-x:hover:not(:disabled) {
   color: var(--text);
@@ -552,23 +554,22 @@
   .hw-detail .page-title {
     font-size: 24px;
   }
-  .hw {
-    grid-template-columns: minmax(0, 1fr) max-content;
-    row-gap: 5px;
+  .hw-page .hw {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    overflow-wrap: anywhere;
   }
-  .hw-left {
-    grid-column: 1;
-    grid-row: 1;
+  .hw-page .hw-side {
+    min-width: 0;
+    justify-self: stretch;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px 12px;
   }
-  .hw-side {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .hw-desc {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .hw-due {
+  .hw-page .hw-due,
+  .hw-page .hw-side .chip {
+    min-width: 0;
+    max-width: 100%;
     white-space: normal;
   }
   .file-row {
