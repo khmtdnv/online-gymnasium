@@ -1,0 +1,1322 @@
+body {
+  --panel: #1b1d22;
+  --line: #303238;
+  --muted: #adafbb;
+  --bg: #101115;
+  --lime: #d2fc6a;
+  letter-spacing: -0.014em;
+}
+h1,
+h2,
+h3,
+b,
+strong {
+  letter-spacing: -0.026em;
+}
+h2 {
+  font-size: 21px;
+}
+b {
+  font-size: 15px;
+}
+p {
+  line-height: 1.55;
+}
+.portrait {
+  width: 44px;
+  height: 44px;
+  display: block;
+  border-radius: 50%;
+}
+.top {
+  background: #15161a;
+}
+.top header {
+  min-height: 74px;
+}
+.tools > button.avatar {
+  border-radius: 28px;
+  padding: 3px 13px 3px 4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fafafa;
+  background: #23252b;
+  width: auto;
+  height: auto;
+  font-size: 13px;
+  font-weight: 750;
+}
+.tools .avatar small {
+  margin: 0;
+  font-size: 11px;
+}
+.tools .avatar .portrait {
+  width: 36px;
+  height: 36px;
+}
+.tools .avatar:hover,
+.roleChoice:hover,
+.softBtn:hover,
+.todayInfo button:hover {
+  background: #31333a;
+}
+.nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.count {
+  background: #373a42;
+  color: #dddfe3;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 2px 6px;
+}
+.wrap {
+  max-width: 1450px;
+  padding-inline: clamp(23px, 4.7vw, 72px);
+}
+.intro h1 {
+  font-size: clamp(25px, 2.4vw, 36px);
+  letter-spacing: -0.045em;
+}
+.intro {
+  margin: 25px 0 20px;
+}
+.todayInfo,
+.todayInfo button,
+.softBtn,
+.textAction,
+.roleChoice,
+.toggle,
+.infoRow,
+.field > span,
+.loginNote,
+.reviewState,
+.logout,
+.nowTag,
+.remaining,
+.slotText,
+.slotTime,
+.work small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.todayInfo button {
+  padding: 9px 13px;
+  background: #1f2128;
+  color: #dedfe7;
+  font-size: 13px;
+  font-weight: 680;
+  border-radius: 13px;
+}
+.todayInfo button svg {
+  color: #c6cbda;
+}
+.todayInfo button:last-child svg {
+  color: var(--lime);
+}
+.panel {
+  padding: 21px 24px;
+  border-radius: 22px;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.56fr) minmax(365px, 1fr);
+  gap: 18px;
+}
+.skyline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: 0;
+  isolation: isolate;
+  border-radius: 24px;
+  padding: clamp(24px, 2.5vw, 36px);
+  background-size: cover;
+  background-position: 65% center;
+  overflow: hidden;
+}
+.skyline h2 {
+  font-size: clamp(40px, 3.8vw, 60px);
+  letter-spacing: -0.052em;
+  line-height: 1.02;
+  margin: 18px 0 9px;
+}
+.nowTag {
+  color: var(--lime);
+  font-weight: 750;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.skyline p {
+  font-size: 15px;
+  font-weight: 580;
+  color: #f1f0f8;
+}
+.skyline .btn {
+  font-size: 15px;
+  font-weight: 800;
+  min-height: 47px;
+}
+.skyline .row:last-of-type {
+  margin-top: 0;
+}
+.skyline .row:has(.btn) {
+  margin-top: 25px;
+  gap: 16px;
+}
+.remaining {
+  font-size: 13px;
+  color: #fafafe;
+  text-shadow: 0 1px 5px #0e101d;
+}
+.lessonProgress {
+  height: 4px;
+  background: #d7e5ff26;
+  position: absolute;
+  bottom: 0;
+  left: 2%;
+  right: 2%;
+}
+.lessonProgress i {
+  display: block;
+  width: 44%;
+  height: 100%;
+  background: var(--lime);
+}
+.queue {
+  min-width: 0;
+}
+.queue .heading,
+.feedback .heading {
+  margin-bottom: 6px;
+}
+.work img {
+  width: 82px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.work {
+  gap: 15px;
+  padding-block: 12px;
+}
+.work .grow b {
+  display: block;
+  font-size: 16px;
+  margin-block: 4px;
+}
+.work small {
+  margin-top: 0;
+  font-size: 12px;
+  gap: 5px;
+}
+.work .subjectText {
+  font-size: 12px;
+  font-weight: 750;
+}
+.work:hover,
+.remark:hover {
+  color: var(--lime);
+}
+.dashboard .queue {
+  padding-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+}
+.dashboard .queue .work {
+  flex: 1;
+}
+.ribbon {
+  grid-column: 1/-1;
+}
+.ribbon.daily {
+  padding: 18px 22px 21px;
+}
+.classGrid {
+  display: grid;
+}
+.daily .classGrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.classSlot {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 142px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 17px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+.classSlot:hover {
+  background: #242730;
+}
+.daily .classSlot {
+  grid-template-columns: 1fr;
+  padding: 12px 14px;
+  gap: 11px;
+  background: #24262c;
+}
+.daily .classSlot:hover {
+  background: #2f323b;
+}
+.classSlot.now,
+.daily .classSlot.now {
+  border-color: #b9da6380;
+  background: linear-gradient(120deg, #323b27, #272d24);
+}
+.classSlot.now .slotTime {
+  color: var(--lime);
+}
+.slotTime {
+  font-weight: 750;
+  font-size: 14px;
+  gap: 4px;
+}
+.slotTime em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: #aaaeba;
+}
+.slotTime svg,
+.slotTime .dot {
+  margin-left: auto;
+  margin-right: 4px;
+}
+.slotText {
+  gap: 11px;
+  min-width: 0;
+}
+.slotText b {
+  font-size: 16px;
+  display: block;
+}
+.slotText small {
+  margin-top: 3px;
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.slotText .symbol {
+  border-radius: 12px;
+}
+.dashboard .grade {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dashboard .grade .plot {
+  height: auto;
+  flex: 1;
+  align-items: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+.dashboard .grade .graph {
+  height: 135px;
+}
+.dashboard .grade .score {
+  font-size: 44px;
+}
+.dashboard .feedback {
+  grid-column: 1;
+  grid-row: 3;
+}
+.feedback {
+  min-width: 0;
+  padding-bottom: 10px;
+}
+.remark .grow small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.remark .grow b {
+  display: block;
+}
+.remark {
+  padding: 10px 0;
+  gap: 13px;
+}
+.remark > small {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.teacherBoard .panel:nth-child(2) {
+  grid-column: 1/-1;
+}
+.reviewRow {
+  margin: 14px 0;
+}
+.titleBtn {
+  color: #c7cbd3;
+}
+.textAction,
+.logout {
+  color: var(--lime);
+  font-size: 14px;
+  font-weight: 725;
+  margin: 18px 0 2px;
+}
+.textAction:hover {
+  text-decoration: underline;
+}
+.profileGrid {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.75fr) 1.55fr;
+  gap: 20px;
+  align-items: start;
+}
+.profileGrid,
+.profileMain {
+  max-width: 1110px;
+  margin: auto;
+}
+.profileMain {
+  width: 100%;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.identity {
+  overflow: hidden;
+  text-align: center;
+  padding: 0 24px 24px;
+}
+.profileSky {
+  height: 155px;
+  background-size: cover;
+  background-position: center;
+  margin: 0 -24px;
+}
+.identity .portrait {
+  width: 104px;
+  height: 104px;
+  border: 6px solid var(--panel);
+  margin: -55px auto 15px;
+}
+.identity h2 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+.roleLabel {
+  font-weight: 750;
+}
+.identity p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 25px;
+}
+.softBtn {
+  width: 100%;
+  background: #2a2d34;
+  font-weight: 720;
+  border-radius: 15px;
+  padding: 14px 16px;
+  justify-content: center;
+  min-height: 46px;
+}
+.logout {
+  color: var(--muted);
+  justify-content: center;
+  width: 100%;
+  margin-top: 15px;
+  padding: 7px;
+}
+.logout:hover {
+  color: white;
+}
+.infoRow,
+.toggle {
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 16px;
+  font-size: 14px;
+}
+.infoRow span {
+  color: var(--muted);
+}
+.infoRow b {
+  text-align: right;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.infoRow + .infoRow,
+.toggle + .toggle {
+  border-top: 1px solid var(--line);
+}
+.profileMain h2 {
+  margin-bottom: 8px;
+}
+.profileMain .panel {
+  padding: 24px 28px;
+}
+.toggle {
+  width: 100%;
+}
+.toggle i {
+  display: block;
+  position: relative;
+  height: 24px;
+  width: 42px;
+  border-radius: 50px;
+  background: #444752;
+  flex: none;
+}
+.toggle i:after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.18s;
+}
+.toggle[aria-checked="true"] i {
+  background: var(--lime);
+}
+.toggle[aria-checked="true"] i:after {
+  transform: translateX(18px);
+  background: #12141b;
+}
+.settings small {
+  margin-bottom: 6px;
+}
+.settings .toggle:last-child,
+.profileMain .infoRow:last-child {
+  padding-bottom: 0;
+}
+.profileMain .textAction {
+  margin-top: 10px;
+}
+/* Вход */
+body.landing {
+  padding: 0;
+}
+.entrance {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.07fr 1fr;
+  background: #111217;
+  padding: 16px;
+}
+.artwork {
+  background-position: center 55%;
+  background-size: cover;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 4vw, 80px);
+  border-radius: 30px;
+  overflow: hidden;
+}
+.artwork h1 {
+  font-size: clamp(38px, 3.95vw, 71px);
+  letter-spacing: -0.052em;
+  line-height: 1.07;
+  margin-top: clamp(40px, 7vh, 98px);
+  text-shadow: 0 4px 22px #10112759;
+}
+.artwork .demo {
+  background: #24264686;
+}
+.artwork h1 span {
+  color: var(--lime);
+}
+.artwork p {
+  color: #eeeef6;
+  max-width: 405px;
+  margin-top: 19px;
+  font-size: clamp(15px, 1.15vw, 19px);
+  text-shadow: 1px 2px 9px #0b0c1a;
+}
+.artCaption {
+  font-weight: 660;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 280px;
+}
+.artCaption svg {
+  color: var(--lime);
+}
+.mobileLogo {
+  display: none;
+}
+.access {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 34px;
+}
+.loginBox {
+  width: min(100%, 440px);
+  min-height: 490px;
+}
+.loginBox h2 {
+  font-size: clamp(32px, 3vw, 48px);
+  letter-spacing: -0.045em;
+}
+.loginBox p.muted {
+  font-size: 16px;
+  margin: 12px 0 26px;
+  line-height: 1.52;
+}
+.loginTabs {
+  background: #212228;
+  border-radius: 16px;
+  padding: 5px;
+  margin-bottom: 22px;
+}
+.loginTabs button {
+  flex: 1;
+  justify-content: center;
+  min-height: 43px;
+  font-size: 15px;
+  padding-inline: 8px;
+}
+.loginTabs button.on {
+  background: #3a3b45;
+}
+.choices {
+  display: grid;
+  gap: 11px;
+}
+.roleChoice {
+  width: 100%;
+  padding: 17px 18px;
+  background: #1e2026;
+  border: 1px solid #30333b;
+  border-radius: 19px;
+  gap: 14px;
+}
+.roleChoice b {
+  font-size: 17px;
+}
+.roleChoice .portrait {
+  width: 49px;
+  height: 49px;
+}
+.roleChoice small {
+  font-size: 13px;
+}
+.roleChoice:hover {
+  border-color: #b9da636b;
+}
+.loginNote {
+  margin-top: 24px;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.field {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.field > span {
+  padding: 14px 15px;
+  background: #22242c;
+  border-radius: 14px;
+  margin-top: 6px;
+  border: 1px solid #393c47;
+  gap: 12px;
+}
+.field input {
+  width: 100%;
+  font-size: 15px;
+  min-width: 0;
+}
+.field svg {
+  color: #c3c6d3;
+}
+.roleTabs {
+  gap: 0;
+}
+.roleTabs button {
+  padding-inline: 10px;
+}
+.btn.fill {
+  width: 100%;
+  margin-top: 20px;
+}
+.loginBox .loginNote {
+  color: #aeafba;
+}
+.access .roleTabs .on {
+  background: #d2fc6a1a;
+  color: var(--lime);
+}
+/* Вложение */
+dialog::backdrop {
+  background: #08090db8;
+  backdrop-filter: none;
+}
+dialog {
+  width: min(540px, 94vw);
+  padding: 24px;
+}
+dialog p {
+  font-size: 15px;
+}
+.drop {
+  width: 100%;
+  border: 1.5px dashed #646979;
+  padding: 18px 10px;
+  border-radius: 16px;
+  text-align: center;
+  background: #262932;
+  color: #eff2f8;
+}
+.drop b {
+  display: block;
+  margin: 7px 0;
+}
+.drop svg {
+  color: var(--lime);
+}
+.drop:hover,
+.drop.drag {
+  background: #30372b;
+  border-color: var(--lime);
+}
+.noteField {
+  display: block;
+  margin: 18px 0 11px;
+  font-size: 14px;
+}
+.noteField textarea {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  width: 100%;
+  margin-top: 8px;
+  resize: vertical;
+  min-height: 72px;
+  border: 1px solid #393d47;
+  background: #15171e;
+  color: #fff;
+  padding: 12px;
+  border-radius: 13px;
+}
+.noteField textarea:focus {
+  outline: 2px solid var(--lime);
+}
+.localFile b {
+  word-break: break-word;
+  font-size: 14px;
+}
+.localFile {
+  margin-top: 9px;
+  background: #292b34;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.localFile .round {
+  flex: none;
+}
+.warning {
+  color: #ffb392;
+  font-size: 13px;
+}
+.warning:not(:empty) {
+  padding: 9px 0;
+}
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+.reviewState {
+  color: var(--lime);
+  font-weight: 730;
+}
+.response {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+dialog .softBtn {
+  margin-top: 16px;
+}
+.work .grow {
+  overflow-wrap: anywhere;
+}
+.localFile + small {
+  margin-top: 15px;
+}
+footer {
+  align-items: center;
+}
+footer button {
+  white-space: nowrap;
+}
+.inside main {
+  animation: appear 0.2s ease-out;
+}
+@media (max-width: 1180px) {
+  .wrap {
+    padding-inline: 28px;
+  }
+  .daily .classSlot {
+    padding: 11px;
+  }
+  .slotText {
+    gap: 8px;
+  }
+  .daily .symbol {
+    width: 33px;
+    height: 33px;
+  }
+  .daily .slotText b {
+    font-size: 14px;
+  }
+  .daily .slotText small {
+    font-size: 12px;
+  }
+  .ribbon.daily {
+    padding-inline: 16px;
+  }
+  .top .nav button {
+    padding-inline: 9px;
+  }
+  .tools .avatar span {
+    display: none;
+  }
+  .tools > button.avatar {
+    padding: 2px;
+  }
+  .dashboard .grade .plot {
+    gap: 12px;
+  }
+  .dashboard .grade .plot > div:first-child {
+    width: 99px;
+  }
+  .queue {
+    padding-inline: 18px;
+  }
+  .work img {
+    width: 67px;
+    height: 59px;
+  }
+  .work {
+    gap: 12px;
+  }
+  .work b {
+    font-size: 15px !important;
+  }
+  .dashboard .grade,
+  .feedback {
+    padding-inline: 18px;
+  }
+  .daily .classGrid {
+    gap: 7px;
+  }
+}
+@media (max-width: 975px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1.23fr) minmax(319px, 1fr);
+    gap: 13px;
+  }
+  .wrap {
+    padding-inline: 20px;
+  }
+  .skyline {
+    background-position: 66% center;
+  }
+  .skyline .remaining {
+    display: none;
+  }
+  .daily .slotText {
+    display: grid;
+    gap: 5px;
+  }
+  .daily .slotText .symbol {
+    display: none;
+  }
+  .classSlot .slotTime {
+    font-size: 13px;
+  }
+  .daily .slotTime em {
+    font-size: 11px;
+  }
+  .daily .classSlot {
+    padding: 10px;
+  }
+  .daily .slotText small {
+    white-space: normal;
+  }
+  .artwork {
+    padding: 30px 26px;
+  }
+  .access {
+    padding: 24px;
+  }
+  .entrance {
+    grid-template-columns: 0.94fr 1fr;
+    padding: 9px;
+  }
+  .artwork h1 {
+    font-size: 35px;
+  }
+  .roleChoice {
+    gap: 9px;
+    padding: 14px;
+  }
+  .roleChoice .portrait {
+    width: 40px;
+    height: 40px;
+  }
+  .loginBox p.muted {
+    font-size: 14px;
+  }
+  .roleChoice small {
+    font-size: 12px;
+  }
+  .roleTabs button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .bottomNav .count {
+    display: none;
+  }
+  .profileMain .panel {
+    padding: 20px;
+  }
+  .infoRow {
+    gap: 14px;
+  }
+  .profileGrid {
+    grid-template-columns: 260px 1fr;
+    gap: 14px;
+  }
+  .profileMain {
+    gap: 14px;
+  }
+  .work img {
+    width: 55px;
+    height: 53px;
+  }
+  .dashboard .grade .graph {
+    gap: 3px;
+  }
+  .dashboard .grade .plot {
+    gap: 10px;
+  }
+  .dashboard .grade .plot > div:first-child {
+    width: 78px;
+  }
+  .dashboard .grade .score {
+    font-size: 36px;
+  }
+  .remark > small {
+    display: none;
+  }
+  .todayInfo button {
+    font-size: 12px;
+  }
+  .teacherBoard .panel {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 735px) {
+  .entrance {
+    display: block;
+    padding: 0;
+  }
+  .artwork {
+    min-height: 210px;
+    height: 28svh;
+    border-radius: 0 0 24px 24px;
+    padding: 22px;
+    background-position: 50% 49%;
+  }
+  .artwork h1,
+  .artwork p,
+  .artCaption {
+    display: none;
+  }
+  .access {
+    padding: 24px 18px;
+  }
+  .loginBox {
+    min-height: auto;
+  }
+  .loginBox p.muted {
+    margin: 9px 0 18px;
+  }
+  .loginTabs {
+    margin-bottom: 14px;
+  }
+  .loginTabs button {
+    min-height: 40px;
+    font-size: 14px;
+    padding: 7px;
+  }
+  .loginNote {
+    margin-top: 15px;
+  }
+  .roleChoice {
+    padding: 14px 13px;
+    gap: 12px;
+  }
+  .roleChoice b {
+    font-size: 16px;
+  }
+  .roleChoice .portrait {
+    width: 43px;
+    height: 43px;
+  }
+  .loginBox h2 {
+    font-size: 30px;
+  }
+  .top header {
+    min-height: 60px;
+  }
+  .wrap {
+    padding-inline: 14px;
+  }
+  .tools > button.avatar {
+    width: 35px;
+    height: 35px;
+    padding: 0;
+  }
+  .tools .avatar .portrait {
+    width: 35px;
+    height: 35px;
+  }
+  .intro {
+    margin: 15px 0;
+  }
+  .intro h1 {
+    font-size: 24px;
+  }
+  .intro h1 span {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .todayInfo {
+    gap: 0;
+  }
+  .todayInfo button {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+  .todayInfo button:first-child {
+    display: none;
+  }
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .dashboard .grade,
+  .dashboard .feedback,
+  .dashboard .queue,
+  .skyline,
+  .daily {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .skyline {
+    grid-row: 1;
+    min-height: 210px;
+    padding: 20px;
+    background-position: 72% center;
+    border-radius: 19px;
+  }
+  .skyline h2 {
+    font-size: 32px;
+    margin: 11px 0 7px;
+  }
+  .skyline p {
+    font-size: 12px;
+  }
+  .skyline .row:has(.btn) {
+    margin-top: 16px;
+  }
+  .skyline .btn {
+    min-height: 40px;
+    font-size: 14px;
+    padding: 9px 15px;
+  }
+  .nowTag {
+    font-size: 12px;
+  }
+  .panel {
+    padding: 16px;
+    border-radius: 19px;
+  }
+  .dashboard .queue {
+    grid-row: 3;
+    padding: 16px 16px 6px;
+  }
+  .daily {
+    grid-row: 2;
+  }
+  .daily .classGrid {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #464854 transparent;
+  }
+  .ribbon.daily {
+    padding: 14px 14px 10px;
+  }
+  .ribbon .heading {
+    margin-bottom: 9px;
+  }
+  .daily .classSlot {
+    flex: 0 0 44%;
+    scroll-snap-align: start;
+    gap: 8px;
+    min-width: 127px;
+  }
+  .daily .classSlot .slotText small {
+    white-space: nowrap;
+  }
+  .daily .slotTime em {
+    display: none;
+  }
+  .daily .classSlot {
+    padding: 11px 10px;
+  }
+  .classSlot {
+    grid-template-columns: 98px minmax(0, 1fr);
+    gap: 9px;
+    padding: 14px 8px;
+  }
+  .classSlot:not(.now) .slotTime svg {
+    display: none;
+  }
+  .slotTime em {
+    font-size: 11px;
+  }
+  .slotText b {
+    font-size: 14px;
+  }
+  .slotText small {
+    font-size: 12px;
+  }
+  .slotText .symbol {
+    width: 32px;
+    height: 32px;
+  }
+  .slotTime .dot {
+    margin-right: 0;
+    width: 6px;
+    height: 6px;
+  }
+  .queue .heading,
+  .feedback .heading {
+    margin-bottom: 3px;
+  }
+  .work {
+    padding-block: 11px;
+  }
+  .work img {
+    width: 60px;
+    height: 54px;
+  }
+  .work .grow b {
+    margin: 3px 0;
+  }
+  .work small {
+    font-size: 11px;
+  }
+  .dashboard .grade .plot {
+    margin-top: 0;
+    gap: 12px;
+  }
+  .dashboard .grade .graph {
+    height: 92px;
+    gap: 5px;
+  }
+  .dashboard .grade .score {
+    font-size: 34px;
+  }
+  .dashboard .grade .plot > div:first-child {
+    width: 28%;
+  }
+  .dashboard .grade small {
+    font-size: 12px;
+  }
+  .dashboard .grade .heading {
+    margin-bottom: 8px;
+  }
+  .dashboard .grade .bar {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .dashboard .grade {
+    grid-row: 4;
+  }
+  .dashboard .feedback {
+    grid-row: 5;
+  }
+  .teacherBoard .daily {
+    grid-row: auto;
+  }
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
+  .profileSky {
+    height: 105px;
+    background-position: center 44%;
+  }
+  .identity {
+    padding: 0 16px 15px;
+  }
+  .identity .portrait {
+    width: 80px;
+    height: 80px;
+    border: 4px solid var(--panel);
+    margin: -42px auto 9px;
+  }
+  .identity h2 {
+    font-size: 22px;
+  }
+  .roleLabel {
+    font-size: 13px;
+  }
+  .identity p {
+    margin: 5px 0 13px;
+  }
+  .identity .softBtn {
+    font-size: 13px;
+    padding: 11px;
+  }
+  .identity .logout {
+    font-size: 13px;
+    margin: 4px 0 0;
+  }
+  .profileMain .panel {
+    padding: 17px;
+  }
+  .profileMain h2 {
+    font-size: 18px;
+  }
+  .infoRow span,
+  .infoRow b {
+    font-size: 13px;
+  }
+  .infoRow {
+    gap: 10px;
+    padding-block: 13px;
+  }
+  .profileGrid .infoRow b {
+    max-width: 65%;
+  }
+  .reviewRow .portrait {
+    width: 38px;
+    height: 38px;
+  }
+  .toggle {
+    font-size: 13px;
+  }
+  dialog {
+    padding: 17px;
+  }
+  dialog p {
+    font-size: 14px;
+  }
+  .section .queue {
+    padding-block: 14px;
+  }
+  .remark .grow b {
+    font-size: 14px;
+  }
+  .bottomNav {
+    padding-inline: 0;
+  }
+  .bottomNav button {
+    font-size: clamp(9px, 2.7vw, 12px);
+  }
+  .tools .avatar span {
+    display: none;
+  }
+  footer {
+    font-size: 11px;
+  }
+}
+@media (max-width: 366px) {
+  .wrap {
+    padding-inline: 10px;
+  }
+  .todayInfo button {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .classSlot {
+    grid-template-columns: 84px minmax(0, 1fr);
+    padding: 12px 6px;
+  }
+  .slotTime {
+    gap: 2px;
+  }
+  .slotTime .dot {
+    display: none;
+  }
+  .slotText .symbol {
+    display: none;
+  }
+  .work img {
+    width: 47px;
+    height: 47px;
+  }
+  .work {
+    gap: 9px;
+  }
+  .roleTabs button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .roleChoice small {
+    font-size: 11px;
+  }
+  .roleChoice {
+    gap: 9px;
+    padding: 12px;
+  }
+  .roleChoice .portrait {
+    width: 37px;
+    height: 37px;
+  }
+  .dashboard .panel h2 {
+    font-size: 17px;
+  }
+  .work .grow b {
+    font-size: 14px !important;
+  }
+  .intro h1 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 735px) {
+  .profileSky {
+    margin-inline: -16px;
+  }
+  .dashboard .grade .graph {
+    height: 94px;
+  }
+  .daily .classGrid {
+    scroll-padding-left: 0;
+  }
+}

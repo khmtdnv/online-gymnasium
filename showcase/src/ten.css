@@ -1,0 +1,730 @@
+/* Classroom */
+.tabs10 {
+  flex: none;
+}
+.tabs10 button {
+  padding-inline: 6px;
+  position: relative;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tabs10 .marked10:after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  background: var(--lime);
+  border-radius: 50%;
+}
+.roomPanel10 {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 19px 3px 4px;
+  overscroll-behavior: contain;
+}
+.roomPanel10 h2,
+.lessonTasks10 h2 {
+  font-size: 18px;
+}
+.roomPanel10 .heading {
+  margin-bottom: 9px;
+}
+.roomPanel10 .heading + .muted,
+.roomPanel10 small {
+  font-size: 12px;
+}
+.rollActions10,
+.rollItem10,
+.due10,
+.range10,
+.filter10 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.rollActions10 {
+  margin: 16px 0 7px;
+}
+.rollActions10 .ghost8 {
+  font-size: 13px;
+  padding: 8px 13px;
+  min-height: 37px;
+}
+.rollItem10 {
+  border-bottom: 1px solid var(--hair);
+  padding: 14px 0;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.rollItem10 .att8 {
+  width: 98px;
+  font-size: 12px;
+  padding: 9px 5px;
+  text-overflow: ellipsis;
+}
+.rollItem10 b {
+  font-size: 14px;
+}
+.rollItem10 small {
+  font-size: 11px;
+}
+.roomPanel10 .key8 {
+  border: 0;
+  padding: 0;
+  color: var(--lime);
+}
+.taskForm10 {
+  gap: 12px;
+  margin: 12px 0;
+}
+.taskForm10 .textAction {
+  margin: 0;
+}
+.taskForm10 textarea {
+  min-height: 120px;
+}
+.taskForm10 label {
+  font-size: 13px;
+}
+.taskForm10 input:not([type="radio"]),
+.taskForm10 textarea {
+  font-size: 14px;
+  padding: 10px;
+}
+.taskForm10 .btn.fill {
+  margin: 0;
+}
+.due10 label {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  flex: 1;
+}
+.due10 label:first-child {
+  flex: 1.55;
+}
+.due10 input {
+  min-width: 0;
+}
+.due10 input::-webkit-calendar-picker-indicator {
+  padding: 0;
+  margin: 0;
+}
+.taskForm10 .due10 input:not([type="radio"]) {
+  font-size: 13px;
+  padding-inline: 7px;
+}
+.lessonTasks10 {
+  margin-block: 15px;
+  overflow-wrap: anywhere;
+}
+.panel .lessonTasks10,
+.roomPanel10 .lessonTasks10 {
+  padding: 14px;
+  background: #24252c;
+  border-radius: 16px;
+}
+.taskText10,
+dialog .heading h2,
+.classTask10 {
+  overflow-wrap: anywhere;
+}
+.taskText10 {
+  white-space: pre-wrap;
+}
+.taskUpload10 {
+  padding: 12px 0;
+}
+.notice10 {
+  color: var(--lime);
+}
+.classTask10 .grow {
+  overflow-wrap: anywhere;
+}
+.room9 .flash8 {
+  bottom: 100px;
+}
+/* Reports */
+.summary10 {
+  margin-bottom: 18px;
+}
+.summary10 > .heading h2 {
+  font-size: 17px;
+}
+.summary10 .titleBtn {
+  color: var(--lime);
+}
+.metrics10 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.metric10 {
+  padding: 19px 22px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+.metric10 .row {
+  font-size: 14px;
+  font-weight: 720;
+  gap: 9px;
+}
+.metric10 .row > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.metric10 .initial8 {
+  border-radius: 11px;
+  width: 32px;
+  height: 32px;
+}
+.metric10 strong {
+  font-size: 36px;
+  margin-top: 5px;
+}
+.metric10 small {
+  margin: 0;
+}
+.metric10:hover {
+  background: #24252b;
+}
+.mini10 .metric10 {
+  padding-block: 14px;
+}
+.mini10 .metric10 strong {
+  font-size: 27px;
+}
+.mini10 small {
+  display: none;
+}
+.reportTabs10 {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.reportTabs10 button {
+  white-space: nowrap;
+}
+.reports10 .toolbar8 {
+  gap: 12px;
+}
+.reports10 .toolbar8:nth-child(2) .pills8 {
+  background: transparent;
+  padding: 0;
+}
+.reports10 .toolbar8:nth-child(2) button.on {
+  background: #30323a;
+  color: white;
+}
+.range10,
+.filter10 select {
+  padding: 10px 14px;
+  border: 1px solid #35363c;
+  background: #1a1b20;
+  border-radius: 13px;
+}
+.range10 select,
+.filter10 select {
+  color: white;
+  font:
+    650 14px M,
+    sans-serif;
+  cursor: pointer;
+}
+.range10 select {
+  border: 0;
+  background: #1a1b20;
+}
+.range10 svg {
+  color: var(--muted);
+}
+.reports10 .panel h2 {
+  font-size: 20px;
+}
+.reports10 .hint {
+  display: block;
+  margin: 16px 4px 0;
+}
+.line10 svg {
+  display: block;
+  width: 100%;
+  max-height: 232px;
+  font-size: 14px;
+}
+.line10 {
+  margin: 22px 0 0;
+}
+.dist10 {
+  display: flex;
+  gap: clamp(16px, 2.3vw, 34px);
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: 185px;
+  height: calc(100% - 34px);
+}
+.pie10 {
+  width: min(48%, 195px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.pie10 > div {
+  background: var(--panel);
+  border-radius: 50%;
+  width: 79%;
+  height: 79%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.pie10 strong {
+  font-size: clamp(24px, 2.5vw, 36px);
+}
+.dist10 > div + div {
+  flex: 1;
+}
+.dist10 .split {
+  padding: 11px 0;
+  gap: 7px;
+}
+.dist10 .split small {
+  width: 38px;
+  text-align: right;
+  margin: 0;
+}
+.dist10 .split span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dist10 .split i {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+}
+.compare10 {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1.2fr 1.2fr;
+  gap: 16px;
+  align-items: center;
+  min-height: 55px;
+  width: 100%;
+  border-bottom: 1px solid var(--hair);
+}
+.compare10.muted {
+  min-height: 32px;
+}
+.compare10:last-child,
+.issue10:last-child {
+  border: 0;
+}
+.meter10 {
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.meter10 i {
+  flex: 1;
+  height: 6px;
+  border-radius: 8px;
+  background: linear-gradient(
+    to right,
+    var(--paint) var(--pct),
+    #383941 var(--pct)
+  );
+}
+.statsGrid10 .issue10 {
+  min-height: 62px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.issue10 > svg:first-child {
+  color: #c6b7ff;
+}
+.filter10 {
+  margin: 18px 0 12px;
+}
+.filter10 .find8 {
+  margin: 0;
+  max-width: 440px;
+}
+.filter10 select {
+  min-height: 46px;
+  background: #23252d;
+}
+.data10 table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 13px;
+  font-size: 14px;
+}
+.data10 td,
+.data10 th {
+  padding: 15px 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.data10 td {
+  border-bottom: 1px solid #31333b;
+  color: #d9dae5;
+}
+.data10 tr:last-child td {
+  border: 0;
+}
+.data10 td:first-child {
+  font-weight: 750;
+  color: #fafafa;
+}
+.data10 tr:hover {
+  background: #212228;
+}
+.data10 th {
+  color: #bfc1cf;
+  background: #26282e;
+  font-size: 13px;
+}
+.data10 th:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.data10 th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.load10 {
+  display: flex;
+  justify-content: space-around;
+  overflow-x: auto;
+  background: linear-gradient(#292638, #21222a);
+  padding: 18px 12px;
+  border-radius: 15px;
+  gap: 14px;
+  align-items: flex-end;
+}
+.load10 > div {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.load10 i {
+  width: 70%;
+  max-width: 65px;
+  background: #b9a2ff;
+  border-radius: 8px 8px 3px 3px;
+}
+.load10 small {
+  font-size: 12px;
+}
+@media (min-width: 901px) {
+  .meeting9:not(.wide9 .meeting9) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 420px);
+  }
+  .meeting9 {
+    flex-basis: 0;
+  }
+  .studio9 {
+    height: 100svh;
+    min-height: 765px;
+  }
+  .roomPanel10 {
+    height: 0;
+  }
+  .admin8 .top .nav button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 1110px) {
+  .admin8 .top .nav button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .admin8 .tools .avatar > span:not(.adminPortrait) {
+    display: none;
+  }
+  .admin8 .tools .avatar {
+    padding: 2px;
+  }
+  .metric10 {
+    padding: 15px;
+  }
+  .metric10 .row {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .metric10 .initial8 {
+    width: 27px;
+    height: 27px;
+  }
+  .metrics10 {
+    gap: 10px;
+  }
+  .reports10 .reportTabs10 button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .admin8 .tools {
+    gap: 6px;
+  }
+}
+@media (max-width: 940px) {
+  .admin8 .top .brand .demo {
+    display: none;
+  }
+  .metric10 .row > svg {
+    display: none;
+  }
+  .metric10 small {
+    font-size: 11px;
+  }
+  .reportTabs10 {
+    width: 100%;
+  }
+  .reportTabs10 button {
+    flex: auto;
+  }
+  .reports10 .toolbar8:first-child {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .reports10 .toolbar8:first-child .pills8 {
+    grid-column: 1/-1;
+  }
+  .reports10 .export10 {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .reports10 .toolbar8:first-child:before {
+    content: "Отчёты";
+    font-size: 21px;
+    font-weight: 800;
+    grid-row: 2;
+  }
+  .statsGrid10 .panel {
+    padding: 17px;
+  }
+  .admin8 .top .nav {
+    gap: 2px;
+  }
+}
+@media (max-width: 900px) {
+  .roomPanel10 {
+    overflow: visible;
+  }
+  .side9:has(.roomPanel10) {
+    flex: auto;
+  }
+  .tabs10 button {
+    padding-inline: 5px;
+  }
+  .roomPanel10 .att8 {
+    width: 121px;
+  }
+  .roomPanel10 .key8 {
+    margin-bottom: 0;
+  }
+  .rollItem10 {
+    padding-block: 10px;
+  }
+  .taskForm10 textarea {
+    min-height: 112px;
+  }
+  .load10 {
+    justify-content: flex-start;
+  }
+  .reports10 .line10 svg {
+    font-size: 16px;
+  }
+  .reports10 .panel h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 735px) {
+  .metrics10 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .metric10 {
+    padding: 13px 12px;
+    border-radius: 17px;
+  }
+  .metric10 strong {
+    font-size: 27px;
+  }
+  .metric10 .row {
+    font-size: 12px;
+  }
+  .metric10 .initial8 svg {
+    width: 16px;
+  }
+  .admin8 .top .brand .demo {
+    display: inline-flex;
+  }
+  .admin8 .top .nav {
+    display: none;
+  }
+  .mini10 .metric10 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .mini10 .initial8 {
+    display: none;
+  }
+  .mini10 .metric10 strong {
+    margin: 0;
+    font-size: 19px;
+  }
+  .reports10 .toolbar8:first-child .pills8 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .reports10 .toolbar8:first-child .pills8 button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .reports10 .toolbar8:first-child {
+    gap: 8px;
+  }
+  .reports10 .toolbar8 {
+    margin-bottom: 12px;
+  }
+  .reports10 .export10,
+  .range10 {
+    padding: 8px 12px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .range10 select {
+    font-size: 12px;
+  }
+  .compare10 {
+    grid-template-columns: 0.8fr 0.7fr 1.1fr 1fr;
+    gap: 6px;
+  }
+  .compare10.muted {
+    font-size: 11px;
+  }
+  .compare10 b {
+    font-size: 13px;
+  }
+  .meter10 {
+    display: grid;
+    gap: 5px;
+  }
+  .meter10 i {
+    width: 100%;
+    height: 4px;
+  }
+  .reports10 .line10 svg {
+    font-size: 19px;
+  }
+  .reports10 .heading {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .filter10 {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter10 select {
+    width: 100%;
+    font-size: 13px;
+  }
+  .data10 table,
+  .data10 tbody,
+  .data10 tr,
+  .data10 td {
+    display: block;
+  }
+  .data10 tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--hair);
+  }
+  .data10 thead {
+    display: none;
+  }
+  .data10 td {
+    display: flex;
+    border: 0;
+    padding: 5px 0;
+    font-size: 13px;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: right;
+  }
+  .data10 td:before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 550;
+    flex: none;
+  }
+  .reports10 .hint {
+    font-size: 12px;
+  }
+  .dist10 {
+    min-height: 155px;
+  }
+  .statsGrid10 .panel {
+    padding: 16px;
+  }
+  .statsGrid10 .titleBtn {
+    font-size: 12px;
+  }
+  .taskForm10 .due10 input {
+    appearance: none;
+  }
+  .admin8 .bottomNav button {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .metric10 .initial8 {
+    display: none;
+  }
+  .metric10 {
+    padding: 11px;
+  }
+  .metric10 strong {
+    font-size: 25px;
+  }
+  .tabs10 button {
+    font-size: 12px;
+  }
+  .reports10 .toolbar8:first-child .pills8 button {
+    font-size: 10px;
+  }
+  .reports10 .line10 svg {
+    font-size: 21px;
+  }
+  .reports10 .panel h2 {
+    font-size: 16px;
+  }
+  .dist10 .split {
+    padding: 8px 0;
+  }
+  .admin8 .bottomNav button {
+    font-size: 9px;
+  }
+  .roomPanel10 .att8 {
+    width: 98px;
+  }
+  .compare10.muted {
+    font-size: 10px;
+  }
+}

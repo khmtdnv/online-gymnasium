@@ -1,0 +1,1338 @@
+/* Orbita 07 */
+body {
+  --highlight: #d2fc6a;
+  --hair: #303238;
+}
+.galaxy {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 90px 16px;
+}
+.galaxy header {
+  position: absolute;
+  inset: 0 4% auto;
+  min-height: 84px;
+}
+.galaxy header > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e3e3ed;
+  font-size: 13px;
+  font-weight: 650;
+}
+.galaxy header > span svg {
+  color: var(--lime);
+}
+.starScene {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  z-index: -1;
+  background-position: center;
+  background-color: #10122b;
+}
+.portal {
+  width: min(100%, 476px);
+  padding: 33px 32px 27px;
+  background: linear-gradient(155deg, #1d1e2af7, #121319f8 70%);
+  border: 1px solid #ffffff25;
+  box-shadow:
+    0 26px 90px #07062165,
+    inset 0 1px #ffffff12;
+  backdrop-filter: blur(22px);
+  border-radius: 30px;
+  text-align: center;
+}
+.portal h1 {
+  font-size: 35px;
+  letter-spacing: -0.043em;
+}
+.portal p {
+  color: #c1c2cf;
+  margin: 9px 0 24px;
+}
+.portal .loginTabs {
+  background: #101116;
+  padding: 5px;
+  margin-bottom: 18px;
+}
+.portal .loginTabs button {
+  color: #bcbdc9;
+}
+.portal .loginTabs .on {
+  background: #31333e;
+  color: white;
+}
+.roleChoice {
+  background: #23252f;
+  padding: 17px 15px;
+  border-color: #393b46;
+  gap: 12px;
+}
+.roleChoice small {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.roleArrow {
+  display: grid;
+  place-items: center;
+  color: #e3e5ec;
+}
+.roleChoice:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+  transform: translateY(-1px);
+}
+.roleChoice:hover .roleArrow {
+  color: var(--lime);
+}
+.roleChoice .portrait {
+  width: 46px;
+  height: 46px;
+}
+.portal .loginNote {
+  font-size: 12px;
+  color: #c1c2cd;
+  margin-top: 22px;
+}
+.portal .field {
+  text-align: left;
+}
+.demoIdentity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: #24262e;
+  border-radius: 16px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+}
+.demoIdentity label {
+  font-size: 12px;
+  color: var(--muted);
+  flex: 1;
+  min-width: 0;
+}
+.demoIdentity select {
+  display: block;
+  color: white;
+  background: #24262e;
+  border: none;
+  font:
+    700 14px M,
+    sans-serif;
+  width: 100%;
+  margin-top: 4px;
+  cursor: pointer;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
+}
+.top .nav .on,
+.toolbar .options .on,
+.taskFilters button.on {
+  background: var(--lime);
+  color: #181b12;
+}
+.top .nav .on .count {
+  background: #161912;
+  color: var(--lime);
+}
+.top .nav button {
+  padding: 10px 16px;
+}
+.top .nav {
+  gap: 6px;
+}
+.top .avatar.activeUser {
+  box-shadow: 0 0 0 2px var(--lime);
+}
+.page1,
+.page2,
+.page4 {
+  padding-top: 25px;
+}
+.skyline h2 {
+  font-size: clamp(50px, 4.7vw, 74px);
+  margin: 17px 0 2px;
+}
+.skyline h3 {
+  font-size: clamp(21px, 1.7vw, 26px);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  margin-bottom: 9px;
+}
+.skyline p {
+  color: #d2d3e2;
+  font-size: 14px;
+}
+.noRecent .dashboard .feedback {
+  display: none;
+}
+.noRecent .dashboard .grade {
+  grid-column: 1/-1;
+}
+.bottomNav button.on svg {
+  background: var(--lime);
+  color: #12141a;
+  width: 48px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 25px;
+}
+.bottomNav button {
+  align-items: end;
+  grid-template-rows: 28px auto;
+}
+.bottomNav button svg {
+  align-self: center;
+}
+.inside .bottomNav {
+  padding-top: 6px;
+}
+.step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: #303239;
+  border-radius: 50%;
+}
+.step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dayTitle {
+  gap: 6px;
+}
+.dayTitle h2 {
+  margin-right: 9px;
+}
+.compactDate {
+  display: none;
+}
+.stripShell {
+  position: relative;
+  min-width: 0;
+}
+.daily .classGrid {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + 10px) / var(--len) - 10px);
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.dash {
+  scroll-snap-align: start;
+}
+.stripShell > .step {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 17px);
+  height: 34px;
+  width: 34px;
+  background: #444752;
+  box-shadow: 0 3px 14px #0008;
+  border: 1px solid #737581;
+  left: -16px;
+}
+.stripShell > .step:last-child {
+  left: auto;
+  right: -16px;
+}
+.hasScroll > .step:not(:disabled) {
+  display: grid;
+}
+.stripShell .step:hover,
+.step:hover:not(:disabled) {
+  background: var(--lime);
+  color: #121416;
+}
+.rest {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 93px;
+  background: #25262e;
+  border-radius: 15px;
+  padding: 18px;
+}
+.rest > svg,
+.lime {
+  color: var(--lime);
+}
+.rest button {
+  margin-left: auto;
+}
+.toolbar,
+.subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.srOnly + .toolbar {
+  margin-top: 26px;
+}
+.toolbar h2 {
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+.toolbar h2 span {
+  color: #a7aab7;
+  font-weight: 600;
+}
+.todayReset {
+  border: 1px solid #42444d;
+  border-radius: 13px;
+  padding: 10px 15px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.toolbar .options button {
+  padding: 10px 16px;
+}
+.calendarDay {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(325px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.calendarDay .days {
+  margin: 0 0 25px;
+  gap: 7px;
+}
+.calendarDay .days button:not(.on) {
+  background: #262830;
+}
+.calendarDay .days button:hover:not(.on) {
+  background: #32343d;
+}
+.calendarDay .line {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 144px 1fr auto;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 12px;
+  border-top: 1px solid var(--hair);
+}
+.line .slotText small + small {
+  font-size: 12px;
+}
+.line.now {
+  border-radius: 16px;
+  background: #303627;
+  border-color: transparent;
+}
+.line:hover {
+  background: #34353d;
+}
+.line.now b {
+  color: var(--lime);
+}
+.line .slotText {
+  gap: 15px;
+}
+.line .slotTime {
+  font-size: 16px;
+}
+.line .symbol {
+  width: 45px;
+  height: 45px;
+}
+.weekSheet {
+  padding: 10px 14px 14px;
+  border: 1px solid #2a2c31;
+  border-radius: 22px;
+  background: #191b20;
+  overflow-x: auto;
+}
+.weekGrid {
+  display: grid;
+  grid-template-columns: 62px repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 850px;
+}
+.corner,
+.weekTime {
+  align-self: center;
+  padding-left: 4px;
+}
+.weekTime b {
+  font-size: 14px;
+}
+.weekTime small {
+  font-size: 12px;
+}
+.weekHead {
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+}
+.weekHead b {
+  font-size: 16px;
+}
+.weekHead small {
+  font-size: 12px;
+}
+.weekHead.isDay {
+  background: #d2fc6a11;
+  color: var(--lime);
+}
+.weekHead.isDay small {
+  color: #cddba8;
+}
+.cell {
+  min-width: 0;
+  border-radius: 13px;
+  padding: 12px 14px;
+  background: #25272e;
+  min-height: 72px;
+  border: 1px solid transparent;
+}
+.cell .slotText b {
+  color: var(--subject);
+  font-size: 15px;
+}
+.cell .slotText small {
+  color: #c5c6cf;
+  white-space: normal;
+  font-size: 13px;
+}
+.cell.now {
+  background: #353b28;
+  border-color: #cafa63a6;
+}
+.cell.now .slotText b:after {
+  content: " • Сейчас";
+  color: var(--lime);
+  font-size: 11px;
+  vertical-align: middle;
+}
+.cell:hover,
+.weekHead:hover {
+  background: #31343c;
+  border-color: #868995;
+}
+.spare {
+  background: #1d1f24;
+  border-radius: 13px;
+}
+.weekFoot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 17px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mobileOnly {
+  display: none;
+}
+/* Предмет и работа */
+.hwShelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.shelfCard {
+  border-radius: 23px;
+  background: var(--panel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #2a2c33;
+}
+.shelfCard:hover {
+  transform: translateY(-3px);
+  border-color: #696d78;
+}
+.sleeve {
+  width: 100%;
+  aspect-ratio: 2.33;
+  background-size: cover;
+  background-position: center;
+}
+.shelfBody {
+  padding: 22px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.shelfBody p {
+  font-size: 14px;
+  color: #b9bbc6;
+  margin: 10px 0 22px;
+}
+.shelfBody h2 {
+  margin-top: 24px;
+}
+.shelfBody .split {
+  margin-top: auto;
+  border-top: 1px solid var(--hair);
+  padding-top: 17px;
+}
+.shelfBody .split small {
+  margin: 0;
+  font-size: 12px;
+}
+.flag {
+  font-size: 12px;
+  font-weight: 750;
+  border-radius: 30px;
+  color: #ffbb98;
+  background: #ff976119;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+}
+.flag.sent {
+  background: #a2e3ff19;
+  color: #aad7ff;
+}
+.subjectTabs {
+  display: flex;
+  gap: 6px;
+}
+.subjectTabs button {
+  padding: 9px 15px;
+  border-radius: 12px;
+  font-weight: 680;
+  font-size: 14px;
+  color: #c7c9d4;
+}
+.subjectTabs button.on,
+.subjectTabs button:hover {
+  background: #292c33;
+  color: white;
+}
+.detailColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.43fr) minmax(360px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.detailColumns .hwStory {
+  padding: 0;
+  overflow: hidden;
+}
+.hwArt {
+  background-size: cover;
+  background-position: center;
+  padding: 35px 28px;
+}
+.hwArt small {
+  color: #dcdfea;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.hwArt h1 {
+  font-size: 39px;
+}
+.brief {
+  padding: 22px 26px;
+}
+.brief .row small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+}
+.brief h2 {
+  font-size: 25px;
+  margin: 22px 0 12px;
+}
+.brief p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #e5e6ed;
+  margin-bottom: 21px;
+}
+.brief .infoRow {
+  border-top: 1px solid var(--hair);
+  padding-block: 13px;
+}
+.brief .infoRow:last-child {
+  padding-bottom: 0;
+}
+.upload {
+  grid-column: 2;
+  grid-row: 1/3;
+  min-width: 0;
+}
+.upload h2 {
+  margin-bottom: 20px;
+}
+.upload .drop {
+  padding: 31px 14px;
+}
+.upload .noteField textarea {
+  min-height: 100px;
+}
+.upload .turnIn,
+.upload .softBtn {
+  width: 100%;
+  margin-top: 19px;
+}
+.upload .response {
+  margin: 13px 0;
+  background: #282b32;
+  border-radius: 13px;
+  padding: 12px;
+}
+.recent {
+  grid-column: 1;
+}
+.recent summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 12px;
+  cursor: pointer;
+  border-top: 1px solid var(--hair);
+}
+.recent details[open] summary svg {
+  transform: rotate(90deg);
+}
+.recent .heading {
+  margin-bottom: 16px;
+}
+.upload .reviewState {
+  padding: 13px;
+  background: #d2fc6a11;
+  border-radius: 13px;
+}
+.upload .noteField textarea:focus {
+  outline-color: var(--lime);
+}
+/* Профиль */
+.account {
+  display: grid;
+  grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+  max-width: 1180px;
+  margin: auto;
+  gap: 21px;
+  align-items: start;
+}
+.profileMenu {
+  padding: 16px;
+  position: sticky;
+  top: 18px;
+}
+.profileMenu > .row {
+  margin: 5px 5px 19px;
+}
+.profileMenu nav {
+  padding: 14px 0;
+  display: grid;
+  gap: 6px;
+  border-block: 1px solid var(--hair);
+}
+.profileMenu button {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 690;
+  color: #d0d1db;
+}
+.profileMenu button:hover {
+  background: #2a2d34;
+}
+.profileMenu .selectedTab {
+  color: var(--lime);
+  background: #d2fc6a13;
+}
+.accountActions {
+  padding-top: 14px;
+}
+.accountActions button {
+  width: 100%;
+  justify-content: start;
+  margin: 0;
+}
+.accountActions .logout {
+  color: #ffb5a4;
+}
+.profileMain .bio {
+  padding: 0;
+  overflow: hidden;
+}
+.bioTop {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 34px 28px;
+  background-size: cover;
+  background-position: center;
+}
+.bioTop h1 {
+  font-size: 30px;
+}
+.bioTop p {
+  font-size: 14px;
+  color: #e9e9ee;
+  margin-top: 7px;
+}
+.bioTop .portrait {
+  width: 83px;
+  height: 83px;
+  border: 3px solid #fafafa29;
+}
+.bioInfo {
+  padding: 9px 28px 22px;
+}
+.settings .toggle {
+  text-align: left;
+}
+.profileMain .muted {
+  margin: 10px 0;
+}
+.account .settings .toggle b {
+  font-size: 15px;
+}
+.bigPrint
+  :is(
+    .slotText b,
+    .shelfBody p,
+    .brief p,
+    .classSlot .slotText b,
+    .queue .work b
+  ) {
+  font-size: 18px !important;
+}
+.bigPrint :is(.slotText small, .work small, .slotTime, .slotTime em) {
+  font-size: 15px !important;
+  white-space: normal;
+}
+.history .comment {
+  border-left: 2px solid #cabaed;
+}
+.overview .summaryData strong {
+  font-variant-numeric: tabular-nums;
+}
+.diary .subjectName {
+  min-height: 44px;
+}
+.journal .mean {
+  font-size: 18px;
+}
+.diary .mark:hover .gradeTag {
+  transform: translateY(-2px);
+}
+@media (max-width: 1150px) {
+  .daily .classGrid {
+    grid-auto-columns: calc((100% + 10px) / min(4, var(--len)) - 10px);
+  }
+  .shelfBody {
+    padding: 17px;
+  }
+  .shelfBody .split {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .top .nav button {
+    padding-inline: 13px;
+  }
+  .weekGrid {
+    gap: 6px;
+  }
+  .cell {
+    padding: 10px;
+  }
+  .cell.now .slotText b:after {
+    display: block;
+  }
+  .calendarDay .line {
+    grid-template-columns: 113px 1fr auto;
+  }
+  .starScene {
+    background-size: auto 100%;
+  }
+  .galaxy {
+    overflow: hidden;
+  }
+  .portal {
+    background: #171921f5;
+  }
+  .bioTop h1 {
+    font-size: 26px;
+  }
+}
+@media (max-width: 980px) {
+  .daily .classGrid {
+    grid-auto-columns: calc((100% + 10px) / min(3, var(--len)) - 10px);
+  }
+  .hwShelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .detailColumns {
+    grid-template-columns: minmax(0, 1.2fr) minmax(315px, 1fr);
+    gap: 14px;
+  }
+  .brief {
+    padding: 18px;
+  }
+  .upload {
+    padding: 18px;
+  }
+  .brief h2 {
+    font-size: 22px;
+  }
+  .brief p {
+    font-size: 15px;
+  }
+  .profileMenu {
+    padding: 12px;
+  }
+  .account {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .profileMenu button {
+    padding: 12px;
+    font-size: 13px;
+    gap: 10px;
+  }
+  .profileMenu .row b {
+    font-size: 14px;
+  }
+  .bioTop {
+    padding: 24px 19px;
+  }
+  .bioInfo {
+    padding: 4px 20px 21px;
+  }
+  .calendarDay {
+    grid-template-columns: 1fr;
+  }
+  .dashboard .skyline h2 {
+    font-size: 46px;
+  }
+  .dashboard .skyline h3 {
+    font-size: 21px;
+  }
+  .starScene {
+    background-position: 22% center;
+  }
+  .galaxy {
+    background: #14162a;
+  }
+}
+@media (max-width: 735px) {
+  .galaxy {
+    padding: 143px 13px 34px;
+    align-items: center;
+  }
+  .galaxy header {
+    min-height: 62px;
+    left: 17px;
+    right: 17px;
+  }
+  .galaxy header > span {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .galaxy header > span svg {
+    display: none;
+  }
+  .galaxy .brand {
+    font-size: 18px;
+  }
+  .starScene {
+    background-size: 100% auto;
+    background-image: var(--phone) !important;
+    background-repeat: no-repeat;
+    background-position: 50% 34%;
+    mask-image: linear-gradient(black 72%, transparent);
+  }
+  .portal {
+    padding: 24px 18px 20px;
+    border-radius: 24px;
+    background: #151721f3;
+  }
+  .portal h1 {
+    font-size: 29px;
+  }
+  .portal p {
+    font-size: 13px;
+    margin: 8px 0 19px;
+  }
+  .portal .loginTabs {
+    margin-bottom: 15px;
+  }
+  .roleChoice {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+  .roleChoice .portrait {
+    width: 39px;
+    height: 39px;
+  }
+  .roleChoice small {
+    font-size: 11px;
+  }
+  .portal .loginNote {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .demoIdentity select {
+    font-size: 13px;
+  }
+  .page1,
+  .page2,
+  .page4 {
+    padding-top: 15px;
+  }
+  .dashboard .skyline h2 {
+    font-size: 41px;
+    margin: 11px 0 2px;
+  }
+  .dashboard .skyline h3 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .skyline p {
+    font-size: 13px;
+  }
+  .daily .classGrid {
+    grid-auto-columns: min(78%, max(142px, 43%));
+    gap: 9px;
+  }
+  .stripShell > .step {
+    display: none !important;
+  }
+  .compactDate {
+    display: inline;
+    font-size: 15px;
+    font-weight: 750;
+  }
+  .dayTitle h2 {
+    display: none;
+  }
+  .dayTitle .step {
+    height: 30px;
+    width: 30px;
+  }
+  .dayTitle {
+    gap: 5px;
+  }
+  .daily .heading {
+    gap: 5px;
+  }
+  .daily .heading > .row:last-child {
+    gap: 8px;
+  }
+  .calendarDay .line {
+    gap: 8px;
+    grid-template-columns: 90px minmax(0, 1fr) 15px;
+    padding: 12px 6px;
+  }
+  .line .symbol {
+    width: 33px;
+    height: 33px;
+  }
+  .line .slotTime {
+    font-size: 13px;
+  }
+  .line .slotTime .dot,
+  .line .slotTime svg {
+    display: none;
+  }
+  .line .slotText {
+    gap: 8px;
+  }
+  .line .slotText small {
+    white-space: normal;
+  }
+  .calendarDay .panel {
+    padding: 15px 12px;
+  }
+  .calendarDay .days {
+    gap: 3px;
+    margin-bottom: 17px;
+  }
+  .calendarDay .heading h2 {
+    font-size: 17px;
+  }
+  .toolbar,
+  .srOnly + .toolbar {
+    margin: 4px 0 16px;
+    gap: 12px;
+  }
+  .srOnly + .toolbar {
+    padding-top: 13px;
+  }
+  .toolbar h2 {
+    font-size: 20px;
+  }
+  .toolbar small {
+    font-size: 11px;
+  }
+  .toolbar .options button {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .toolbar .todayReset {
+    font-size: 12px;
+  }
+  .page1 .toolbar > .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .toolbar .taskFilters {
+    width: 100%;
+  }
+  .taskFilters button {
+    flex: auto;
+    justify-content: center;
+  }
+  .taskFilters + small {
+    display: none;
+  }
+  .weekGrid {
+    min-width: 795px;
+  }
+  .weekSheet {
+    padding: 8px;
+  }
+  .weekTime {
+    position: sticky;
+    left: 0;
+    background: #191b20;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .weekHead {
+    padding: 10px 6px;
+  }
+  .rest {
+    padding: 14px 9px;
+    gap: 8px;
+  }
+  .rest button {
+    font-size: 11px;
+  }
+  .rest small {
+    font-size: 11px;
+  }
+  .rest b {
+    font-size: 13px;
+  }
+  .mobileOnly {
+    display: flex;
+  }
+  .hwShelf {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .shelfCard {
+    border-radius: 19px;
+  }
+  .sleeve {
+    aspect-ratio: 3.75;
+  }
+  .shelfBody {
+    padding: 16px;
+  }
+  .shelfBody h2 {
+    margin-top: 16px;
+  }
+  .shelfBody p {
+    font-size: 13px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .detailColumns {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .detailColumns > * {
+    width: 100%;
+  }
+  .hwArt {
+    padding: 24px 18px;
+  }
+  .hwArt h1 {
+    font-size: 30px;
+  }
+  .brief h2 {
+    margin: 15px 0 8px;
+  }
+  .subjectTabs {
+    gap: 4px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .subjectTabs button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .subhead {
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .brief .infoRow {
+    padding-top: 10px;
+  }
+  .brief p {
+    margin-bottom: 15px;
+  }
+  .upload .drop {
+    padding: 21px 10px;
+  }
+  .upload .noteField textarea {
+    min-height: 75px;
+  }
+  .profileMenu {
+    padding: 0;
+    background: none;
+    position: relative;
+    top: auto;
+    border-radius: 0;
+  }
+  .account {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .account > * {
+    width: 100%;
+  }
+  .profileMenu .row {
+    display: none;
+  }
+  .profileMenu nav {
+    display: flex;
+    overflow-x: auto;
+    max-width: 100%;
+    border: 0;
+    scrollbar-width: none;
+    padding: 0 0 4px;
+    position: relative;
+  }
+  .profileMenu nav button {
+    white-space: nowrap;
+    background: #23252b;
+    gap: 6px;
+    font-size: 12px;
+    padding: 11px;
+  }
+  .profileMenu nav button.selectedTab {
+    background: var(--lime);
+    color: #131518;
+  }
+  .profileMenu nav button svg {
+    display: none;
+  }
+  .accountActions {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 4px;
+    gap: 6px;
+  }
+  .accountActions button {
+    width: auto;
+    margin: 0;
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  .bioTop .portrait {
+    width: 54px;
+    height: 54px;
+  }
+  .bioTop {
+    gap: 10px;
+    padding: 20px 15px;
+  }
+  .bioTop h1 {
+    font-size: 22px;
+  }
+  .bioTop p {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+  .profileMain .bioInfo {
+    padding: 3px 16px 16px;
+  }
+  .account .settings .toggle b {
+    font-size: 14px;
+  }
+  .bigPrint .daily .classGrid {
+    grid-auto-columns: 185px;
+  }
+  .bigPrint .line .slotTime {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bigPrint .calendarDay .line {
+    grid-template-columns: 56px 1fr 16px;
+  }
+}
+@media (max-width: 390px) {
+  .portal {
+    padding-inline: 14px;
+  }
+  .portal .roleChoice {
+    padding: 12px 9px;
+  }
+  .roleArrow svg {
+    width: 15px;
+  }
+  .portal .loginNote {
+    font-size: 10px;
+  }
+  .profileMenu nav button {
+    padding-inline: 10px;
+  }
+  .line .symbol {
+    display: none;
+  }
+  .line .slotText small {
+    font-size: 11px;
+  }
+  .taskFilters button {
+    padding-inline: 6px !important;
+  }
+  .toolbar .options button {
+    font-size: 11px;
+  }
+  .dashboard .daily .resetDay {
+    display: none;
+  }
+  .dashboard .grade .score {
+    font-size: 28px;
+  }
+  .bioTop h1 {
+    font-size: 20px;
+  }
+  .subhead .subjectTabs button {
+    font-size: 12px;
+  }
+  .calendarDay .heading h2 {
+    font-size: 15px;
+  }
+}
+.diaryHead .options {
+  background: #121419;
+}
+.diaryHead .options .on {
+  background: #383c45;
+}
+.diaryHead .options button {
+  padding: 9px 13px;
+}
+.dateBox {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 14px;
+  border-top: 1px solid var(--hair);
+  align-items: start;
+}
+.dateLabel {
+  padding-top: 18px;
+}
+.dateLabel b {
+  font-size: 15px;
+}
+.dateGrade.focused {
+  color: var(--lime);
+}
+.dateGrade small {
+  font-size: 12px;
+}
+.dateList {
+  max-height: 465px;
+  overflow: auto;
+  scrollbar-color: #434651 transparent;
+  scrollbar-width: thin;
+  padding-right: 6px;
+}
+.history summary:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+.bigPrint .shelfBody p {
+  -webkit-line-clamp: unset;
+}
+.step[disabled] {
+  color: #888;
+}
+.profileMenu nav button.selectedTab {
+  font-weight: 780;
+}
+.profileMenu nav button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 980px) {
+  .dateBox {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .dateLabel {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding-top: 12px;
+  }
+  .diaryHead .options button {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .diaryHead > small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 490px) {
+  .diaryHead > small {
+    display: none;
+  }
+  .dateGrade .symbol {
+    display: none;
+  }
+  .dateGrade {
+    gap: 7px;
+  }
+  .dateGrade small {
+    font-size: 11px;
+  }
+  .diaryHead .options {
+    width: 100%;
+  }
+  .diaryHead .options button {
+    flex: 1;
+    justify-content: center;
+  }
+  .diaryHead .options .on {
+    color: var(--lime);
+  }
+}

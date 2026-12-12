@@ -1,0 +1,1095 @@
+/* 09 · school access */
+.nav9,
+.nav9 button,
+.key9,
+.access9 .btn,
+.access9 .ghost8 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.nav9 {
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 20px;
+  gap: 26px;
+}
+.nav9 button {
+  padding: 0 2px 15px;
+  font-weight: 750;
+  color: #c0c2cf;
+}
+.nav9 button.on {
+  color: var(--lime);
+  box-shadow: 0 2px var(--lime);
+}
+.access9 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(315px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.access9 aside {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.access9 .pills8 {
+  width: fit-content;
+  background: #101114;
+  margin: 20px 0 14px;
+}
+.access9 .pills8 button {
+  padding: 9px 13px;
+}
+.access9 .item8 small {
+  overflow-wrap: anywhere;
+}
+.guide9 {
+  background: linear-gradient(130deg, #23223b 30%, #22232f 93%);
+  border: 1px solid #37364b;
+}
+.key9 {
+  width: 52px;
+  height: 52px;
+  justify-content: center;
+  color: #cbbaff;
+  background: #bb9bff24;
+  border-radius: 17px;
+  margin-bottom: 16px;
+}
+.guide9 p {
+  color: #d9d9e7;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.slip9 {
+  border-radius: 16px;
+  background: #111218;
+  padding: 6px 20px 20px;
+}
+.slip9 b {
+  font: 650 18px/1.5 monospace;
+  color: var(--lime);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.slip9 small {
+  margin: 13px 0 3px;
+}
+.loginHelp9 {
+  margin-top: 16px;
+  line-height: 1.55;
+}
+.portal .field > span {
+  display: flex;
+  align-items: center;
+}
+#error9 {
+  color: #ffb6a8;
+}
+.form8 select {
+  max-width: 100%;
+  min-width: 0;
+}
+.form8 label {
+  min-width: 0;
+}
+.form8 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.infoRow b {
+  overflow-wrap: anywhere;
+}
+/* 09 · live classroom */
+.room9 {
+  background: #101115;
+}
+.studio9 {
+  max-width: 1780px;
+  margin: auto;
+  padding: 0 clamp(16px, 2.4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.roomTop9 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 86px;
+}
+.roomTop9 h1 {
+  font-size: 21px;
+}
+.roomTop9 h1 span {
+  color: #c1c4cf;
+  font-weight: 650;
+}
+.roomTop9 small {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.roomTop9 .brand svg {
+  height: 40px;
+  width: 40px;
+}
+.onair9 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lime);
+  background: #d2fc6a10;
+  border-radius: 30px;
+  padding: 9px 15px;
+}
+.onair9 time {
+  font-variant-numeric: tabular-nums;
+  color: #f6faf1;
+}
+.meeting9 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(315px, 25vw, 400px);
+  gap: 16px;
+  flex: 1;
+  min-height: 565px;
+  height: calc(100svh - 194px);
+  max-height: 1200px;
+}
+.stage9 {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) clamp(102px, 14vh, 165px);
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+.board9 {
+  position: relative;
+  background: #1a1b22;
+  overflow: hidden;
+  border-radius: 22px;
+  isolation: isolate;
+  container-type: size;
+}
+.boardTop9 {
+  position: absolute;
+  inset: 18px 19px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.boardTop9 span,
+.page9,
+.pens9,
+.boardTop9 .round {
+  background: #11121bbf;
+  border: 1px solid #ffffff19;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 9px 13px;
+  border-radius: 13px;
+}
+.boardTop9 .round {
+  pointer-events: auto;
+  justify-content: center;
+  border-radius: 50%;
+}
+.page9,
+.pens9 {
+  position: absolute;
+  bottom: 18px;
+  padding: 6px;
+  min-height: 40px;
+}
+.page9 {
+  right: 18px;
+  font-size: 14px;
+}
+.page9 span {
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.pens9 {
+  left: 18px;
+  gap: 4px;
+}
+.pens9 button,
+.send9 button,
+.rest9,
+.hand9 {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.pens9 button i {
+  border-radius: 50%;
+  height: 15px;
+  width: 15px;
+}
+.pens9 button:hover,
+.pens9 button.picked,
+.pens9 button.on {
+  background: #ffffff20;
+}
+.pens9 button.on {
+  color: var(--lime);
+}
+.space9,
+.geometry9,
+.wait9,
+#ink9 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.space9 {
+  background-size: cover;
+  background-position: center;
+}
+.geometry9 {
+  background-color: #212039;
+  background-image:
+    linear-gradient(90deg, #1d1b32 1%, #211f39aa 42%, transparent),
+    linear-gradient(#ac9de325 1px, transparent 1px),
+    linear-gradient(90deg, #ac9de325 1px, transparent 1px),
+    radial-gradient(ellipse at 75% 48%, #494084, transparent 68%);
+  background-size:
+    auto,
+    4cqw 4cqw,
+    4cqw 4cqw,
+    auto;
+}
+.wait9 {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px;
+  text-align: center;
+}
+.lecture9 {
+  position: absolute;
+  top: 50%;
+  left: 5.7%;
+  transform: translateY(-50%);
+  max-width: 62%;
+}
+.lecture9 strong {
+  color: var(--lime);
+  font-size: min(1.48cqw, 3cqh);
+  font-weight: 760;
+  letter-spacing: 0.09em;
+}
+.lecture9 h2 {
+  font-size: min(8.7cqw, 15cqh);
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  margin: 1.8cqh 0;
+}
+.lecture9 p {
+  font-size: min(2.4cqw, 4.6cqh);
+  color: #e1e1f3;
+  line-height: 1.4;
+}
+.measure9 {
+  margin-top: 5cqh;
+  padding-left: 1.65cqw;
+  border-left: 3px solid #cbbaff;
+}
+.measure9 b {
+  font-size: min(3cqw, 6cqh);
+}
+.measure9 small {
+  font-size: min(1.65cqw, 3.8cqh);
+  color: #dad9e7;
+}
+.geometry9 h2 {
+  font-size: min(5.65cqw, 10cqh);
+}
+.formula9 {
+  display: inline-block;
+  background: #ffffff0e;
+  border: 1px solid #ffffff22;
+  padding: 1.35cqw 1.8cqw;
+  border-radius: 1.5cqw;
+  font-size: min(2.65cqw, 5.6cqh);
+  font-weight: 700;
+  color: var(--lime);
+  margin-top: 4cqh;
+}
+.triangle9 {
+  position: absolute;
+  right: 3%;
+  width: 48%;
+  height: 74%;
+  top: 12%;
+}
+#ink9 {
+  pointer-events: none;
+}
+#ink9.inking {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.film9,
+.tile9,
+.tileName9,
+.tileIcon9,
+.camicon9 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.film9 {
+  gap: 10px;
+  overflow: hidden;
+}
+.tile9,
+.rest9 {
+  height: 100%;
+  border-radius: 17px;
+  background: #23252d;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+.tile9:nth-child(even) {
+  background: #26262e;
+}
+.tile9.lead9 {
+  background: radial-gradient(ellipse at center, #48416a, #28263e);
+}
+.tile9.speaking9 {
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+.tile9.camera9 {
+  background: linear-gradient(140deg, #265881, #31224f);
+}
+.tile9 .portrait,
+.tile9 .initial8 {
+  width: clamp(38px, 6.1vh, 70px);
+  height: clamp(38px, 6.1vh, 70px);
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+.tileName9 {
+  position: absolute;
+  bottom: 8px;
+  left: 11px;
+  right: 11px;
+  justify-content: start;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tileIcon9,
+.camicon9 {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  color: #dcdeea;
+  background: #10121888;
+  padding: 5px;
+  border-radius: 8px;
+}
+.camicon9 {
+  right: auto;
+  left: 8px;
+}
+.tileIcon9:has(.lucide-hand),
+.hand9 {
+  color: #ffda8b;
+  background: #46392c;
+}
+.speaking9 .tileIcon9 {
+  color: var(--lime);
+}
+.rest9 {
+  max-width: 64px;
+  color: #d4d7e1;
+  font-weight: 720;
+  font-size: 16px;
+}
+.side9 {
+  border: 1px solid #2a2b33;
+  background: #1b1c22;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 17px;
+}
+.tabs9 {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  background: #111216;
+  border-radius: 14px;
+}
+.tabs9 button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  flex: auto;
+  padding: 11px 6px;
+  border-radius: 11px;
+  color: #bbbbc8;
+}
+.tabs9 .on {
+  background: #30323b;
+  color: white;
+}
+.tabs9 .on svg {
+  color: var(--lime);
+}
+.chatInfo9,
+.sim9,
+.controls9,
+.console9,
+.send9,
+.hang9 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.chatInfo9 {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 19px 2px;
+  border-bottom: 1px solid var(--hair);
+}
+#messages9,
+.members9 {
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 2px;
+  overscroll-behavior: contain;
+}
+.members9 {
+  padding-top: 14px;
+}
+.members9 .round {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: #2e3038;
+}
+.members9 .item8 {
+  gap: 8px;
+}
+.members9 .item8 b {
+  font-size: 14px;
+}
+#messages9 article {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 22px 0;
+}
+#messages9 article b {
+  font-size: 14px;
+}
+#messages9 time {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 7px;
+  white-space: nowrap;
+}
+#messages9 p {
+  color: #dddfe9;
+  margin-top: 4px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+#messages9 .portrait,
+#messages9 .initial8,
+.members9 .portrait,
+.members9 .initial8 {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+.send9 {
+  border: 1px solid #393a43;
+  border-radius: 16px;
+  padding: 8px 8px 8px 14px;
+  background: #141519;
+  margin-top: 10px;
+}
+.send9 input {
+  font-size: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.send9 input:focus {
+  outline: none;
+}
+.send9:focus-within {
+  border-color: var(--lime);
+}
+.send9 button {
+  background: var(--lime);
+  color: #181a10;
+}
+.console9 {
+  min-height: 108px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.sim9 {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #a6a7b5;
+}
+.controls9 {
+  gap: 14px;
+}
+.controls9 button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 66px;
+}
+.controls9 button > span {
+  height: 46px;
+  width: 53px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: #282a32;
+}
+.controls9 button small {
+  margin: 0;
+  color: #d8d8e3;
+  font-size: 11px;
+}
+.controls9 button:hover span,
+.rest9:hover {
+  background: #393b46;
+}
+.controls9 .active9 > span {
+  background: #d2fc6a1a;
+  color: var(--lime);
+}
+.exit9 {
+  justify-self: end;
+}
+.hang9 {
+  color: #ff998b;
+  background: #ff746622;
+  padding: 14px 20px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.hang9:hover {
+  color: white;
+  background: #ad4339;
+}
+.wide9 .side9,
+.wide9 .film9 {
+  display: none;
+}
+.wide9 .meeting9,
+.wide9 .stage9 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+@media (min-width: 901px) and (max-width: 1130px) {
+  .studio9 {
+    padding-inline: 16px;
+  }
+  .meeting9 {
+    gap: 12px;
+  }
+  .film9 {
+    gap: 6px;
+  }
+  .tileName9 {
+    font-size: 10px;
+    left: 7px;
+    right: 5px;
+  }
+  .side9 {
+    padding: 12px;
+  }
+  .roomTop9 {
+    min-height: 76px;
+  }
+  .space9 {
+    background-position: 60% center;
+  }
+  .rest9 {
+    max-width: 42px;
+  }
+}
+@media (max-width: 900px) {
+  .access9 {
+    grid-template-columns: 1fr;
+  }
+  .access9 > section {
+    min-width: 0;
+  }
+  .access9 aside {
+    grid-row: 2;
+  }
+  .access9 .pills8 button {
+    padding-inline: 8px;
+  }
+  .studio9 {
+    padding: 0 13px 92px;
+    min-height: 100svh;
+  }
+  .meeting9 {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    gap: 12px;
+  }
+  .roomTop9 {
+    min-height: 73px;
+    gap: 8px;
+  }
+  .roomTop9 .row {
+    gap: 8px;
+  }
+  .roomTop9 .brand svg {
+    width: 32px;
+    height: 32px;
+  }
+  .roomTop9 .demo {
+    display: none;
+  }
+  .roomTop9 h1 {
+    font-size: 18px;
+  }
+  .roomTop9 small {
+    font-size: 11px;
+  }
+  .roomTop9 .round {
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+  .onair9 {
+    font-size: 12px;
+    gap: 6px;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  .stage9 {
+    grid-template-rows: auto 92px;
+    gap: 10px;
+  }
+  .board9 {
+    aspect-ratio: 1.85;
+    border-radius: 17px;
+  }
+  .film9 {
+    gap: 7px;
+  }
+  .tile9,
+  .rest9 {
+    border-radius: 13px;
+  }
+  .tile9 .portrait,
+  .tile9 .initial8 {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+  }
+  .tileName9 {
+    bottom: 7px;
+    left: 6px;
+    right: 5px;
+    font-size: 10px;
+  }
+  .tileIcon9,
+  .camicon9 {
+    top: 4px;
+    right: 4px;
+    padding: 3px;
+  }
+  .tileIcon9 svg,
+  .camicon9 svg {
+    width: 13px;
+    height: 13px;
+  }
+  .camicon9 {
+    right: auto;
+    left: 4px;
+  }
+  .side9 {
+    flex: 1;
+    min-height: 326px;
+    border-radius: 17px;
+    padding: 12px;
+  }
+  .tabs9 button {
+    padding: 9px;
+  }
+  #messages9,
+  .members9 {
+    flex: 1 0 180px;
+    max-height: 390px;
+  }
+  .members9 {
+    min-height: 200px;
+  }
+  .chatInfo9 {
+    padding: 10px 0;
+    font-size: 11px;
+  }
+  #messages9 article {
+    margin: 14px 0;
+  }
+  #messages9 p {
+    font-size: 13px;
+  }
+  .console9 {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #191a20;
+    z-index: 5;
+    min-height: 80px;
+    padding: 9px 12px max(9px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    border-top: 1px solid #303138;
+  }
+  .sim9 {
+    display: none;
+  }
+  .controls9 {
+    gap: 10px;
+  }
+  .controls9 button {
+    min-width: 55px;
+  }
+  .controls9 button > span {
+    width: 44px;
+    height: 39px;
+    border-radius: 13px;
+  }
+  .controls9 button small {
+    font-size: 10px;
+  }
+  .wide9 .board9 {
+    aspect-ratio: auto;
+    height: calc(100svh - 175px);
+  }
+  .wide9 .space9 {
+    background-position: 62% center;
+  }
+  .boardTop9 {
+    inset: 10px 10px auto;
+  }
+  .boardTop9 span {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .boardTop9 .round {
+    width: 32px;
+    height: 32px;
+  }
+  .page9,
+  .pens9 {
+    bottom: 10px;
+    padding: 4px;
+    gap: 3px;
+    min-height: 30px;
+  }
+  .page9 {
+    right: 10px;
+    font-size: 12px;
+  }
+  .pens9 {
+    left: 10px;
+  }
+  .page9 button,
+  .pens9 button {
+    width: 29px;
+    height: 29px;
+  }
+  .page9 span {
+    padding: 0 4px;
+  }
+  .lecture9 strong {
+    font-size: 1.7cqw;
+  }
+}
+@media (max-width: 600px) {
+  .access9 .heading {
+    flex-wrap: wrap;
+  }
+  .access9 .pills8 {
+    width: 100%;
+    gap: 0;
+  }
+  .access9 .pills8 button {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  .access9 .btn {
+    width: 100%;
+    min-height: 41px;
+    font-size: 14px;
+    padding-block: 9px;
+  }
+  .nav9 button {
+    font-size: 14px;
+  }
+  .access9 .item8 {
+    gap: 6px;
+  }
+  .access9 .item8 > svg {
+    display: none;
+  }
+  .access9 #accounts9 .item8 small {
+    font-size: 11px;
+  }
+  .roomTop9 .brand {
+    display: none;
+  }
+  .roomTop9 h1 {
+    font-size: 16px;
+  }
+  .roomTop9 small {
+    font-size: 10px;
+  }
+  .roomTop9 .row {
+    gap: 5px;
+  }
+  .onair9 {
+    font-size: 10px;
+    padding: 6px 7px;
+  }
+  .onair9 .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .stage9 {
+    grid-template-rows: auto 76px;
+  }
+  .board9 {
+    aspect-ratio: 1.54;
+  }
+  .boardTop9 span {
+    font-size: 10px;
+    gap: 6px;
+    padding: 5px 8px;
+  }
+  .boardTop9 span svg {
+    width: 13px;
+    height: 13px;
+  }
+  .boardTop9 .round {
+    width: 27px;
+    height: 27px;
+  }
+  .boardTop9 .round svg {
+    width: 14px;
+  }
+  .space9 {
+    background-position: 57% center;
+  }
+  .lecture9 strong {
+    font-size: 1.9cqw;
+  }
+  .lecture9 h2 {
+    margin-block: 5px;
+    font-size: 9.6cqw;
+  }
+  .geometry9 h2 {
+    font-size: 6.2cqw;
+  }
+  .lecture9 p {
+    font-size: 2.9cqw;
+  }
+  .measure9 {
+    margin-top: 10px;
+  }
+  .measure9 small {
+    font-size: 2.35cqw;
+  }
+  .measure9 b {
+    font-size: 3.85cqw;
+  }
+  .geometry9 .lecture9 {
+    top: 47%;
+  }
+  .formula9 {
+    font-size: 3cqw;
+  }
+  .film9 {
+    overflow: auto;
+    justify-content: start;
+    scrollbar-width: none;
+  }
+  .tile9 {
+    min-width: 82px;
+  }
+  .rest9 {
+    min-width: 42px;
+  }
+  .tileName9 {
+    font-size: 9px;
+    right: 3px;
+  }
+  .film9 .lead9 {
+    min-width: 97px;
+  }
+  .tile9 .portrait,
+  .tile9 .initial8 {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 9px;
+  }
+  .chatInfo9 {
+    display: none;
+  }
+  .console9 {
+    gap: 10px;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    padding: 6px 7px max(8px, env(safe-area-inset-bottom));
+  }
+  .controls9 {
+    gap: 7px;
+  }
+  .controls9 button {
+    min-width: 46px;
+  }
+  .controls9 button small {
+    font-size: 9px;
+  }
+  .controls9 button > span {
+    width: 40px;
+    height: 36px;
+  }
+  .controls9 .chatCtl9 {
+    display: none;
+  }
+  .hang9 {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .hang9 span {
+    display: none;
+  }
+  .exit9 .btn {
+    font-size: 12px;
+    padding: 9px;
+    min-height: 41px;
+    gap: 4px;
+  }
+  .exit9 .btn svg {
+    width: 16px;
+  }
+  .roomTop9 .round {
+    width: 27px;
+    height: 27px;
+  }
+  .roomTop9 .round svg {
+    width: 16px;
+  }
+  .send9 {
+    margin-top: 4px;
+  }
+  .pens9 {
+    gap: 1px;
+  }
+  .pens9 button {
+    width: 26px;
+    height: 26px;
+  }
+  .page9 button {
+    width: 25px;
+    height: 25px;
+  }
+  .page9 span {
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  .roomTop9 .tag8 {
+    font-size: 10px;
+  }
+  .studio9 {
+    padding-inline: 10px;
+  }
+  .sim9 {
+    display: flex;
+    order: -1;
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .sim9 br {
+    display: none;
+  }
+  .sim9 svg {
+    height: 12px;
+    width: 12px;
+  }
+  .sim9 span {
+    display: flex;
+    gap: 3px;
+  }
+  .console9 {
+    row-gap: 4px;
+  }
+  .studio9 {
+    padding-bottom: 99px;
+  }
+}
+@media (max-width: 365px) {
+  .controls9 .peopleCtl9 {
+    display: none;
+  }
+  .roomTop9 small {
+    max-width: 150px;
+  }
+  .roomTop9 h1 {
+    font-size: 14px;
+  }
+  .roomTop9 .onair9 time {
+    display: none;
+  }
+  .access9 .pills8 button {
+    font-size: 10px;
+  }
+  .access9 .item8 .initial8 {
+    display: none;
+  }
+  .pens9 button {
+    width: 23px;
+  }
+  .pens9 i {
+    max-width: 12px;
+    max-height: 12px;
+  }
+}
