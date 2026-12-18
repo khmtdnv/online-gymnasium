@@ -6,17 +6,10 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
-from sqlalchemy.exc import SQLAlchemyError
 
-from journal_service.api.dependencies import (
-    get_last_entry_date_handler,
-    get_list_lesson_entries_handler,
-    get_list_student_diary_entries_handler,
-    get_record_lesson_entries_handler,
-    get_subject_averages_handler,
-)
 from journal_service.api.security import (
     RequireServicePermission,
     get_lesson_record_actor,
@@ -40,6 +33,7 @@ from journal_service.application.lesson_records import (
 )
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal",
     include_in_schema=False,
 )
@@ -124,9 +118,7 @@ async def record_lesson_entries(
     lesson_id: LessonId,
     body: RecordLessonEntriesBody,
     actor: ActorId,
-    handler: Annotated[
-        RecordLessonEntriesHandler, Depends(get_record_lesson_entries_handler)
-    ],
+    handler: FromDishka[RecordLessonEntriesHandler],
 ) -> LessonEntriesResponse:
     """Заменяет записи урока пакетом учителя одной транзакцией.
 
@@ -156,8 +148,6 @@ async def record_lesson_entries(
         raise HTTPException(
             status_code=422, detail="Invalid lesson record data"
         ) from None
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(status_code=503, detail="Journal unavailable") from exc
     return LessonEntriesResponse(
         attendance=[
             AttendanceResponse(**entry.model_dump()) for entry in result.attendance
@@ -173,10 +163,7 @@ async def record_lesson_entries(
 )
 async def list_student_diary_entries(
     student_id: StudentId,
-    handler: Annotated[
-        ListStudentDiaryEntriesHandler,
-        Depends(get_list_student_diary_entries_handler),
-    ],
+    handler: FromDishka[ListStudentDiaryEntriesHandler],
     date_from: Annotated[date | None, Query()] = None,
     date_to: Annotated[date | None, Query()] = None,
     quarter: Annotated[int | None, Query(ge=1, le=MAX_QUARTER)] = None,
@@ -200,8 +187,6 @@ async def list_student_diary_entries(
         result = await handler.handle(student_id, date_from, date_to, quarter)
     except LessonRecordValidationError:
         raise HTTPException(status_code=422, detail="Invalid diary window") from None
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(status_code=503, detail="Journal unavailable") from exc
     return LessonEntriesResponse(
         attendance=[
             AttendanceResponse(**entry.model_dump()) for entry in result.attendance
@@ -217,7 +202,7 @@ async def list_student_diary_entries(
 )
 async def get_last_entry_date(
     student_id: StudentId,
-    handler: Annotated[GetLastEntryDateHandler, Depends(get_last_entry_date_handler)],
+    handler: FromDishka[GetLastEntryDateHandler],
     reference: Annotated[date | None, Query()] = None,
 ) -> LastEntryDateResponse:
     """Возвращает якорь дневника: последнюю запись и четверть.
@@ -237,8 +222,6 @@ async def get_last_entry_date(
         return await handler.handle(student_id, reference)
     except LessonRecordValidationError:
         raise HTTPException(status_code=422, detail="Invalid reference date") from None
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(status_code=503, detail="Journal unavailable") from exc
 
 
 @router.get(
@@ -249,9 +232,7 @@ async def get_last_entry_date(
 async def get_subject_averages(
     student_id: StudentId,
     quarter: Quarter,
-    handler: Annotated[
-        GetSubjectAveragesHandler, Depends(get_subject_averages_handler)
-    ],
+    handler: FromDishka[GetSubjectAveragesHandler],
 ) -> list[SubjectAverageResponse]:
     """Считает средние и четвертные оценки ученика за четверть.
 
@@ -270,8 +251,6 @@ async def get_subject_averages(
         results = await handler.handle(student_id, quarter)
     except LessonRecordValidationError:
         raise HTTPException(status_code=422, detail="Invalid quarter") from None
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(status_code=503, detail="Journal unavailable") from exc
     return [
         SubjectAverageResponse(
             subject_id=result.subject_id,
@@ -290,9 +269,7 @@ async def get_subject_averages(
 )
 async def list_lesson_entries(
     lesson_id: LessonId,
-    handler: Annotated[
-        ListLessonEntriesHandler, Depends(get_list_lesson_entries_handler)
-    ],
+    handler: FromDishka[ListLessonEntriesHandler],
 ) -> LessonEntriesResponse:
     """Читает записи одного урока для формы правки.
 
@@ -306,10 +283,7 @@ async def list_lesson_entries(
     Raises:
         HTTPException: 503 при сбое базы.
     """
-    try:
-        result = await handler.handle(lesson_id)
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(status_code=503, detail="Journal unavailable") from exc
+    result = await handler.handle(lesson_id)
     return LessonEntriesResponse(
         attendance=[
             AttendanceResponse(**entry.model_dump()) for entry in result.attendance

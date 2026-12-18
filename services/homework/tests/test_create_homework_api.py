@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
 from homework_service.app import create_app
-from homework_service.application.homework import HomeworkResult
+from homework_service.application.homework import CreateHomeworkHandler, HomeworkResult
 from homework_service.application.ports.errors import (
     HomeworkAccessDeniedError,
     HomeworkAlreadyExistsError,
@@ -17,6 +17,7 @@ from homework_service.application.ports.errors import (
     OwnerLookupUnavailableError,
 )
 from homework_service.config import HomeworkSettings
+from homework_service.ioc import override_handler
 
 TEACHER = "75ef34f4-2588-41b1-b41e-cbd058c6025c"
 PATH = "/internal/lessons/11/homework"
@@ -43,7 +44,7 @@ def make_app(handler, **settings):
             **settings,
         ),
         AsyncMock(),
-        create_homework_handler=handler,
+        override_handler(CreateHomeworkHandler, handler),
     )
 
 

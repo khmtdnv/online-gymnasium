@@ -8,6 +8,7 @@ import httpx
 
 from journal_service.app import create_app
 from journal_service.config import JournalSettings
+from journal_service.ioc import UowFactory
 
 
 def make_settings() -> JournalSettings:
@@ -28,8 +29,8 @@ def test_create_app_stores_dependencies_without_opening_transaction() -> None:
     app = create_app(settings, factory)
 
     assert app.title == "Test Journal"
-    assert app.state.settings is settings
-    assert app.state.uow_factory is factory
+    assert asyncio.run(app.state.dishka_container.get(JournalSettings)) is settings
+    assert asyncio.run(app.state.dishka_container.get(UowFactory)) is factory
     factory.assert_not_called()
 
 
@@ -107,8 +108,8 @@ def test_created_apps_do_not_share_state() -> None:
     second = create_app(make_settings(), second_factory)
 
     assert first is not second
-    assert first.state.uow_factory is first_factory
-    assert second.state.uow_factory is second_factory
+    assert asyncio.run(first.state.dishka_container.get(UowFactory)) is first_factory
+    assert asyncio.run(second.state.dishka_container.get(UowFactory)) is second_factory
 
 
 def test_create_app_connects_classes_router_with_authentication() -> None:

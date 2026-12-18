@@ -3,7 +3,8 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Path, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, Header, Path
 from sqlalchemy.exc import SQLAlchemyError
 
 from homework_service.api.dependencies import require_gateway
@@ -20,25 +21,18 @@ from homework_service.application.teacher_lessons import (
 )
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/teacher-lessons",
     include_in_schema=False,
     dependencies=[Depends(require_gateway)],
 )
 
 
-def get_teacher_lesson_handler(request: Request) -> GetTeacherLessonHandler:
-    """Возвращает собранную зависимость либо503 при неполной конфигурации."""
-    handler = request.app.state.get_teacher_lesson_handler
-    if handler is None:
-        raise unavailable()
-    return handler
-
-
 @router.get("/{lesson_id}", response_model=TeacherLessonResult)
 async def get_teacher_lesson(
     lesson_id: Annotated[int, Path(ge=1, le=2147483647)],
     teacher_id: Annotated[UUID, Header(alias="X-Teacher-ID")],
-    handler: Annotated[GetTeacherLessonHandler, Depends(get_teacher_lesson_handler)],
+    handler: FromDishka[GetTeacherLessonHandler],
 ) -> TeacherLessonResult:
     """Читает карточку после служебной аутентификации и проверки назначения.
 

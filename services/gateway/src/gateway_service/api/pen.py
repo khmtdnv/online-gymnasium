@@ -6,6 +6,7 @@ from collections import deque
 from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import FromDishka, inject
 from fastapi import (
     APIRouter,
     Depends,
@@ -28,9 +29,9 @@ from gateway_service.application.auth import (
 )
 from gateway_service.application.errors import AuthenticationError
 from gateway_service.application.pen import PenAuthentication, PenBatch
+from gateway_service.application.ports.journal import JournalUnavailableError
 from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.domain.user import Role
-from gateway_service.infrastructure.journal_client import JournalUnavailableError
 from gateway_service.infrastructure.pen_client import (
     PenRequestError,
     PenUnavailableError,
@@ -114,7 +115,13 @@ async def lesson_students(
 
 
 @router.websocket("/lessons/{lesson_id}/students/{student_id}")
-async def pen_socket(ws: WebSocket, lesson_id: LessonId, student_id: UUID) -> None:
+@inject
+async def pen_socket(
+    ws: WebSocket,
+    lesson_id: LessonId,
+    student_id: UUID,
+    handler: FromDishka[GetCurrentUserHandler],
+) -> None:
     """ACK следует commit; teacher читает сохранённые пачки каждые0.5с.
 
     Origin и первое сообщение проверяются до любого чтения Pen. Действующие
@@ -141,7 +148,6 @@ async def pen_socket(ws: WebSocket, lesson_id: LessonId, student_id: UUID) -> No
         if len(raw.encode()) > 65536:
             raise HTTPException(413, "Pen message too large")
         auth = PenAuthentication.model_validate_json(raw)
-        handler = GetCurrentUserHandler(app.state.uow_factory, app.state.token_service)
 
         async def authorize():
             user = await handler.handle(

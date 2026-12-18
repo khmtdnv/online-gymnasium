@@ -68,10 +68,8 @@ def prepared(
     http = httpx.AsyncClient(
         base_url="http://homework", transport=httpx.MockTransport(respond)
     )
-    app, token, _ = make_app(role=role)
     file_client = HomeworkFileClient(http, "service-file")
-    app.state.homework_file_client = file_client
-    app.state.injected_homework_file_client = file_client
+    app, token, _ = make_app(role=role, file_client=file_client)
     return app, token, stream, calls
 
 

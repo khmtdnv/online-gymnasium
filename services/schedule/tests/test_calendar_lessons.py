@@ -41,11 +41,14 @@ def test_route_has_private_access_and_never_silently_truncates():
     async def uow():
         yield SimpleNamespace(lessons=repository)
 
+    from conftest import install_di
+
     app = FastAPI()
-    app.state.settings = SimpleNamespace(
+    settings = SimpleNamespace(
         gateway_service_token="gateway-only", homework_service_token="homework-only"
     )
-    app.state.uow_factory = uow
+    factory = uow
+    install_di(app, factory, settings)
     app.include_router(router)
 
     async def run():
@@ -93,11 +96,14 @@ def test_internal_subjects_requires_service_token_and_lists_all():
     async def uow():
         yield SimpleNamespace(subjects=repository)
 
+    from conftest import install_di
+
     app = FastAPI()
-    app.state.settings = SimpleNamespace(
+    settings = SimpleNamespace(
         gateway_service_token="gateway-only", homework_service_token="homework-only"
     )
-    app.state.uow_factory = uow
+    factory = uow
+    install_di(app, factory, settings)
     app.include_router(router)
 
     async def run():

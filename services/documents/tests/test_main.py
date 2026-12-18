@@ -1,3 +1,5 @@
+from document_service.application.ports.document_storage import DocumentStorage
+from document_service.application.ports.unit_of_work import DocumentUnitOfWorkFactory
 from document_service.config import DocumentSettings
 
 
@@ -30,6 +32,11 @@ def test_create_runtime_app_wires_postgres_uow_and_minio_storage(
     app = create_runtime_app(settings)
 
     assert app.title == "Document Service"
-    assert app.state.settings is settings
-    assert isinstance(app.state.storage, MinioDocumentStorage)
-    assert isinstance(app.state.uow_factory(), SqlAlchemyDocumentUnitOfWork)
+    assert app.state.dishka_container.get(DocumentSettings) is settings
+    assert isinstance(
+        app.state.dishka_container.get(DocumentStorage), MinioDocumentStorage
+    )
+    assert isinstance(
+        app.state.dishka_container.get(DocumentUnitOfWorkFactory)(),
+        SqlAlchemyDocumentUnitOfWork,
+    )

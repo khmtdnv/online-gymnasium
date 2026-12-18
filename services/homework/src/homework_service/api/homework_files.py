@@ -3,6 +3,8 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
+import anyio
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, Header, Path, Request
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -23,30 +25,14 @@ from homework_service.application.ports.errors import (
     HomeworkNotFoundError,
     OwnerLookupUnavailableError,
 )
+from homework_service.application.ports.file_storage import FileStorage
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/homework",
     include_in_schema=False,
     dependencies=[Depends(require_gateway)],
 )
-
-
-def get_upload_homework_file_handler(request: Request) -> UploadHomeworkFileHandler:
-    """Возвращает собранную загрузку либо503 без файловой интеграции.
-
-    Args:
-        request: Запрос с ресурсами процесса.
-
-    Returns:
-        Обработчик проверки прав, сохранения и фиксации вложения.
-
-    Raises:
-        HomeworkHTTPError: Загрузка не настроена.
-    """
-    handler = request.app.state.upload_homework_file_handler
-    if handler is None:
-        raise unavailable()
-    return handler
 
 
 @router.put("/{homework_id}/files/{file_id}", response_model=HomeworkFileResult)
@@ -55,9 +41,7 @@ async def upload_homework_file(
     homework_id: Annotated[int, Path(ge=1, le=2147483647)],
     file_id: Annotated[int, Path(ge=1, le=2147483647)],
     teacher_id: Annotated[UUID, Header(alias="X-Teacher-ID")],
-    handler: Annotated[
-        UploadHomeworkFileHandler, Depends(get_upload_homework_file_handler)
-    ],
+    handler: FromDishka[UploadHomeworkFileHandler],
 ) -> HomeworkFileResult:
     """Принимает один ограниченный файл и сохраняет неизменяемую готовую версию.
 
@@ -97,34 +81,18 @@ async def upload_homework_file(
         raise unavailable() from exc
 
 
-def get_homework_file_handler(request: Request) -> GetHomeworkFileHandler:
-    """Возвращает собранный сценарий либо закрывает ненастроенное чтение.
-
-    Args:
-        request: Запрос с ресурсами приложения.
-
-    Returns:
-        Обработчик проверки текущего доступа.
-
-    Raises:
-        HomeworkHTTPError: Зависимости не настроены, HTTP503.
-    """
-    handler = request.app.state.get_homework_file_handler
-    if handler is None:
-        raise unavailable()
-    return handler
-
-
 @router.api_route(
     "/{homework_id}/files/{file_id}", methods=["GET", "HEAD"], response_model=None
 )
 async def get_homework_file(
     request: Request,
+    limiter: FromDishka[anyio.CapacityLimiter],
+    storage: FromDishka[FileStorage],
     homework_id: Annotated[int, Path(ge=1, le=2147483647)],
     file_id: Annotated[int, Path(ge=1, le=2147483647)],
     user_id: Annotated[UUID, Header(alias="X-User-ID")],
     role: Annotated[Literal["student", "teacher"], Header(alias="X-User-Role")],
-    handler: Annotated[GetHomeworkFileHandler, Depends(get_homework_file_handler)],
+    handler: FromDishka[GetHomeworkFileHandler],
 ) -> FileDownloadResponse:
     """Передаёт объект потоку только после проверки доверенного пользователя.
 
@@ -160,7 +128,4 @@ async def get_homework_file(
         ) from exc
     except (OwnerLookupUnavailableError, SQLAlchemyError, OSError) as exc:
         raise unavailable() from exc
-    storage = request.app.state.file_storage
-    if storage is None:
-        raise unavailable()
-    return FileDownloadResponse(file, storage, request.app.state.file_download_limiter)
+    return FileDownloadResponse(file, storage, limiter)

@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Annotated, Self
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, Header, Path
 from pydantic import (
     AwareDatetime,
@@ -16,7 +17,6 @@ from pydantic import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from homework_service.api.dependencies import (
-    get_create_homework_handler,
     require_gateway,
 )
 from homework_service.api.errors import HomeworkHTTPError, unavailable
@@ -37,7 +37,10 @@ from homework_service.application.ports.errors import (
 )
 
 router = APIRouter(
-    prefix="/internal", dependencies=[Depends(require_gateway)], include_in_schema=False
+    route_class=DishkaRoute,
+    prefix="/internal",
+    dependencies=[Depends(require_gateway)],
+    include_in_schema=False,
 )
 
 
@@ -87,7 +90,7 @@ async def create_homework(
     lesson_id: Annotated[int, Path(ge=1, le=2147483647)],
     body: CreateHomeworkRequest,
     teacher_id: Annotated[UUID, Header(alias="X-Teacher-ID")],
-    handler: Annotated[CreateHomeworkHandler, Depends(get_create_homework_handler)],
+    handler: FromDishka[CreateHomeworkHandler],
 ) -> HomeworkResult:
     """Вызывает готовый сценарий с доверенным автором и проверенным телом.
 

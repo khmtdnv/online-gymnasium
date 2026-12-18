@@ -2,12 +2,13 @@
 
 from collections.abc import Callable
 from datetime import date
-from typing import Literal, Self
+from typing import Literal, Protocol, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from gateway_service.application.homework import StudentHomeworkResult
+from gateway_service.application.ports.schedule import SubjectReader
 from gateway_service.application.ports.unit_of_work import UnitOfWork
 
 
@@ -57,11 +58,20 @@ class HomeworkPageResult(BaseModel):
     items: list[HomeworkListItem] = Field(max_length=100)
 
 
+class HomeworkPageReader(Protocol):
+    async def list_my_homework(
+        self, query: ListMyHomeworkQuery
+    ) -> HomeworkPageResult: ...
+
+
 class ListMyHomeworkHandler:
     """Дополняет страницу пакетными названиями предметов и собственными ФИО."""
 
     def __init__(
-        self, uow_factory: Callable[[], UnitOfWork], homework_client, schedule_client
+        self,
+        uow_factory: Callable[[], UnitOfWork],
+        homework_client: HomeworkPageReader,
+        schedule_client: SubjectReader,
     ) -> None:
         self._uow_factory = uow_factory
         self._homework = homework_client

@@ -1,40 +1,18 @@
 """Чтение собственного расписания с проверкой служебного ответа."""
 
 from datetime import UTC, date, datetime, time, timedelta
-from typing import Literal
 from uuid import UUID
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
+from gateway_service.application.ports.schedule import SchoolPeriods
 from gateway_service.application.teacher_lessons import (
     LessonInfo,
     ScheduleUnavailableError,
 )
 
 lesson_list_adapter = TypeAdapter(list[LessonInfo])
-
-HHMM_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
-
-
-class SchoolPeriod(BaseModel):
-    """Один период учебного дня в местном школьном времени HH:MM."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    number: int = Field(strict=True, ge=1, le=7)
-    start_at: str = Field(pattern=HHMM_PATTERN)
-    end_at: str = Field(pattern=HHMM_PATTERN)
-
-
-class SchoolPeriods(BaseModel):
-    """Контракт сетки периодов; единственный владелец — сервис Schedule."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    timezone: Literal["Asia/Yekaterinburg"]
-    effective_from: date
-    periods: list[SchoolPeriod]
 
 
 class ScheduleClient:
@@ -119,7 +97,6 @@ class ScheduleClient:
 
     async def get_subject_names(self, subject_ids: list[int]) -> dict[int, str | None]:
         """Получает справочник пакетом; отсутствующее имя не выдумывает."""
-        from pydantic import BaseModel, ConfigDict, Field
 
         class SubjectResponse(BaseModel):
             model_config = ConfigDict(frozen=True, extra="forbid")

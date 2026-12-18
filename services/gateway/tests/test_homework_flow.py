@@ -48,6 +48,7 @@ def test_gateway_homework_flow(monkeypatch, scenario):
     )
     from homework_service.application.ports.schedule_reader import LessonInfo
     from homework_service.config import HomeworkSettings
+    from homework_service.ioc import override_handler
 
     saved = []
 
@@ -102,7 +103,7 @@ def test_gateway_homework_flow(monkeypatch, scenario):
             _env_file=None,
         ),
         AsyncMock(),
-        create_homework_handler=handler,
+        override_handler(CreateHomeworkHandler, handler),
     )
     settings = GatewaySettings(
         database_url="test",

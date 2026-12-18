@@ -107,3 +107,16 @@ def teacher_uuid_legacy_database_url():
     finally:
         # Ни один сценарий UUID не оставляет изменённую схему следующим тестам.
         reset()
+
+
+def install_di(app, factory, settings=None) -> None:
+    """Подключает граф к отдельному роутеру без Redis и PostgreSQL."""
+    from unittest.mock import Mock
+
+    from dishka.integrations.fastapi import setup_dishka
+
+    from schedule_service.ioc import build_container
+
+    setup_dishka(
+        build_container(settings or Mock(), Mock(), factory, NoopScheduleCache()), app
+    )

@@ -25,8 +25,7 @@ from gateway_service.domain.user import Role
     ["/api/v1/lessons?date_from=2026-10-19&date_to=2026-10-25", "/api/v1/lessons/11"],
 )
 def test_teacher_gate(path, role, active, with_token, status):
-    app, token, _ = make_app(role, active)
-    app.state.schedule_client = AsyncMock()
+    app, token, _ = make_app(role, active, schedule=AsyncMock())
     with TestClient(app) as client:
         response = client.get(
             path, headers={"Authorization": f"Bearer {token}"} if with_token else {}
@@ -35,10 +34,9 @@ def test_teacher_gate(path, role, active, with_token, status):
 
 
 def test_list_uses_current_uuid_not_external_header():
-    app, token, _ = make_app(Role.TEACHER)
     schedule = AsyncMock()
     schedule.list_teacher_lessons.return_value = []
-    app.state.schedule_client = schedule
+    app, token, _ = make_app(Role.TEACHER, schedule=schedule)
     with TestClient(app) as client:
         response = client.get(
             "/api/v1/lessons?date_from=2026-10-19&date_to=2026-10-25",
@@ -61,8 +59,7 @@ def test_list_uses_current_uuid_not_external_header():
     ],
 )
 def test_invalid_public_query(query):
-    app, token, _ = make_app(Role.TEACHER)
-    app.state.schedule_client = AsyncMock()
+    app, token, _ = make_app(Role.TEACHER, schedule=AsyncMock())
     with TestClient(app) as client:
         assert (
             client.get(

@@ -46,8 +46,8 @@ def test_old_fingerprint_is_not_rebuilt_from_rescheduled_lesson(
                     class_id=7,
                     teacher_id=TEACHER_A,
                     subject_id=1,
-                    starts_at=datetime(2026, 10, 19, 10, tzinfo=UTC),
-                    ends_at=datetime(2026, 10, 19, 11, tzinfo=UTC),
+                    starts_at=datetime(2026, 10, 19, 4, tzinfo=UTC),
+                    ends_at=datetime(2026, 10, 19, 4, 45, tzinfo=UTC),
                 ),
                 handler,
                 "original-key",
@@ -169,8 +169,8 @@ async def seed(connection):
         text(
             "INSERT INTO scheduled_lessons "
             "(id,class_id,teacher_id,subject_id,starts_at,ends_at,version) VALUES "
-            "(501,7,42,1,'2026-10-19 10:00+00','2026-10-19 11:00+00',4),"
-            "(502,8,77,1,'2026-10-19 10:00+00','2026-10-19 11:00+00',1)"
+            "(501,7,42,1,'2026-10-19 04:00+00','2026-10-19 04:45+00',4),"
+            "(502,8,77,1,'2026-10-19 04:00+00','2026-10-19 04:45+00',1)"
         )
     )
     await connection.execute(
@@ -184,8 +184,8 @@ async def seed(connection):
         "class_id": 6,
         "teacher_id": 99,
         "subject_id": 1,
-        "starts_at": "2026-10-18T10:00:00+00:00",
-        "ends_at": "2026-10-18T11:00:00+00:00",
+        "starts_at": "2026-10-18T04:00:00+00:00",
+        "ends_at": "2026-10-18T04:45:00+00:00",
         "status": "planned",
         "version": 1,
     }
@@ -258,7 +258,7 @@ def test_empty_upgrade_has_uuid_column_and_overlap_constraint(
             )
             await connection.execute(
                 text(
-                    "INSERT INTO scheduled_lessons(id,class_id,teacher_id,subject_id,starts_at,ends_at) VALUES (501,7,CAST(:teacher AS uuid),1,'2026-10-19 10:00+00','2026-10-19 11:00+00')"
+                    "INSERT INTO scheduled_lessons(id,class_id,teacher_id,subject_id,starts_at,ends_at) VALUES (501,7,CAST(:teacher AS uuid),1,'2026-10-19 04:00+00','2026-10-19 04:45+00')"
                 ),
                 {"teacher": str(TEACHER_A)},
             )
@@ -268,7 +268,7 @@ def test_empty_upgrade_has_uuid_column_and_overlap_constraint(
             async with engine.begin() as connection:
                 await connection.execute(
                     text(
-                        "INSERT INTO scheduled_lessons(id,class_id,teacher_id,subject_id,starts_at,ends_at) VALUES (502,8,CAST(:teacher AS uuid),1,'2026-10-19 10:00+00','2026-10-19 11:00+00')"
+                        "INSERT INTO scheduled_lessons(id,class_id,teacher_id,subject_id,starts_at,ends_at) VALUES (502,8,CAST(:teacher AS uuid),1,'2026-10-19 04:00+00','2026-10-19 04:45+00')"
                     ),
                     {"teacher": str(TEACHER_A)},
                 )

@@ -17,6 +17,10 @@ jobs:
       - uses: astral-sh/ruff-action@v3
       - run: ruff check .
       - run: ruff format --check .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python3 tools/check_architecture.py
 
   secrets:
     runs-on: ubuntu-latest

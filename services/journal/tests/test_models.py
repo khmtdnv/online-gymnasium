@@ -212,3 +212,28 @@ def test_journal_outbox_has_required_storage_contract() -> None:
     assert table.c.created_at.server_default is not None
     assert table.c.published_at.type.timezone
     assert table.c.published_at.nullable
+
+
+def test_domain_classes_are_mapped_directly_without_shadow_models():
+    from sqlalchemy import inspect
+
+    from journal_service.domain.lesson_records import LessonAttendance, LessonGrade
+    from journal_service.domain.school_class import Class
+    from journal_service.domain.student_class_period import StudentClassPeriod
+    from journal_service.infrastructure.models.lesson_record import (
+        LessonAttendanceRow,
+        LessonGradeRow,
+    )
+    from journal_service.infrastructure.models.school_class import ClassRow
+    from journal_service.infrastructure.models.student_class_period import (
+        StudentClassPeriodRow,
+    )
+
+    for entity, mapped, table in (
+        (Class, ClassRow, "classes"),
+        (StudentClassPeriod, StudentClassPeriodRow, "student_class_periods"),
+        (LessonAttendance, LessonAttendanceRow, "lesson_attendance"),
+        (LessonGrade, LessonGradeRow, "lesson_grades"),
+    ):
+        assert entity is mapped
+        assert inspect(entity).local_table.name == table

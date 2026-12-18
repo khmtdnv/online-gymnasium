@@ -1,9 +1,12 @@
 """Проверки процесса и подключения к БД без вызова учебного сценария."""
 
-from fastapi import APIRouter, HTTPException, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
-router = APIRouter(prefix="/health", tags=["health"])
+from homework_service.ioc import DatabaseProbe
+
+router = APIRouter(route_class=DishkaRoute, prefix="/health", tags=["health"])
 
 
 @router.get("/live")
@@ -13,11 +16,11 @@ async def live() -> dict[str, str]:
 
 
 @router.get("/ready")
-async def ready(request: Request) -> dict[str, str]:
+async def ready(probe: FromDishka[DatabaseProbe]) -> dict[str, str]:
     """Проверяет доступность БД, не раскрывая детали соединения.
 
     Args:
-        request: Запрос с engine и функцией проверки в app.state.
+        probe: Проверка базы данных.
 
     Returns:
         Успешный статус готовности инфраструктуры.
@@ -26,7 +29,7 @@ async def ready(request: Request) -> dict[str, str]:
         HTTPException: База недоступна (503).
     """
     try:
-        await request.app.state.database_probe(request.app.state.engine)
+        await probe()
     except (SQLAlchemyError, OSError) as exc:
         raise HTTPException(status_code=503, detail="Database unavailable") from exc
     return {"status": "ok"}

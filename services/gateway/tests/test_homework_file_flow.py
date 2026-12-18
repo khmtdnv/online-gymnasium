@@ -30,6 +30,7 @@ def test_gateway_upload_retries_same_file_after_lost_response_and_rechecks_right
     from homework_service.config import HomeworkSettings
     from homework_service.domain.homework import Homework
     from homework_service.domain.homework_file import HomeworkFile
+    from homework_service.ioc import override_handler
 
     parent = Homework(
         id=1,
@@ -102,8 +103,9 @@ def test_gateway_upload_retries_same_file_after_lost_response_and_rechecks_right
             database_url="unused", gateway_service_token="gw", _env_file=None
         ),
         AsyncMock(),
-        upload_homework_file_handler=UploadHomeworkFileHandler(
-            uow, check, save, finish
+        override_handler(
+            UploadHomeworkFileHandler,
+            UploadHomeworkFileHandler(uow, check, save, finish),
         ),
     )
     owner_transport = httpx.ASGITransport(app=owner)
@@ -124,10 +126,10 @@ def test_gateway_upload_retries_same_file_after_lost_response_and_rechecks_right
                 base_url="http://homework", transport=httpx.MockTransport(forwarding)
             ) as internal,
         ):
-            gateway, token, _ = make_app()
             client = HomeworkFileClient(internal, "gw")
-            gateway.state.homework_file_client = client
-            gateway.state.injected_homework_file_client = client
+            gateway, token, _ = make_app(
+                file_client=client,
+            )
             async with (
                 gateway.router.lifespan_context(gateway),
                 httpx.AsyncClient(

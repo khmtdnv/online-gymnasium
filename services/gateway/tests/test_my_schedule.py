@@ -27,8 +27,8 @@ def test_personal_calendar_has_six_days_and_batches_names():
         GetMyScheduleHandler,
         GetMyScheduleQuery,
     )
+    from gateway_service.application.ports.schedule import SchoolPeriods
     from gateway_service.application.teacher_lessons import LessonInfo
-    from gateway_service.infrastructure.schedule_client import SchoolPeriods
 
     lesson = LessonInfo(
         id=1,
@@ -96,6 +96,7 @@ def test_personal_calendar_has_six_days_and_batches_names():
 
 def _make_my_schedule_app(schedule, journal, uow, user):
     from fastapi import FastAPI
+    from gateway_di import install_di
 
     from gateway_service.api.my_schedule import router
     from gateway_service.api.security import get_authenticated_user
@@ -106,6 +107,7 @@ def _make_my_schedule_app(schedule, journal, uow, user):
     app.state.uow_factory = uow
     app.include_router(router)
     app.dependency_overrides[get_authenticated_user] = lambda: user
+    install_di(app)
     return app
 
 
@@ -113,8 +115,8 @@ def test_my_schedule_week_has_exact_periods():
     from fastapi.testclient import TestClient
 
     from gateway_service.application.auth import GetCurrentUserResult
+    from gateway_service.application.ports.schedule import SchoolPeriods
     from gateway_service.domain.user import Role
-    from gateway_service.infrastructure.schedule_client import SchoolPeriods
 
     journal = SimpleNamespace(
         get_current_class_id=AsyncMock(return_value=7),
@@ -150,8 +152,8 @@ def test_parent_is_denied_on_my_schedule():
     from fastapi.testclient import TestClient
 
     from gateway_service.application.auth import GetCurrentUserResult
+    from gateway_service.application.ports.schedule import SchoolPeriods
     from gateway_service.domain.user import Role
-    from gateway_service.infrastructure.schedule_client import SchoolPeriods
 
     journal = SimpleNamespace(
         get_current_class_id=AsyncMock(return_value=7),

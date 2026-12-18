@@ -26,6 +26,7 @@ def test_teacher_schedule_card_create_and_student_reads(monkeypatch):
     from homework_service.config import HomeworkSettings
     from homework_service.infrastructure.journal_client import HttpJournalReader
     from homework_service.infrastructure.schedule_client import HttpScheduleReader
+    from homework_service.ioc import override_handler
     from schedule_service.app import create_app as schedule_app
     from schedule_service.config import Settings as ScheduleSettings
     from schedule_service.domain.lesson import Lesson
@@ -183,17 +184,21 @@ def test_teacher_schedule_card_create_and_student_reads(monkeypatch):
                     gateway_service_token="gateway-homework",
                 ),
                 AsyncMock(),
-                create_homework_handler=CreateHomeworkHandler(
-                    homework_uow, reader, journal, lambda: now
+                override_handler(
+                    CreateHomeworkHandler,
+                    CreateHomeworkHandler(homework_uow, reader, journal, lambda: now),
                 ),
-                get_teacher_lesson_handler=GetTeacherLessonHandler(
-                    homework_uow, reader, journal
+                override_handler(
+                    GetTeacherLessonHandler,
+                    GetTeacherLessonHandler(homework_uow, reader, journal),
                 ),
-                list_student_homework_handler=ListStudentHomeworkHandler(
-                    homework_uow, journal, reader
+                override_handler(
+                    ListStudentHomeworkHandler,
+                    ListStudentHomeworkHandler(homework_uow, journal, reader),
                 ),
-                get_student_homework_handler=GetStudentHomeworkHandler(
-                    homework_uow, journal, reader
+                override_handler(
+                    GetStudentHomeworkHandler,
+                    GetStudentHomeworkHandler(homework_uow, journal, reader),
                 ),
             )
             async with httpx.AsyncClient(

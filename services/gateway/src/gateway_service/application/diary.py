@@ -8,15 +8,19 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from gateway_service.application.homework_list import ListMyHomeworkQuery
-from gateway_service.application.teacher_lessons import ScheduleUnavailableError
-from gateway_service.infrastructure.homework_client import HomeworkClient
-from gateway_service.infrastructure.journal_client import (
+from gateway_service.application.homework_list import (
+    HomeworkPageReader,
+    ListMyHomeworkQuery,
+)
+from gateway_service.application.ports.journal import (
     AttendanceStatus,
     DiaryEntriesResult,
-    JournalClient,
+    DiaryReader,
+    DiarySummaryReader,
     SubjectAverageEntry,
 )
+from gateway_service.application.ports.schedule import CalendarReader
+from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 
 logger = logging.getLogger(__name__)
 
@@ -128,9 +132,9 @@ class GetDiaryHandler:
 
     def __init__(
         self,
-        journal: JournalClient,
-        schedule,
-        homework: HomeworkClient,
+        journal: DiaryReader,
+        schedule: CalendarReader,
+        homework: HomeworkPageReader,
     ) -> None:
         """Принимает клиенты с ограниченными правами чтения.
 
@@ -332,7 +336,7 @@ class GetDiaryHandler:
 class GetDiarySummaryHandler:
     """Собирает сводку четверти: средние, четвертные и пропуски."""
 
-    def __init__(self, journal: JournalClient) -> None:
+    def __init__(self, journal: DiarySummaryReader) -> None:
         """Принимает клиент Journal с правом diary:read.
 
         Args:

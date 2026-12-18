@@ -1,9 +1,11 @@
 import logging
 from collections.abc import Callable
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import asynccontextmanager
+from dataclasses import fields
 from uuid import uuid4
 
-import httpx
+from dishka import Provider
+from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -15,6 +17,7 @@ from gateway_service.application.homework import HomeworkRequestError
 from gateway_service.application.ports.password_service import PasswordService
 from gateway_service.application.ports.token_service import TokenService
 from gateway_service.application.ports.unit_of_work import UnitOfWork
+from gateway_service.clients import GatewayClients
 from gateway_service.config import GatewaySettings
 from gateway_service.infrastructure.analytics_client import AnalyticsClient
 from gateway_service.infrastructure.billing_client import BillingClient
@@ -29,6 +32,7 @@ from gateway_service.infrastructure.login_throttle import LoginThrottle
 from gateway_service.infrastructure.notification_client import NotificationClient
 from gateway_service.infrastructure.pen_client import PenClient
 from gateway_service.infrastructure.schedule_client import ScheduleClient
+from gateway_service.ioc import ServiceNotConfigured, build_container
 
 logger = logging.getLogger(__name__)
 
@@ -69,184 +73,16 @@ def _error_response(
     )
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Закрывает ресурсы приложения при завершении HTTP-процесса.
+async def handle_unconfigured(request: Request, exc: Exception) -> JSONResponse:
+    return _error_response(
+        request, status_code=503, code="http_error", message="Request failed"
+    )
 
-    Args:
-        app: Приложение с ресурсами и зависимостями в app.state.
-    """
-    try:
-        async with AsyncExitStack() as stack:
-            settings = app.state.settings
-            if (
-                app.state.notifications_client is None
-                and settings.notifications_base_url
-                and settings.notifications_service_token
-            ):
-                notification_http = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.notifications_base_url,
-                        timeout=5.0,
-                        follow_redirects=False,
-                        limits=httpx.Limits(
-                            max_connections=5, max_keepalive_connections=5
-                        ),
-                    )
-                )
-                app.state.notifications_client = NotificationClient(
-                    notification_http, settings.notifications_service_token
-                )
-            if (
-                app.state.documents_client is None
-                and settings.documents_base_url
-                and settings.documents_service_token
-            ):
-                document_http = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.documents_base_url,
-                        timeout=30.0,
-                        follow_redirects=False,
-                        limits=httpx.Limits(
-                            max_connections=5, max_keepalive_connections=5
-                        ),
-                    )
-                )
-                app.state.documents_client = DocumentClient(
-                    document_http, settings.documents_service_token
-                )
-            if (
-                app.state.billing_client is None
-                and settings.billing_base_url
-                and settings.billing_service_token
-            ):
-                billing_http = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.billing_base_url,
-                        timeout=60.0,
-                        follow_redirects=False,
-                        limits=httpx.Limits(
-                            max_connections=10, max_keepalive_connections=5
-                        ),
-                    )
-                )
-                app.state.billing_client = BillingClient(
-                    billing_http, settings.billing_service_token
-                )
-            if (
-                app.state.pen_client is None
-                and settings.pen_base_url
-                and settings.pen_service_token
-            ):
-                pen_http = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.pen_base_url,
-                        timeout=5.0,
-                        follow_redirects=False,
-                    )
-                )
-                app.state.pen_client = PenClient(pen_http, settings.pen_service_token)
-            if (
-                app.state.analytics_client is None
-                and settings.analytics_base_url
-                and settings.analytics_read_service_token
-            ):
-                client = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.analytics_base_url,
-                        timeout=10.0,
-                        follow_redirects=False,
-                    )
-                )
-                app.state.analytics_client = AnalyticsClient(
-                    client, settings.analytics_read_service_token
-                )
-            if app.state.journal_client is None and all(
-                (settings.journal_base_url, settings.journal_read_service_token)
-            ):
-                http_client = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.journal_base_url,
-                        timeout=5.0,
-                        follow_redirects=False,
-                    )
-                )
-                app.state.journal_client = JournalClient(
-                    http_client, settings.journal_read_service_token
-                )
-            if app.state.journal_write_client is None and all(
-                (settings.journal_base_url, settings.journal_write_service_token)
-            ):
-                http_client = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.journal_base_url,
-                        timeout=5.0,
-                        follow_redirects=False,
-                    )
-                )
-                app.state.journal_write_client = JournalWriteClient(
-                    http_client, settings.journal_write_service_token
-                )
-            if app.state.homework_client is None and all(
-                (
-                    settings.homework_base_url,
-                    settings.homework_service_token,
-                )
-            ):
-                http_client = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.homework_base_url,
-                        timeout=5.0,
-                        follow_redirects=False,
-                    )
-                )
-                app.state.homework_client = HomeworkClient(
-                    http_client, settings.homework_service_token
-                )
-            if app.state.homework_file_client is None and all(
-                (settings.homework_base_url, settings.homework_service_token)
-            ):
-                http_client = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.homework_base_url,
-                        timeout=httpx.Timeout(
-                            connect=5.0, read=120.0, write=120.0, pool=5.0
-                        ),
-                        limits=httpx.Limits(
-                            max_connections=4, max_keepalive_connections=4
-                        ),
-                        follow_redirects=False,
-                    )
-                )
-                app.state.homework_file_client = HomeworkFileClient(
-                    http_client, settings.homework_service_token
-                )
-            if app.state.schedule_client is None and all(
-                (settings.schedule_base_url, settings.schedule_service_token)
-            ):
-                http_client = await stack.enter_async_context(
-                    httpx.AsyncClient(
-                        base_url=settings.schedule_base_url,
-                        timeout=5.0,
-                        follow_redirects=False,
-                    )
-                )
-                app.state.schedule_client = ScheduleClient(
-                    http_client, settings.schedule_service_token
-                )
-            yield
-    finally:
-        app.state.homework_client = app.state.injected_homework_client
-        app.state.homework_file_client = app.state.injected_homework_file_client
-        app.state.schedule_client = app.state.injected_schedule_client
-        app.state.journal_client = app.state.injected_journal_client
-        app.state.journal_write_client = app.state.injected_journal_write_client
-        app.state.analytics_client = app.state.injected_analytics_client
-        app.state.pen_client = app.state.injected_pen_client
-        app.state.billing_client = app.state.injected_billing_client
-        app.state.documents_client = app.state.injected_documents_client
-        app.state.notifications_client = app.state.injected_notifications_client
-        await app.state.engine.dispose()
+
+def _bind_clients(app: FastAPI, clients: GatewayClients) -> None:
+    # Прокси-маршруты без собственных обработчиков пока обращаются к state.
+    for field in fields(clients):
+        setattr(app.state, field.name, getattr(clients, field.name))
 
 
 def create_app(
@@ -255,11 +91,12 @@ def create_app(
     uow_factory: Callable[[], UnitOfWork],
     password_service: PasswordService,
     token_service: TokenService,
-    *,
+    *providers: Provider,
     homework_client: HomeworkClient | None = None,
     schedule_client: ScheduleClient | None = None,
     homework_file_client: HomeworkFileClient | None = None,
     journal_client: JournalClient | None = None,
+    journal_write_client: JournalWriteClient | None = None,
     analytics_client: AnalyticsClient | None = None,
     pen_client: PenClient | None = None,
     billing_client: BillingClient | None = None,
@@ -274,10 +111,12 @@ def create_app(
         uow_factory: Фабрика отдельной транзакции с её репозиториями.
         password_service: Сервис создания и проверки хешей паролей.
         token_service: Сервис проверки и выпуска JWT.
+        providers: Провайдеры для замены отдельных сценариев.
         homework_client: Подмена клиента; иначе собирается при старте из настроек.
         schedule_client: Подмена клиента Schedule; иначе собирается в lifespan.
         homework_file_client: Подмена отдельного потокового клиента Homework.
         journal_client: Подмена клиента с ограниченными read-правами Journal.
+        journal_write_client: Подмена клиента для записи урока.
         analytics_client: Подмена клиента общего аудита и отчёта.
         pen_client: Подмена закрытого хранилища штрихов.
         billing_client: Подмена закрытого API тестовых платежей.
@@ -287,7 +126,38 @@ def create_app(
     Returns:
         Приложение FastAPI с маршрутами и зависимостями в app.state.
     """
+    supplied = GatewayClients(
+        homework_client=homework_client,
+        homework_file_client=homework_file_client,
+        schedule_client=schedule_client,
+        journal_client=journal_client,
+        journal_write_client=journal_write_client,
+        analytics_client=analytics_client,
+        pen_client=pen_client,
+        billing_client=billing_client,
+        documents_client=documents_client,
+        notifications_client=notifications_client,
+    )
+    container = build_container(
+        settings, uow_factory, password_service, token_service, supplied, *providers
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        try:
+            _bind_clients(app, await container.get(GatewayClients))
+            yield
+        finally:
+            try:
+                await container.close()
+            finally:
+                _bind_clients(app, supplied)
+                await engine.dispose()
+
     app = FastAPI(title=settings.app_name, lifespan=lifespan)
+    setup_dishka(container, app)
+    app.add_exception_handler(ServiceNotConfigured, handle_unconfigured)
+    _bind_clients(app, supplied)
 
     @app.exception_handler(HomeworkRequestError)
     async def handle_homework_error(request: Request, exc: HomeworkRequestError):
@@ -411,31 +281,8 @@ def create_app(
     app.state.settings = settings
     app.state.engine = engine
     app.state.uow_factory = uow_factory
-    app.state.password_service = password_service
-    app.state.token_service = token_service
     app.state.login_throttle = LoginThrottle(
         max_failures=settings.login_throttle_max_failures,
         window_seconds=settings.login_throttle_window_seconds,
     )
-    app.state.homework_client = homework_client
-    app.state.injected_homework_client = homework_client
-    app.state.homework_file_client = homework_file_client
-    app.state.injected_homework_file_client = homework_file_client
-    app.state.schedule_client = schedule_client
-    app.state.injected_schedule_client = schedule_client
-    app.state.journal_client = journal_client
-    app.state.injected_journal_client = journal_client
-    app.state.journal_write_client = None
-    app.state.injected_journal_write_client = None
-    app.state.analytics_client = analytics_client
-    app.state.injected_analytics_client = analytics_client
-    app.state.pen_client = pen_client
-    app.state.injected_pen_client = pen_client
-    app.state.billing_client = billing_client
-    app.state.injected_billing_client = billing_client
-    app.state.documents_client = documents_client
-    app.state.injected_documents_client = documents_client
-    app.state.notifications_client = notifications_client
-    app.state.injected_notifications_client = notifications_client
-
     return app

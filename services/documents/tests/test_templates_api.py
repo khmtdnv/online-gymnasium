@@ -24,7 +24,6 @@ def test_private_template_routes_reject_public_and_foreign_reads():
     repository = FakeDocumentRepository()
     repository.jobs[job.id] = job
     app = create_test_app(repository)
-    app.state.settings.gateway_service_token = "docs-test-only"
     with TestClient(app) as client:
         assert client.get("/health/live").status_code == 200
         assert client.get(f"/documents/{job.id}/content").status_code == 401

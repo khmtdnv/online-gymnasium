@@ -6,15 +6,10 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel
-from sqlalchemy.exc import SQLAlchemyError
 
-from journal_service.api.dependencies import (
-    get_current_period_for_student_handler,
-    get_list_current_periods_for_class_handler,
-    get_list_periods_for_student_handler,
-)
 from journal_service.api.security import RequireServicePermission
 from journal_service.application.class_periods import (
     MAX_CLASS_ID,
@@ -29,6 +24,7 @@ from journal_service.application.class_periods import (
 )
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal",
     include_in_schema=False,
 )
@@ -69,10 +65,7 @@ class ClassPeriodResponse(BaseModel):
 )
 async def get_current_period_for_student(
     student_id: UUID,
-    handler: Annotated[
-        GetCurrentPeriodForStudentHandler,
-        Depends(get_current_period_for_student_handler),
-    ],
+    handler: FromDishka[GetCurrentPeriodForStudentHandler],
 ) -> ClassPeriodResponse:
     """Получает текущий период ученика; отсутствие периода даёт 404.
 
@@ -83,12 +76,9 @@ async def get_current_period_for_student(
     Returns:
         Открытый период ученика, не данные его учётной записи.
     """
-    try:
-        result = await handler.handle(
-            GetCurrentPeriodForStudentQuery(student_id=student_id)
-        )
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(status_code=503, detail="Journal unavailable") from exc
+    result = await handler.handle(
+        GetCurrentPeriodForStudentQuery(student_id=student_id)
+    )
     return ClassPeriodResponse.from_result(result)
 
 
@@ -99,9 +89,7 @@ async def get_current_period_for_student(
 )
 async def list_periods_for_student(
     student_id: UUID,
-    handler: Annotated[
-        ListPeriodsForStudentHandler, Depends(get_list_periods_for_student_handler)
-    ],
+    handler: FromDishka[ListPeriodsForStudentHandler],
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0, le=MAX_PERIOD_OFFSET)] = 0,
 ) -> list[ClassPeriodResponse]:
@@ -129,10 +117,7 @@ async def list_periods_for_student(
 )
 async def list_current_periods_for_class(
     class_id: Annotated[int, Path(ge=1, le=MAX_CLASS_ID)],
-    handler: Annotated[
-        ListCurrentPeriodsForClassHandler,
-        Depends(get_list_current_periods_for_class_handler),
-    ],
+    handler: FromDishka[ListCurrentPeriodsForClassHandler],
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0, le=MAX_PERIOD_OFFSET)] = 0,
 ) -> list[ClassPeriodResponse]:

@@ -4,7 +4,8 @@ from contextlib import contextmanager
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Path, Query, Request, Response
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, Header, Path, Query, Response
 from sqlalchemy.exc import SQLAlchemyError
 
 from homework_service.api.dependencies import require_gateway
@@ -14,8 +15,11 @@ from homework_service.application.homework_answers import (
     HomeworkAnswerResult,
     HomeworkAnswerReviewInput,
     HomeworkAnswersQuery,
+    ReadHomeworkAnswersHandler,
     ReviewHomeworkAnswerCommand,
+    ReviewHomeworkAnswerHandler,
     SubmitHomeworkAnswerCommand,
+    SubmitHomeworkAnswerHandler,
     TeacherReviewPage,
 )
 from homework_service.application.ports.errors import (
@@ -33,6 +37,7 @@ def private_answer_response(response: Response) -> None:
 
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/homework",
     include_in_schema=False,
     dependencies=[Depends(require_gateway), Depends(private_answer_response)],
@@ -69,17 +74,9 @@ def answer_errors():
         raise unavailable() from exc
 
 
-def answer_handler(request: Request, name: str):
-    """Отказывает503 при неполной настройке, а не при первом случайном обращении."""
-    handler = getattr(request.app.state, name, None)
-    if handler is None:
-        raise unavailable()
-    return handler
-
-
 @router.get("/review-queue", response_model=TeacherReviewPage)
 async def review_queue(
-    request: Request,
+    handler: FromDishka[ReadHomeworkAnswersHandler],
     user_id: UserID,
     role: UserRole,
     cursor: Annotated[int, Query(ge=0, le=2147483647)] = 0,
@@ -87,16 +84,14 @@ async def review_queue(
     if role != "teacher":
         raise HomeworkHTTPError(403, "access_denied", "Access denied")
     with answer_errors():
-        return await answer_handler(
-            request, "read_homework_answers_handler"
-        ).review_queue(user_id, cursor)
+        return await handler.review_queue(user_id, cursor)
 
 
 @router.post(
     "/{homework_id}/answers", response_model=HomeworkAnswerResult, status_code=201
 )
 async def submit_answer(
-    request: Request,
+    handler: FromDishka[SubmitHomeworkAnswerHandler],
     response: Response,
     homework_id: ID,
     body: HomeworkAnswerInput,
@@ -113,7 +108,7 @@ async def submit_answer(
     if role != "student":
         raise HomeworkHTTPError(403, "access_denied", "Access denied")
     with answer_errors():
-        result = await answer_handler(request, "submit_homework_answer_handler").handle(
+        result = await handler.handle(
             SubmitHomeworkAnswerCommand(
                 student_id=user_id,
                 homework_id=homework_id,
@@ -127,7 +122,7 @@ async def submit_answer(
 
 @router.get("/{homework_id}/answers", response_model=list[HomeworkAnswerResult])
 async def list_answers(
-    request: Request,
+    handler: FromDishka[ReadHomeworkAnswersHandler],
     homework_id: ID,
     user_id: UserID,
     role: UserRole,
@@ -137,7 +132,7 @@ async def list_answers(
 ) -> list[HomeworkAnswerResult]:
     """Читает свою историю либо ограниченную страницу разрешённых работ учителя."""
     with answer_errors():
-        return await answer_handler(request, "read_homework_answers_handler").handle(
+        return await handler.handle(
             HomeworkAnswersQuery(
                 user_id=user_id,
                 role=role,
@@ -151,11 +146,15 @@ async def list_answers(
 
 @router.get("/{homework_id}/answers/{answer_id}", response_model=HomeworkAnswerResult)
 async def get_answer(
-    request: Request, homework_id: ID, answer_id: ID, user_id: UserID, role: UserRole
+    handler: FromDishka[ReadHomeworkAnswersHandler],
+    homework_id: ID,
+    answer_id: ID,
+    user_id: UserID,
+    role: UserRole,
 ) -> HomeworkAnswerResult:
     """Не позволяет прочитать чужую попытку по прямому ID."""
     with answer_errors():
-        results = await answer_handler(request, "read_homework_answers_handler").handle(
+        results = await handler.handle(
             HomeworkAnswersQuery(
                 user_id=user_id, role=role, homework_id=homework_id, answer_id=answer_id
             )
@@ -167,7 +166,7 @@ async def get_answer(
     "/{homework_id}/answers/{answer_id}/review", response_model=HomeworkAnswerResult
 )
 async def review_answer(
-    request: Request,
+    handler: FromDishka[ReviewHomeworkAnswerHandler],
     homework_id: ID,
     answer_id: ID,
     body: HomeworkAnswerReviewInput,
@@ -178,7 +177,7 @@ async def review_answer(
     if role != "teacher":
         raise HomeworkHTTPError(403, "access_denied", "Access denied")
     with answer_errors():
-        return await answer_handler(request, "review_homework_answer_handler").handle(
+        return await handler.handle(
             ReviewHomeworkAnswerCommand(
                 teacher_id=user_id,
                 homework_id=homework_id,

@@ -16,6 +16,7 @@ dependencies = [
     "uvicorn[standard] (>=0.52.4,<0.53.0)",
     "weasyprint (>=67.0,<68.0)",
     "aiokafka (>=0.14,<0.15)",
+    "dishka (>=1.10.1,<2)",
 ]
 
 [tool.poetry]

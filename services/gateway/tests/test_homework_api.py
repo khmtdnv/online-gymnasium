@@ -30,7 +30,7 @@ SAVED = {
 }
 
 
-def make_app(*, role=Role.TEACHER, active=True, inject=True):
+def make_app(*, role=Role.TEACHER, active=True, inject=True, file_client=None):
     from gateway_service.application.homework import HomeworkResult
 
     settings = GatewaySettings(
@@ -69,6 +69,7 @@ def make_app(*, role=Role.TEACHER, active=True, inject=True):
         Mock(),
         token_service,
         homework_client=client if inject else None,
+        homework_file_client=file_client,
     )
     return app, token, client
 

@@ -261,6 +261,18 @@ files = [
 ]
 
 [[package]]
+name = "dishka"
+version = "1.10.1"
+description = "Cute DI framework with scopes and agreeable API"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "dishka-1.10.1-py3-none-any.whl", hash = "sha256:84f40c1115eb391ce3fb558fd7946c5bcaf6361c35b77b7a185b7697a5720ec7"},
+    {file = "dishka-1.10.1.tar.gz", hash = "sha256:51fb624b9acc948b90f57128460061d1f3a1780121fe1c7d14c565e8bbff2083"},
+]
+
+[[package]]
 name = "fastapi"
 version = "0.143.0"
 description = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
@@ -1576,4 +1588,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "ae2bc8b7a2dfc29c63ff72c46110b930f0a891d6c591c0d28ef7344d0bfe1d1a"
+content-hash = "d1ac1d042926c62ad43ac33713c58131929fef1284f6f24589d8da5845356ad6"

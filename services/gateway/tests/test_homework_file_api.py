@@ -19,7 +19,6 @@ PATH = "/api/v1/homework/1/files/8"
 
 
 def setup(*, role=Role.TEACHER, error=None):
-    application, token, _ = make_app(role=role)
     streams = []
 
     async def upload(**kwargs):
@@ -33,8 +32,7 @@ def setup(*, role=Role.TEACHER, error=None):
         return HomeworkFileResult(**SAVED)
 
     client = SimpleNamespace(upload_file=AsyncMock(side_effect=upload))
-    application.state.homework_file_client = client
-    application.state.injected_homework_file_client = client
+    application, token, _ = make_app(role=role, file_client=client)
     return application, token, client, streams
 
 

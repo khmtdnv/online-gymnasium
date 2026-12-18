@@ -1,5 +1,7 @@
 """Сохранение и чтение классов через сессию SQLAlchemy."""
 
+from dataclasses import replace
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,15 +36,7 @@ class SqlAlchemyClassRepository:
         """
         statement = select(ClassRow).where(ClassRow.id == class_id)
         result = await self._session.execute(statement)
-        row = result.scalar_one_or_none()
-        if row is None:
-            return None
-        return Class(
-            id=row.id,
-            name=row.name,
-            study_year=row.study_year,
-            created_at=row.created_at,
-        )
+        return result.scalar_one_or_none()
 
     async def get_classes_by_ids(self, class_ids: list[int]) -> list[Class]:
         """Читает существующие классы одним пакетом без запроса на каждый ID."""
@@ -51,15 +45,7 @@ class SqlAlchemyClassRepository:
         rows = await self._session.scalars(
             select(ClassRow).where(ClassRow.id.in_(class_ids)).order_by(ClassRow.id)
         )
-        return [
-            Class(
-                id=row.id,
-                name=row.name,
-                study_year=row.study_year,
-                created_at=row.created_at,
-            )
-            for row in rows
-        ]
+        return list(rows)
 
     async def create_class(self, school_class: Class) -> Class:
         """Записывает класс и возвращает серверные поля без commit.
@@ -73,9 +59,8 @@ class SqlAlchemyClassRepository:
         Raises:
             SQLAlchemyError: Не удалось записать или перечитать строку.
         """
-        row = ClassRow(name=school_class.name, study_year=school_class.study_year)
-
-        self._session.add(row)
+        saved = replace(school_class, id=None, created_at=None)
+        self._session.add(saved)
 
         try:
             await self._session.flush()
@@ -93,14 +78,8 @@ class SqlAlchemyClassRepository:
 
             raise DuplicateClassError from exc
 
-        await self._session.refresh(row)
-
-        return Class(
-            id=row.id,
-            name=row.name,
-            study_year=row.study_year,
-            created_at=row.created_at,
-        )
+        await self._session.refresh(saved)
+        return saved
 
     async def list_classes(
         self, study_year: int | None, limit: int, offset: int
@@ -128,16 +107,4 @@ class SqlAlchemyClassRepository:
         result = await self._session.execute(statement)
         rows = result.scalars().all()
 
-        school_classes = []
-
-        for school_class in rows:
-            school_classes.append(
-                Class(
-                    id=school_class.id,
-                    name=school_class.name,
-                    study_year=school_class.study_year,
-                    created_at=school_class.created_at,
-                )
-            )
-
-        return school_classes
+        return list(rows)

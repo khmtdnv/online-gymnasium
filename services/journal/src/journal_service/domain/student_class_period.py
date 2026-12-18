@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 
-@dataclass()
+@dataclass
 class StudentClassPeriod:
     """Период принадлежности ученика классу; серверные поля появляются в БД."""
 

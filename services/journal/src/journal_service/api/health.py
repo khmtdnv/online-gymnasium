@@ -2,10 +2,12 @@
 
 import asyncio
 
-from fastapi import APIRouter, HTTPException, Request
-from sqlalchemy.exc import SQLAlchemyError
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter
 
-router = APIRouter(tags=["health"])
+from journal_service.ioc import ReadinessCheck
+
+router = APIRouter(route_class=DishkaRoute, tags=["health"])
 
 
 @router.get("/health/live")
@@ -19,11 +21,11 @@ async def health_live() -> dict[str, str]:
 
 
 @router.get("/health/ready")
-async def health_ready(request: Request) -> dict[str, str]:
+async def health_ready(check: FromDishka[ReadinessCheck]) -> dict[str, str]:
     """Проверяет готовность базы через переданную асинхронную функцию.
 
     Args:
-        request: Запрос с readiness_check в состоянии приложения.
+        check: Асинхронная проверка готовности.
 
     Returns:
         Статус ok после успешной проверки зависимости.
@@ -32,12 +34,6 @@ async def health_ready(request: Request) -> dict[str, str]:
         HTTPException: Проверка не настроена, база недоступна или истекли
             три секунды ожидания; HTTP-статус 503.
     """
-    check = request.app.state.readiness_check
-    if check is None:
-        raise HTTPException(status_code=503, detail="Readiness check is not configured")
-    try:
-        async with asyncio.timeout(3):
-            await check()
-    except (OSError, SQLAlchemyError, TimeoutError) as exc:
-        raise HTTPException(status_code=503, detail="Database is unavailable") from exc
+    async with asyncio.timeout(3):
+        await check()
     return {"status": "ok"}

@@ -1,16 +1,11 @@
 from datetime import datetime
-from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaSyncRoute, FromDishka
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import Response
 from pydantic import BaseModel, ValidationError
 
-from document_service.api.dependencies import (
-    get_create_certificate_handler,
-    get_document_storage,
-    get_uow_factory,
-)
 from document_service.api.security import require_gateway
 from document_service.application.create_certificate import (
     CreateCertificateCommand,
@@ -22,7 +17,10 @@ from document_service.domain.certificate import InvalidCertificateData
 from document_service.domain.document import DocumentJob, DocumentStatus
 
 router = APIRouter(
-    prefix="/documents", tags=["documents"], dependencies=[Depends(require_gateway)]
+    route_class=DishkaSyncRoute,
+    prefix="/documents",
+    tags=["documents"],
+    dependencies=[Depends(require_gateway)],
 )
 
 
@@ -85,10 +83,7 @@ def _get_document_or_404(
 )
 def create_certificate(
     request_model: CreateCertificateRequest,
-    handler: Annotated[
-        CreateCertificateHandler,
-        Depends(get_create_certificate_handler),
-    ],
+    handler: FromDishka[CreateCertificateHandler],
 ) -> CreatedDocumentResponse:
     """Принимает запрос на справку и создаёт задание без ожидания PDF.
 
@@ -135,7 +130,7 @@ def create_certificate(
 )
 def get_document(
     job_id: UUID,
-    uow_factory: Annotated[DocumentUnitOfWorkFactory, Depends(get_uow_factory)],
+    uow_factory: FromDishka[DocumentUnitOfWorkFactory],
 ) -> DocumentStatusResponse:
     """Возвращает статус задания и ссылку на готовый PDF.
 
@@ -166,8 +161,8 @@ def get_document(
 @router.get("/{job_id}/content")
 def get_document_content(
     job_id: UUID,
-    uow_factory: Annotated[DocumentUnitOfWorkFactory, Depends(get_uow_factory)],
-    storage: Annotated[DocumentStorage, Depends(get_document_storage)],
+    uow_factory: FromDishka[DocumentUnitOfWorkFactory],
+    storage: FromDishka[DocumentStorage],
 ) -> Response:
     """Возвращает байты готового PDF из хранилища.
 

@@ -14,17 +14,17 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from gateway_service.config import GatewaySettings
 from gateway_service.infrastructure.auth_session_repository import AuthSessionRepository
 from gateway_service.infrastructure.models.user import UserRow  # noqa: F401
 
 
 @pytest.mark.skipif(
-    not os.getenv("GATEWAY_SESSION_LIVE_TEST"), reason="Needs local PostgreSQL"
+    not os.getenv("GATEWAY_TEST_DATABASE_URL"), reason="Needs disposable PostgreSQL"
 )
 def test_migration_and_session_lifecycle_in_postgres() -> None:
     async def scenario() -> None:
-        url = make_url(GatewaySettings().database_url).set(host="127.0.0.1", port=5434)
+        url = make_url(os.environ["GATEWAY_TEST_DATABASE_URL"])
+        assert (url.database or "").startswith("gateway_test_")
         engine = create_async_engine(url)
         try:
             async with engine.connect() as connection:

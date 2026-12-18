@@ -1,5 +1,6 @@
 """Чтение периодов учеников через сессию SQLAlchemy."""
 
+from dataclasses import replace
 from datetime import date
 from uuid import UUID
 
@@ -33,18 +34,14 @@ class SqlAlchemyStudentClassPeriodRepository:
                 закрытия старого периода, иначе время вступления назначает БД.
 
         Returns:
-            Новый доменный объект с серверными ID и joined_at, left_at=None.
+            Новый период с серверными ID и joined_at, left_at=None.
 
         Raises:
             CurrentPeriodAlreadyExistsError: Нарушен индекс одного открытого периода.
             SQLAlchemyError: Другой сбой записи или чтения серверных полей.
         """
-        row = StudentClassPeriodRow(
-            student_id=period.student_id, class_id=period.class_id
-        )
-        if period.joined_at is not None:
-            row.joined_at = period.joined_at
-        self._session.add(row)
+        saved = replace(period, id=None, left_at=None)
+        self._session.add(saved)
         try:
             await self._session.flush()
         except IntegrityError as exc:
@@ -56,14 +53,8 @@ class SqlAlchemyStudentClassPeriodRepository:
             ):
                 raise CurrentPeriodAlreadyExistsError from exc
             raise
-        await self._session.refresh(row)
-        return StudentClassPeriod(
-            student_id=row.student_id,
-            class_id=row.class_id,
-            id=row.id,
-            joined_at=row.joined_at,
-            left_at=row.left_at,
-        )
+        await self._session.refresh(saved)
+        return saved
 
     async def get_period_for_update(
         self, student_id: UUID, period_id: int
@@ -93,18 +84,7 @@ class SqlAlchemyStudentClassPeriodRepository:
             .execution_options(populate_existing=True)
         )
 
-        row = (await self._session.execute(statement)).scalar_one_or_none()
-
-        if row is None:
-            return None
-
-        return StudentClassPeriod(
-            student_id=row.student_id,
-            class_id=row.class_id,
-            id=row.id,
-            joined_at=row.joined_at,
-            left_at=row.left_at,
-        )
+        return (await self._session.execute(statement)).scalar_one_or_none()
 
     async def close_period(self, period_id: int) -> StudentClassPeriod | None:
         """Закрывает ещё открытый период текущим временем PostgreSQL.
@@ -129,16 +109,7 @@ class SqlAlchemyStudentClassPeriodRepository:
             .returning(StudentClassPeriodRow)
             .execution_options(populate_existing=True)
         )
-        row = (await self._session.execute(statement)).scalar_one_or_none()
-        if row is None:
-            return None
-        return StudentClassPeriod(
-            student_id=row.student_id,
-            class_id=row.class_id,
-            id=row.id,
-            joined_at=row.joined_at,
-            left_at=row.left_at,
-        )
+        return (await self._session.execute(statement)).scalar_one_or_none()
 
     async def get_current_period_for_student(
         self, student_id: UUID
@@ -161,18 +132,7 @@ class SqlAlchemyStudentClassPeriodRepository:
 
         result = await self._session.execute(stmt)
 
-        row = result.scalar_one_or_none()
-
-        if row is None:
-            return None
-
-        return StudentClassPeriod(
-            student_id=row.student_id,
-            class_id=row.class_id,
-            id=row.id,
-            joined_at=row.joined_at,
-            left_at=row.left_at,
-        )
+        return result.scalar_one_or_none()
 
     async def list_periods_for_student(
         self, student_id: UUID, limit: int, offset: int
@@ -204,20 +164,7 @@ class SqlAlchemyStudentClassPeriodRepository:
 
         rows = await self._session.scalars(stmt)
 
-        periods = []
-
-        for period in rows:
-            periods.append(
-                StudentClassPeriod(
-                    student_id=period.student_id,
-                    class_id=period.class_id,
-                    id=period.id,
-                    joined_at=period.joined_at,
-                    left_at=period.left_at,
-                )
-            )
-
-        return periods
+        return list(rows)
 
     async def list_current_periods_for_class(
         self, class_id: int, limit: int, offset: int
@@ -249,20 +196,7 @@ class SqlAlchemyStudentClassPeriodRepository:
 
         rows = await self._session.scalars(stmt)
 
-        current_periods = []
-
-        for period in rows:
-            current_periods.append(
-                StudentClassPeriod(
-                    student_id=period.student_id,
-                    class_id=period.class_id,
-                    id=period.id,
-                    joined_at=period.joined_at,
-                    left_at=period.left_at,
-                )
-            )
-
-        return current_periods
+        return list(rows)
 
     async def list_members_on_date(
         self, class_id: int, day: date
@@ -298,17 +232,4 @@ class SqlAlchemyStudentClassPeriodRepository:
 
         rows = await self._session.scalars(stmt)
 
-        members = []
-
-        for period in rows:
-            members.append(
-                StudentClassPeriod(
-                    student_id=period.student_id,
-                    class_id=period.class_id,
-                    id=period.id,
-                    joined_at=period.joined_at,
-                    left_at=period.left_at,
-                )
-            )
-
-        return members
+        return list(rows)

@@ -40,10 +40,12 @@ def test_query_rejects_invalid_range(last):
 def request(
     *, token="gateway-only", configured="gateway-only", params=None, failure=None
 ):
+    from conftest import install_di
+
     from schedule_service.api.teacher_lessons import router
 
     app = FastAPI()
-    app.state.settings = SimpleNamespace(
+    settings = SimpleNamespace(
         gateway_service_token=configured, homework_service_token="homework-only"
     )
     repository = SimpleNamespace(
@@ -54,7 +56,8 @@ def request(
     async def uow():
         yield SimpleNamespace(lessons=repository)
 
-    app.state.uow_factory = uow
+    factory = uow
+    install_di(app, factory, settings)
     app.include_router(router)
 
     async def run():

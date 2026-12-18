@@ -4,18 +4,22 @@ import secrets
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends, Header, HTTPException, Request
+from dishka.integrations.fastapi import FromDishka, inject_sync
+from fastapi import Depends, Header, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from document_service.config import DocumentSettings
 
 bearer = HTTPBearer(auto_error=False)
 
 
+@inject_sync
 def require_gateway(
-    request: Request,
+    settings: FromDishka[DocumentSettings],
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> None:
     """Проверяет отдельный служебный секрет; пустая настройка запрещает доступ."""
-    token = request.app.state.settings.gateway_service_token
+    token = settings.gateway_service_token
     if (
         not token
         or credentials is None

@@ -3,14 +3,11 @@
 from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from journal_service.api.class_periods import ClassPeriodResponse
-from journal_service.api.dependencies import (
-    get_end_student_class_period_handler,
-    get_transfer_student_to_class_handler,
-)
 from journal_service.api.security import get_backoffice_actor_id
 from journal_service.application.class_periods import MAX_CLASS_ID
 from journal_service.application.end_student_class_period import (
@@ -22,7 +19,7 @@ from journal_service.application.transfer_student_to_class import (
     TransferStudentToClassHandler,
 )
 
-router = APIRouter(prefix="/internal", include_in_schema=False)
+router = APIRouter(route_class=DishkaRoute, prefix="/internal", include_in_schema=False)
 
 
 class TransferStudentRequest(BaseModel):
@@ -43,9 +40,7 @@ async def transfer_student_to_class(
     request_model: TransferStudentRequest,
     request: Request,
     actor_id: Annotated[str, Depends(get_backoffice_actor_id)],
-    handler: Annotated[
-        TransferStudentToClassHandler, Depends(get_transfer_student_to_class_handler)
-    ],
+    handler: FromDishka[TransferStudentToClassHandler],
 ) -> ClassPeriodResponse:
     """Переводит из ожидаемого периода; устаревшее состояние даёт409.
 
@@ -81,9 +76,7 @@ async def end_student_class_period(
     request: Request,
     expected_period_id: Annotated[int, Query(ge=1, le=MAX_CLASS_ID)],
     actor_id: Annotated[str, Depends(get_backoffice_actor_id)],
-    handler: Annotated[
-        EndStudentClassPeriodHandler, Depends(get_end_student_class_period_handler)
-    ],
+    handler: FromDishka[EndStudentClassPeriodHandler],
 ) -> Response:
     """Завершает ожидаемый период без зависимости от доступности Gateway.
 

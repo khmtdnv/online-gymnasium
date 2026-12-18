@@ -6,9 +6,9 @@ from fastapi import Depends, HTTPException, Request
 
 from gateway_service.api.security import get_authenticated_user
 from gateway_service.application.auth import GetCurrentUserResult
+from gateway_service.application.ports.journal import JournalUnavailableError
 from gateway_service.domain.user import Role
 from gateway_service.infrastructure.billing_client import BillingRequestError
-from gateway_service.infrastructure.journal_client import JournalUnavailableError
 
 
 async def check_student_tuition(app, user: GetCurrentUserResult) -> None:

@@ -3,7 +3,8 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import Field, ValidationError
 
 from gateway_service.api.dependencies import require_backoffice_service_token
@@ -19,6 +20,7 @@ from gateway_service.application.user_profiles import (
 from gateway_service.domain.user import Role
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/backoffice/users",
     include_in_schema=False,
     dependencies=[Depends(require_backoffice_service_token)],
@@ -32,14 +34,9 @@ class UpdateUserNameRequest(UserNames):
     last_name: NamePart = Field(min_length=1)
 
 
-def get_profiles_handler(request: Request) -> UserProfilesHandler:
-    """Собирает обработчик с фабрикой транзакций приложения."""
-    return UserProfilesHandler(request.app.state.uow_factory)
-
-
 @router.get("/search", response_model=list[UserProfile])
 async def search_users(
-    handler: Annotated[UserProfilesHandler, Depends(get_profiles_handler)],
+    handler: FromDishka[UserProfilesHandler],
     q: Annotated[str, Query(min_length=2, max_length=200)],
     role: Role | None = None,
     active_only: bool = False,
@@ -56,7 +53,7 @@ async def search_users(
 @router.get("/{user_id}", response_model=UserProfile)
 async def get_profile(
     user_id: UUID,
-    handler: Annotated[UserProfilesHandler, Depends(get_profiles_handler)],
+    handler: FromDishka[UserProfilesHandler],
 ) -> UserProfile:
     """Читает безопасные данные пользователя; отсутствующий ID даёт 404."""
     try:
@@ -69,7 +66,7 @@ async def get_profile(
 async def update_name(
     user_id: UUID,
     body: UpdateUserNameRequest,
-    handler: Annotated[UserProfilesHandler, Depends(get_profiles_handler)],
+    handler: FromDishka[UserProfilesHandler],
 ) -> UserProfile:
     """Обновляет только ФИО; роль, пароль и email этой ручкой изменить нельзя."""
     try:

@@ -9,9 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from gateway_service.app import create_app
+from gateway_service.application.ports.schedule import SchoolPeriods
 from gateway_service.config import GatewaySettings
 from gateway_service.domain.user import Role, User
-from gateway_service.infrastructure.schedule_client import SchoolPeriods
 from gateway_service.infrastructure.token_service import PyJwtTokenService
 
 SCHOOL_PERIODS_RESPONSE = {
@@ -40,7 +40,7 @@ LESSON = {
 }
 
 
-def make_admin_app(role=Role.ADMIN):
+def make_admin_app(role=Role.ADMIN, *, with_journal=True):
     settings = GatewaySettings(
         database_url="test",
         jwt_secret="x" * 32,
@@ -80,9 +80,6 @@ def make_admin_app(role=Role.ADMIN):
         )
 
     tokens = PyJwtTokenService(settings)
-    app = create_app(
-        settings, AsyncMock(), factory, Mock(), tokens, homework_client=AsyncMock()
-    )
     schedule = AsyncMock()
     schedule.admin_list_lessons.return_value = [dict(LESSON)]
     schedule.admin_create_lesson.return_value = (201, dict(LESSON))
@@ -92,7 +89,6 @@ def make_admin_app(role=Role.ADMIN):
     schedule.get_school_periods.return_value = SchoolPeriods.model_validate(
         SCHOOL_PERIODS_RESPONSE
     )
-    app.state.schedule_client = schedule
 
     journal = AsyncMock()
     journal.list_classes.return_value = [
@@ -100,7 +96,16 @@ def make_admin_app(role=Role.ADMIN):
             id=7, name="7А", study_year=2026, created_at="2026-09-01T00:00:00Z"
         )
     ]
-    app.state.journal_client = journal
+    app = create_app(
+        settings,
+        AsyncMock(),
+        factory,
+        Mock(),
+        tokens,
+        homework_client=AsyncMock(),
+        schedule_client=schedule,
+        journal_client=journal if with_journal else None,
+    )
     return app, tokens.issue_access(user), schedule, journal
 
 
@@ -278,8 +283,7 @@ def test_directory_with_corrupt_schedule_periods_is_503():
 
 
 def test_directory_without_journal_is_503():
-    app, token, _, _ = make_admin_app()
-    app.state.journal_client = None
+    app, token, _, _ = make_admin_app(with_journal=False)
     with TestClient(app) as client:
         response = client.get("/api/v1/schedule/directory", headers=auth(token))
     assert response.status_code == 503

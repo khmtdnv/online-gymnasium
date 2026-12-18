@@ -1,38 +1,37 @@
-"""Проверки сборки обработчиков без преждевременного открытия транзакций."""
+"""Сборка приложения не требует ASGI, а запрос ещё не открывает транзакцию."""
 
+import asyncio
 from unittest.mock import Mock
 
 import pytest
-from fastapi import FastAPI
-from starlette.requests import Request
 
-from journal_service.api.dependencies import (
-    get_create_class_handler,
-    get_list_classes_handler,
-)
 from journal_service.application.classes import CreateClassHandler, ListClassesHandler
+from journal_service.config import JournalSettings
+from journal_service.ioc import build_container
 
 
-@pytest.mark.parametrize(
-    ("dependency", "handler_type"),
-    [
-        (get_create_class_handler, CreateClassHandler),
-        (get_list_classes_handler, ListClassesHandler),
-    ],
-)
-def test_dependency_returns_handler_without_opening_unit_of_work(
-    dependency, handler_type
-) -> None:
-    """Возвращает новый обработчик и сохраняет фабрику для будущего сценария."""
-    app = FastAPI()
+@pytest.mark.parametrize("handler_type", [CreateClassHandler, ListClassesHandler])
+def test_scope_without_http_or_early_transaction(handler_type) -> None:
     factory = Mock()
-    app.state.uow_factory = factory
-    request = Request({"type": "http", "app": app})
+    container = build_container(
+        JournalSettings(
+            database_url="unused", backoffice_service_token="test", _env_file=None
+        ),
+        factory,
+    )
 
-    first = dependency(request)
-    second = dependency(request)
+    async def run():
+        try:
+            async with container() as scope:
+                first = await scope.get(handler_type)
+                assert first is await scope.get(handler_type)
+            async with container() as scope:
+                second = await scope.get(handler_type)
+            assert isinstance(first, handler_type)
+            assert first is not second
+            assert first._uow_factory is factory
+            factory.assert_not_called()
+        finally:
+            await container.close()
 
-    assert isinstance(first, handler_type)
-    assert first is not second
-    assert first._uow_factory is factory
-    factory.assert_not_called()
+    asyncio.run(run())

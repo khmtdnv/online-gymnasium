@@ -7,7 +7,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from homework_service.app import create_app
+from homework_service.application.homework import CreateHomeworkHandler
+from homework_service.application.homework_files import UploadHomeworkFileHandler
+from homework_service.application.teacher_lessons import GetTeacherLessonHandler
 from homework_service.config import HomeworkSettings
+from homework_service.ioc import DependencyUnavailable, Resources
+
+
+async def resolve(app, handler):
+    async with app.state.dishka_container() as scope:
+        return await scope.get(handler)
 
 
 @pytest.mark.parametrize("fail_second", [False, True])
@@ -42,13 +51,19 @@ def test_owner_clients_are_closed_after_lifespan(monkeypatch, fail_second):
     else:
         with TestClient(app) as client:
             assert client.get("/health/live").status_code == 200
-            assert app.state.create_homework_handler is not None
-            assert app.state.get_teacher_lesson_handler is not None
+            assert isinstance(
+                client.portal.call(resolve, app, CreateHomeworkHandler),
+                CreateHomeworkHandler,
+            )
+            assert isinstance(
+                client.portal.call(resolve, app, GetTeacherLessonHandler),
+                GetTeacherLessonHandler,
+            )
             assert all(not item.is_closed for item in clients)
     assert clients and all(item.is_closed for item in clients)
     engine.dispose.assert_awaited_once()
-    assert app.state.create_homework_handler is None
-    assert app.state.get_teacher_lesson_handler is None
+    assert not hasattr(app.state, "create_homework_handler")
+    assert not hasattr(app.state, "get_teacher_lesson_handler")
 
 
 @pytest.mark.parametrize("owner_start_fails", [False, True])
@@ -57,7 +72,7 @@ def test_storage_pool_closed_even_when_later_owner_startup_fails(
 ):
     from unittest.mock import Mock
 
-    import homework_service.app as app_module
+    import homework_service.ioc as app_module
 
     storage = Mock()
     monkeypatch.setattr(app_module, "create_file_storage", Mock(return_value=storage))
@@ -83,9 +98,9 @@ def test_storage_pool_closed_even_when_later_owner_startup_fails(
     else:
         with TestClient(app) as client:
             assert client.get("/health/live").status_code == 200
-            assert app.state.file_storage is storage
+            assert (client.portal.call(resolve, app, Resources)).storage is storage
     storage.close.assert_called_once_with()
-    assert app.state.file_storage is None
+    assert not hasattr(app.state, "file_storage")
 
 
 def test_upload_handler_is_prepared_only_when_storage_and_owners_are_configured(
@@ -93,7 +108,7 @@ def test_upload_handler_is_prepared_only_when_storage_and_owners_are_configured(
 ):
     from unittest.mock import Mock
 
-    import homework_service.app as module
+    import homework_service.ioc as module
     from homework_service.application.homework_files import UploadHomeworkFileHandler
 
     storage = Mock()
@@ -110,11 +125,12 @@ def test_upload_handler_is_prepared_only_when_storage_and_owners_are_configured(
         ),
         AsyncMock(),
     )
-    with TestClient(app):
+    with TestClient(app) as client:
         assert isinstance(
-            app.state.upload_homework_file_handler, UploadHomeworkFileHandler
+            client.portal.call(resolve, app, UploadHomeworkFileHandler),
+            UploadHomeworkFileHandler,
         )
-    assert app.state.upload_homework_file_handler is None
+    assert not hasattr(app.state, "upload_homework_file_handler")
 
 
 def test_missing_storage_keeps_upload_handler_disabled_but_json_handler_ready():
@@ -131,6 +147,10 @@ def test_missing_storage_keeps_upload_handler_disabled_but_json_handler_ready():
         AsyncMock(),
     )
     with TestClient(app) as client:
-        assert app.state.upload_homework_file_handler is None
-        assert app.state.create_homework_handler is not None
+        with pytest.raises(DependencyUnavailable):
+            client.portal.call(resolve, app, UploadHomeworkFileHandler)
+        assert isinstance(
+            client.portal.call(resolve, app, CreateHomeworkHandler),
+            CreateHomeworkHandler,
+        )
         assert client.get("/health/live").status_code == 200

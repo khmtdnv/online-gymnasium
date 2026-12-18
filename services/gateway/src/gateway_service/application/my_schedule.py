@@ -8,10 +8,10 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from gateway_service.application.ports.journal import EnrollmentReader
+from gateway_service.application.ports.schedule import ScheduleReader, SchoolPeriod
 from gateway_service.application.ports.unit_of_work import UnitOfWork
 from gateway_service.application.teacher_lessons import LessonInfo, TeacherLessonResult
-from gateway_service.infrastructure.journal_client import JournalClient
-from gateway_service.infrastructure.schedule_client import ScheduleClient, SchoolPeriod
 
 SCHOOL_TIMEZONE = ZoneInfo("Asia/Yekaterinburg")
 
@@ -70,8 +70,8 @@ class GetMyScheduleHandler:
     def __init__(
         self,
         uow_factory: Callable[[], UnitOfWork],
-        journal: JournalClient,
-        schedule: ScheduleClient,
+        journal: EnrollmentReader,
+        schedule: ScheduleReader,
     ) -> None:
         self._uow_factory = uow_factory
         self._journal = journal

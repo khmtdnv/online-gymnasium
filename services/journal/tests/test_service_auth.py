@@ -2,14 +2,17 @@
 
 import asyncio
 from typing import Annotated
+from unittest.mock import Mock
 
 import httpx
 import pytest
+from dishka.integrations.fastapi import setup_dishka
 from fastapi import Depends, FastAPI
 
 from journal_service.api import dependencies
 from journal_service.api.security import RequireServicePermission
 from journal_service.config import JournalSettings
+from journal_service.ioc import build_container
 
 
 def make_app() -> tuple[FastAPI, list[str]]:
@@ -21,12 +24,13 @@ def make_app() -> tuple[FastAPI, list[str]]:
     principal_type = getattr(dependencies, "ServicePrincipal", None)
     assert principal_type is not None, "Добавь ServicePrincipal в api/dependencies.py"
 
-    app = FastAPI()
-    app.state.settings = JournalSettings(
+    settings = JournalSettings(
         database_url="postgresql+asyncpg://journal:test@localhost/journal",
         backoffice_service_token="test-journal-service-token",
         _env_file=None,
     )
+    app = FastAPI()
+    setup_dishka(build_container(settings, Mock()), app)
     calls: list[str] = []
 
     @app.get("/protected")

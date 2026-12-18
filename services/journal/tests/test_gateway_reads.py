@@ -5,25 +5,27 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Annotated
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import httpx
-from fastapi import Depends, FastAPI
+from fastapi import Depends
 
 from journal_service.api.dependencies import ServicePrincipal, get_authenticated_service
 from journal_service.api.security import RequireServicePermission
+from journal_service.app import create_app
 from journal_service.config import JournalSettings
 from journal_service.domain.school_class import Class
 
 
 def test_billing_has_separate_read_only_credential():
-    app = FastAPI()
-    app.state.settings = JournalSettings(
+    settings = JournalSettings(
         database_url="postgresql+asyncpg://test",
         backoffice_service_token="staff",
         billing_read_service_token="billing",
         _env_file=None,
     )
+
+    app = create_app(settings, Mock())
 
     @app.get(
         "/classes", dependencies=[Depends(RequireServicePermission("classes:read"))]
@@ -44,26 +46,20 @@ def test_billing_has_separate_read_only_credential():
             headers = {"Authorization": "Bearer billing"}
             assert (await client.get("/classes", headers=headers)).status_code == 200
             assert (await client.post("/classes", headers=headers)).status_code == 403
-            app.state.settings = app.state.settings.model_copy(
-                update={"billing_read_service_token": "staff"}
-            )
+            settings.billing_read_service_token = "staff"
             assert (await client.get("/classes", headers=headers)).status_code == 503
 
     asyncio.run(run())
 
 
 def test_gateway_read_token_is_distinct_and_cannot_write():
-    app = FastAPI()
-    app.state.settings = JournalSettings(
+    settings = JournalSettings(
         database_url="postgresql+asyncpg://test",
         backoffice_service_token="staff",
         homework_service_token="homework",
         gateway_read_service_token="gateway",
         _env_file=None,
     )
-    from journal_service.api.classes import router
-
-    app.include_router(router)
     repository = SimpleNamespace(
         get_classes_by_ids=AsyncMock(
             return_value=[
@@ -81,7 +77,7 @@ def test_gateway_read_token_is_distinct_and_cannot_write():
     async def uow():
         yield SimpleNamespace(classes=repository)
 
-    app.state.uow_factory = uow
+    app = create_app(settings, uow)
 
     @app.get("/read")
     def read(service: Annotated[ServicePrincipal, Depends(get_authenticated_service)]):
@@ -120,9 +116,7 @@ def test_gateway_read_token_is_distinct_and_cannot_write():
             assert batch.json()[0]["name"] == "7А"
             repository.get_classes_by_ids.assert_awaited_once_with([7])
             assert (await client.get("/read")).status_code == 401
-            app.state.settings = app.state.settings.model_copy(
-                update={"gateway_read_service_token": "staff"}
-            )
+            settings.gateway_read_service_token = "staff"
             assert (await client.get("/read", headers=headers)).status_code == 503
 
     asyncio.run(run())

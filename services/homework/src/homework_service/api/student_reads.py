@@ -3,7 +3,8 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Path, Query, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, Header, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -22,6 +23,7 @@ from homework_service.application.student_reads import (
 )
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/homework",
     include_in_schema=False,
     dependencies=[Depends(require_gateway)],
@@ -36,27 +38,11 @@ class HomeworkPagination(BaseModel):
     offset: int = Field(default=0, ge=0, le=2147483647)
 
 
-def get_list_handler(request: Request) -> ListStudentHomeworkHandler:
-    """Возвращает чтение страницы; отсутствие настроек не означает пустой список."""
-    handler = request.app.state.list_student_homework_handler
-    if handler is None:
-        raise unavailable()
-    return handler
-
-
-def get_one_handler(request: Request) -> GetStudentHomeworkHandler:
-    """Возвращает чтение задания либо 503 при неполной настройке."""
-    handler = request.app.state.get_student_homework_handler
-    if handler is None:
-        raise unavailable()
-    return handler
-
-
 @router.get("", response_model=list[StudentHomeworkResult])
 async def list_student_homework(
     student_id: Annotated[UUID, Header(alias="X-Student-ID")],
     pagination: Annotated[HomeworkPagination, Query()],
-    handler: Annotated[ListStudentHomeworkHandler, Depends(get_list_handler)],
+    handler: FromDishka[ListStudentHomeworkHandler],
 ) -> list[StudentHomeworkResult]:
     """Читает страницу текущего класса после служебной аутентификации.
 
@@ -87,7 +73,7 @@ async def list_student_homework(
 async def get_student_homework(
     homework_id: Annotated[int, Path(ge=1, le=2147483647)],
     student_id: Annotated[UUID, Header(alias="X-Student-ID")],
-    handler: Annotated[GetStudentHomeworkHandler, Depends(get_one_handler)],
+    handler: FromDishka[GetStudentHomeworkHandler],
 ) -> StudentHomeworkResult:
     """Проверяет класс даже для прямого обращения к ID задания.
 

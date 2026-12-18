@@ -24,8 +24,9 @@ def test_invalid_internal_result_is_server_error_not_input_error() -> None:
     """Ошибка результата обработчика не должна превращаться в клиентский 422."""
     from datetime import UTC, datetime
 
-    from journal_service.api.dependencies import get_create_class_handler
-    from journal_service.application.classes import ClassResult
+    from dishka import Provider, Scope
+
+    from journal_service.application.classes import ClassResult, CreateClassHandler
 
     class BrokenHandler:
         async def handle(self, command):
@@ -41,8 +42,9 @@ def test_invalid_internal_result_is_server_error_not_input_error() -> None:
         backoffice_service_token="test-token",
         _env_file=None,
     )
-    app = create_app(settings, Mock())
-    app.dependency_overrides[get_create_class_handler] = lambda: BrokenHandler()
+    overrides = Provider(scope=Scope.REQUEST)
+    overrides.provide(BrokenHandler, provides=CreateClassHandler, override=True)
+    app = create_app(settings, Mock(), overrides)
 
     async def request():
         async with httpx.AsyncClient(

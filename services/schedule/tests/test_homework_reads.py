@@ -34,10 +34,12 @@ def request(
     next_lesson=None,
     failure=None,
 ):
+    from conftest import install_di
+
     from schedule_service.api.homework_reads import router
 
     app = FastAPI()
-    app.state.settings = SimpleNamespace(homework_service_token="homework-only")
+    settings = SimpleNamespace(homework_service_token="homework-only")
     repo = SimpleNamespace(
         get=AsyncMock(return_value=lesson() if found else None, side_effect=failure),
         get_next_lesson=AsyncMock(return_value=next_lesson, side_effect=failure),
@@ -51,7 +53,8 @@ def request(
         async def __aexit__(self, *args):
             return None
 
-    app.state.uow_factory = Context
+    factory = Context
+    install_di(app, factory, settings)
     app.include_router(router)
 
     async def run():

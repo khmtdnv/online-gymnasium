@@ -42,6 +42,7 @@ def test_submit_return_resubmit_grade_and_current_permissions(monkeypatch):
     from homework_service.config import HomeworkSettings
     from homework_service.domain.homework import Homework
     from homework_service.infrastructure.unit_of_work import SqlAlchemyUnitOfWork
+    from homework_service.ioc import override_handler
 
     student = User(
         UUID(int=1),
@@ -142,9 +143,15 @@ def test_submit_return_resubmit_grade_and_current_permissions(monkeypatch):
                 database_url="unused", gateway_service_token="gw", _env_file=None
             ),
             AsyncMock(),
-            submit_homework_answer_handler=SubmitHomeworkAnswerHandler(*deps),
-            review_homework_answer_handler=ReviewHomeworkAnswerHandler(*deps),
-            read_homework_answers_handler=ReadHomeworkAnswersHandler(*deps),
+            override_handler(
+                SubmitHomeworkAnswerHandler, SubmitHomeworkAnswerHandler(*deps)
+            ),
+            override_handler(
+                ReviewHomeworkAnswerHandler, ReviewHomeworkAnswerHandler(*deps)
+            ),
+            override_handler(
+                ReadHomeworkAnswersHandler, ReadHomeworkAnswersHandler(*deps)
+            ),
         )
         settings = GatewaySettings(
             database_url="unused",

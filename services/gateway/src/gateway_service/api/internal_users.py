@@ -1,13 +1,12 @@
 """Закрытое чтение пользователей для Journal."""
 
-from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
 
 from gateway_service.api.dependencies import (
-    get_user_handler,
     require_journal_service_token,
 )
 from gateway_service.application.errors import UserNotFoundError
@@ -15,6 +14,7 @@ from gateway_service.application.user_lookup import GetUserHandler, GetUserQuery
 from gateway_service.domain.user import Role
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/users",
     dependencies=[Depends(require_journal_service_token)],
     include_in_schema=False,
@@ -34,7 +34,7 @@ class UserLookupResponse(BaseModel):
 @router.get("/{user_id}", response_model=UserLookupResponse)
 async def get_user(
     user_id: UUID,
-    handler: Annotated[GetUserHandler, Depends(get_user_handler)],
+    handler: FromDishka[GetUserHandler],
 ) -> UserLookupResponse:
     """Читает пользователя после проверки служебного доступа Journal.
 

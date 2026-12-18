@@ -101,6 +101,7 @@ def test_handler_rejects_naive_time_before_uow(scenario, field):
 @pytest.mark.parametrize("field", ["starts_at", "ends_at"])
 def test_http_rejects_naive_time_without_uow(method, path, field):
     """Возвращает 422 за время без пояса, не вызывая запись в БД."""
+    from conftest import install_di
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
@@ -108,7 +109,8 @@ def test_http_rejects_naive_time_without_uow(method, path, field):
 
     app = FastAPI()
     app.include_router(router)
-    app.state.uow_factory = factory = Mock()
+    factory = Mock()
+    install_di(app, factory)
     body = {
         "starts_at": "2026-10-12T04:00:00Z",
         "ends_at": "2026-10-12T04:45:00Z",
@@ -150,6 +152,7 @@ def test_handler_rejects_off_grid_period_before_uow(starts_at, ends_at):
 
 def test_http_rejects_off_grid_period_without_uow():
     """Создание вне сетки возвращает 422 со строкой detail, не открывая БД."""
+    from conftest import install_di
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
@@ -157,7 +160,8 @@ def test_http_rejects_off_grid_period_without_uow():
 
     app = FastAPI()
     app.include_router(router)
-    app.state.uow_factory = factory = Mock()
+    factory = Mock()
+    install_di(app, factory)
     with TestClient(app, raise_server_exceptions=False) as client:
         response = client.post(
             "/lessons",
@@ -274,6 +278,7 @@ def test_invalid_identifiers_fail_before_uow_or_cache(scenario, field, value):
     ],
 )
 def test_schedule_http_rejects_invalid_ids_without_dependencies(method, path, body):
+    from conftest import install_di
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
@@ -282,9 +287,7 @@ def test_schedule_http_rejects_invalid_ids_without_dependencies(method, path, bo
     app = FastAPI()
     app.include_router(router)
     factory = Mock()
-    app.state.uow_factory = factory
-    app.state.schedule_cache = Mock()
-    app.state.settings = Mock()
+    install_di(app, factory)
     with TestClient(app, raise_server_exceptions=False) as client:
         response = client.request(method, path, json=body)
     assert response.status_code == 422

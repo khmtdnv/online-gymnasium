@@ -3,6 +3,7 @@
 from datetime import date
 from typing import Annotated
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -19,11 +20,13 @@ from gateway_service.application.my_schedule import (
     LessonViewResult,
     MyScheduleResult,
 )
+from gateway_service.application.ports.journal import JournalUnavailableError
 from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.domain.user import Role
-from gateway_service.infrastructure.journal_client import JournalUnavailableError
 
-router = APIRouter(prefix="/api/v1/my-schedule", tags=["personal schedule"])
+router = APIRouter(
+    route_class=DishkaRoute, prefix="/api/v1/my-schedule", tags=["personal schedule"]
+)
 User = Annotated[
     GetCurrentUserResult, Depends(RequireRoles((Role.STUDENT, Role.TEACHER)))
 ]
@@ -36,23 +39,9 @@ class WeekQuery(BaseModel):
     week_start: date
 
 
-def get_handler(request: Request) -> GetMyScheduleHandler:
-    """Отсутствие настройки владельца означает503, а не пустую неделю."""
-    if (
-        request.app.state.journal_client is None
-        or request.app.state.schedule_client is None
-    ):
-        raise HTTPException(503, "Service unavailable")
-    return GetMyScheduleHandler(
-        request.app.state.uow_factory,
-        request.app.state.journal_client,
-        request.app.state.schedule_client,
-    )
-
-
 @router.get("", response_model=MyScheduleResult)
 async def my_schedule(
-    request: Request,
+    handler: FromDishka[GetMyScheduleHandler],
     response: Response,
     query: Annotated[WeekQuery, Query()],
     user: User,
@@ -63,7 +52,7 @@ async def my_schedule(
         command = GetMyScheduleQuery(
             user_id=user.id, role=user.role.value, week_start=query.week_start
         )
-        return await get_handler(request).handle(command)
+        return await handler.handle(command)
     except ValidationError as exc:
         raise HTTPException(422, "Invalid school week") from exc
     except (
@@ -87,6 +76,7 @@ async def lesson_base(request: Request, user: GetCurrentUserResult, lesson_id: i
 
 @router.get("/lessons/{lesson_id}", response_model=LessonViewResult)
 async def lesson_view(
+    handler: FromDishka[GetMyScheduleHandler],
     request: Request,
     response: Response,
     lesson_id: Annotated[int, Path(ge=1, le=2147483647)],
@@ -97,7 +87,7 @@ async def lesson_view(
     try:
         result = await lesson_base(request, user, lesson_id)
         lessons = [result.lesson] + ([result.next_lesson] if result.next_lesson else [])
-        cards = await get_handler(request).enrich_lessons(lessons)
+        cards = await handler.enrich_lessons(lessons)
         return LessonViewResult(
             **result.model_dump(exclude={"lesson", "next_lesson"}),
             lesson=cards[0],

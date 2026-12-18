@@ -4,7 +4,8 @@ import secrets
 from dataclasses import asdict
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka, inject
+from fastapi import APIRouter, Depends, HTTPException, Path
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -17,18 +18,20 @@ from schedule_service.application.homework_reads import (
     LookupHomeworkLessonsHandler,
     LookupHomeworkLessonsQuery,
 )
+from schedule_service.config import Settings
 
 bearer = HTTPBearer(auto_error=False)
 
 
-def require_homework_service(
-    request: Request,
+@inject
+async def require_homework_service(
+    settings: FromDishka[Settings],
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> None:
     """Даёт Homework только чтение; внешний actor не является credential.
 
     Args:
-        request: Запрос с настройками Schedule.
+        settings: Настройки Schedule.
         credentials: Служебный Bearer-токен, не JWT пользователя.
 
     Raises:
@@ -40,7 +43,7 @@ def require_homework_service(
             detail="Invalid service credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    expected = request.app.state.settings.homework_service_token
+    expected = settings.homework_service_token
     if not expected:
         raise HTTPException(status_code=503, detail="Homework integration unavailable")
     if not secrets.compare_digest(credentials.credentials.encode(), expected.encode()):
@@ -52,6 +55,7 @@ def require_homework_service(
 
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/lessons",
     include_in_schema=False,
     dependencies=[Depends(require_homework_service)],
@@ -61,13 +65,13 @@ LessonId = Annotated[int, Path(ge=1, le=2147483647)]
 
 @router.post("/lookup", response_model=list[LessonResponse])
 async def lookup_homework_lessons(
-    body: LookupHomeworkLessonsQuery, request: Request
+    body: LookupHomeworkLessonsQuery, handler: FromDishka[LookupHomeworkLessonsHandler]
 ) -> list[LessonResponse]:
     """Возвращает пакет существующих уроков для вычисления сроков ДЗ.
 
     Args:
         body: Уникальные ID, не более ста.
-        request: Запрос с фабрикой UoW.
+        handler: Сценарий чтения расписания.
 
     Returns:
         Уроки в порядке ID без фиктивных записей для отсутствующих.
@@ -76,9 +80,9 @@ async def lookup_homework_lessons(
         HTTPException: База недоступна (503).
     """
     try:
-        lessons = await LookupHomeworkLessonsHandler(
-            request.app.state.uow_factory
-        ).handle(LookupHomeworkLessonsQuery(lesson_ids=body.lesson_ids))
+        lessons = await handler.handle(
+            LookupHomeworkLessonsQuery(lesson_ids=body.lesson_ids)
+        )
     except (SQLAlchemyError, OSError) as exc:
         raise HTTPException(503, "Schedule unavailable") from exc
     return [
@@ -97,12 +101,14 @@ async def lookup_homework_lessons(
 
 
 @router.get("/{lesson_id}", response_model=LessonResponse)
-async def get_homework_lesson(lesson_id: LessonId, request: Request) -> LessonResponse:
+async def get_homework_lesson(
+    lesson_id: LessonId, handler: FromDishka[GetHomeworkLessonHandler]
+) -> LessonResponse:
     """Читает один урок напрямую из Schedule.
 
     Args:
         lesson_id: ID запрошенного урока.
-        request: Запрос с фабрикой UoW.
+        handler: Сценарий чтения расписания.
 
     Returns:
         Урок с UUID преподавателя и текущим статусом.
@@ -111,9 +117,7 @@ async def get_homework_lesson(lesson_id: LessonId, request: Request) -> LessonRe
         HTTPException: Урок отсутствует (404) либо БД недоступна (503).
     """
     try:
-        lesson = await GetHomeworkLessonHandler(request.app.state.uow_factory).handle(
-            GetHomeworkLessonQuery(lesson_id=lesson_id)
-        )
+        lesson = await handler.handle(GetHomeworkLessonQuery(lesson_id=lesson_id))
     except LessonNotFound as exc:
         raise HTTPException(status_code=404, detail="Lesson not found") from exc
     except (SQLAlchemyError, OSError) as exc:
@@ -123,13 +127,13 @@ async def get_homework_lesson(lesson_id: LessonId, request: Request) -> LessonRe
 
 @router.get("/{lesson_id}/next", response_model=LessonResponse | None)
 async def get_next_homework_lesson(
-    lesson_id: LessonId, request: Request
+    lesson_id: LessonId, handler: FromDishka[GetNextHomeworkLessonHandler]
 ) -> LessonResponse | None:
     """Возвращает предложение срока либо null, если кандидата нет.
 
     Args:
         lesson_id: ID урока выдачи.
-        request: Запрос с фабрикой UoW.
+        handler: Сценарий чтения расписания.
 
     Returns:
         Ближайший урок либо None при успешном пустом поиске.
@@ -138,9 +142,7 @@ async def get_next_homework_lesson(
         HTTPException: Исходный урок отсутствует (404) либо БД недоступна (503).
     """
     try:
-        lesson = await GetNextHomeworkLessonHandler(
-            request.app.state.uow_factory
-        ).handle(GetHomeworkLessonQuery(lesson_id=lesson_id))
+        lesson = await handler.handle(GetHomeworkLessonQuery(lesson_id=lesson_id))
     except LessonNotFound as exc:
         raise HTTPException(status_code=404, detail="Lesson not found") from exc
     except (SQLAlchemyError, OSError) as exc:

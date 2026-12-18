@@ -7,8 +7,10 @@ from uuid import UUID
 
 import httpx
 import pytest
+from dishka.exceptions import ExitError
 
 from journal_service.app import create_app
+from journal_service.application.ports.gateway_user_reader import GatewayUserReader
 from journal_service.config import JournalSettings
 
 STUDENT = UUID("aaaaaaaa-0000-4000-8000-000000000001")
@@ -60,7 +62,8 @@ def test_owned_client_closes_and_database_cleanup_always_runs(failure_at):
     async def scenario():
         with patch("httpx.AsyncClient", side_effect=client_factory):
             async with app.router.lifespan_context(app):
-                user = await app.state.gateway_user_reader.get_user(STUDENT)
+                reader = await app.state.dishka_container.get(GatewayUserReader)
+                user = await reader.get_user(STUDENT)
                 assert user.id == STUDENT
                 assert user.is_active is True
                 assert not created[0].is_closed
@@ -68,14 +71,14 @@ def test_owned_client_closes_and_database_cleanup_always_runs(failure_at):
                     raise RuntimeError("body failed")
 
     if failure_at:
-        with pytest.raises(RuntimeError):
+        with pytest.raises(ExitError if failure_at == "client_close" else RuntimeError):
             asyncio.run(scenario())
     else:
         asyncio.run(scenario())
     assert len(created) == 1
     assert created[0].is_closed
     cleanup.assert_awaited_once()
-    assert app.state.gateway_user_reader is None
+    assert not hasattr(app.state, "gateway_user_reader")
 
 
 def test_injected_reader_is_used_but_not_closed_by_app():
@@ -86,7 +89,7 @@ def test_injected_reader_is_used_but_not_closed_by_app():
     async def scenario():
         with patch("httpx.AsyncClient") as client:
             async with app.router.lifespan_context(app):
-                assert app.state.gateway_user_reader is reader
+                assert await app.state.dishka_container.get(GatewayUserReader) is reader
             client.assert_not_called()
 
     asyncio.run(scenario())

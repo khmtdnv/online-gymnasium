@@ -1,9 +1,12 @@
-from fastapi import APIRouter, HTTPException, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-router = APIRouter()
+router = APIRouter(
+    route_class=DishkaRoute,
+)
 
 
 @router.get("/health/live")
@@ -17,11 +20,11 @@ async def health_live() -> dict[str, str]:
 
 
 @router.get("/health/ready")
-async def health_ready(request: Request) -> dict[str, str]:
+async def health_ready(engine: FromDishka[AsyncEngine]) -> dict[str, str]:
     """Проверяет доступность PostgreSQL запросом SELECT 1.
 
     Args:
-        request: HTTP-запрос с зависимостями приложения в app.state.
+        engine: Движок подключения к базе расписания.
 
     Returns:
         Статус ok, если запрос к базе выполнен.
@@ -29,7 +32,6 @@ async def health_ready(request: Request) -> dict[str, str]:
     Raises:
         HTTPException: База недоступна; HTTP-статус 503.
     """
-    engine: AsyncEngine = request.app.state.engine
     try:
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))

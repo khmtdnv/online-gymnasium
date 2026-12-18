@@ -1,14 +1,10 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, StrictInt, ValidationError
-from sqlalchemy.exc import SQLAlchemyError
 
-from journal_service.api.dependencies import (
-    get_create_class_handler,
-    get_list_classes_handler,
-)
 from journal_service.api.security import RequireServicePermission
 from journal_service.application.classes import (
     MAX_CLASS_OFFSET,
@@ -20,7 +16,9 @@ from journal_service.application.classes import (
     LookupClassesQuery,
 )
 
-router = APIRouter(prefix="/internal/classes", include_in_schema=False)
+router = APIRouter(
+    route_class=DishkaRoute, prefix="/internal/classes", include_in_schema=False
+)
 
 
 class CreateClassRequest(BaseModel):
@@ -45,13 +43,10 @@ class ClassResponse(BaseModel):
     dependencies=[Depends(RequireServicePermission("classes:read"))],
 )
 async def lookup_classes(
-    body: LookupClassesQuery, request: Request
+    body: LookupClassesQuery, handler: FromDishka[LookupClassesHandler]
 ) -> list[ClassResponse]:
     """Читает названия классов пакетом, не предоставляя вызывающему write-прав."""
-    try:
-        rows = await LookupClassesHandler(request.app.state.uow_factory).handle(body)
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(503, "Journal unavailable") from exc
+    rows = await handler.handle(body)
     return [ClassResponse(**row.model_dump()) for row in rows]
 
 
@@ -63,7 +58,7 @@ async def lookup_classes(
 )
 async def create_class(
     request_model: CreateClassRequest,
-    handler: Annotated[CreateClassHandler, Depends(get_create_class_handler)],
+    handler: FromDishka[CreateClassHandler],
 ) -> ClassResponse:
     """Создаёт класс и возвращает его сохранённые данные.
 
@@ -96,7 +91,7 @@ async def create_class(
     dependencies=[Depends(RequireServicePermission("classes:read"))],
 )
 async def list_classes(
-    handler: Annotated[ListClassesHandler, Depends(get_list_classes_handler)],
+    handler: FromDishka[ListClassesHandler],
     study_year: Annotated[int | None, Query(ge=1900, le=9998)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0, le=MAX_CLASS_OFFSET)] = 0,

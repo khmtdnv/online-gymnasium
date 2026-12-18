@@ -14,7 +14,9 @@ from homework_service.application.ports.errors import (
     LessonNotFoundError,
     OwnerLookupUnavailableError,
 )
+from homework_service.application.teacher_lessons import GetTeacherLessonHandler
 from homework_service.config import HomeworkSettings
+from homework_service.ioc import override_handler
 
 
 def request(token="gateway-only", error=None):
@@ -26,7 +28,7 @@ def request(token="gateway-only", error=None):
             gateway_service_token="gateway-only",
         ),
         SimpleNamespace(dispose=AsyncMock()),
-        get_teacher_lesson_handler=handler,
+        override_handler(GetTeacherLessonHandler, handler),
     )
 
     async def run():

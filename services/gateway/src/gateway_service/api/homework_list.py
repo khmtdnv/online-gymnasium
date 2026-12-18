@@ -2,7 +2,8 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.exc import SQLAlchemyError
 
 from gateway_service.api.security import RequireRoles
@@ -17,29 +18,24 @@ from gateway_service.application.homework_list import (
 from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.domain.user import Role
 
-router = APIRouter(prefix="/api/v1/my-homework", tags=["personal homework"])
+router = APIRouter(
+    route_class=DishkaRoute, prefix="/api/v1/my-homework", tags=["personal homework"]
+)
 
 
 @router.get("", response_model=HomeworkPageResult)
 async def my_homework(
-    request: Request,
+    handler: FromDishka[ListMyHomeworkHandler],
     response: Response,
     query: Annotated[HomeworkPeriod, Query()],
     user: Annotated[GetCurrentUserResult, Depends(RequireRoles((Role.STUDENT,)))],
 ) -> HomeworkPageResult:
     """Не даёт передать student_id/class_id и не отдаёт личные результаты в кеш."""
     response.headers["Cache-Control"] = "private, no-store"
-    if (
-        request.app.state.homework_client is None
-        or request.app.state.schedule_client is None
-    ):
-        raise HTTPException(503, "Service unavailable")
     try:
-        return await ListMyHomeworkHandler(
-            request.app.state.uow_factory,
-            request.app.state.homework_client,
-            request.app.state.schedule_client,
-        ).handle(ListMyHomeworkQuery(student_id=user.id, **query.model_dump()))
+        return await handler.handle(
+            ListMyHomeworkQuery(student_id=user.id, **query.model_dump())
+        )
     except (
         HomeworkUnavailableError,
         ScheduleUnavailableError,

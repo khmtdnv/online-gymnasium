@@ -5,12 +5,12 @@ from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
 import pytest
+from dishka import Provider, Scope
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from gateway_service.api.dependencies import get_refresh_handler
 from gateway_service.app import create_app
-from gateway_service.application.auth import RefreshResult
+from gateway_service.application.auth import RefreshHandler, RefreshResult
 from gateway_service.application.ports.token_service import (
     DecodedAccess,
     DecodedRefresh,
@@ -181,13 +181,14 @@ def test_refresh_without_cookie_is_rejected_before_handler() -> None:
         backoffice_service_token="test-backoffice-token",
         _env_file=None,
     )
-    app = create_app(settings, AsyncMock(), Mock(), Mock(), Mock())
     handler = SimpleNamespace(
         handle=AsyncMock(
             return_value=RefreshResult(access_token="access", refresh_token="refresh")
         )
     )
-    app.dependency_overrides[get_refresh_handler] = lambda: handler
+    overrides = Provider(scope=Scope.REQUEST)
+    overrides.provide(lambda: handler, provides=RefreshHandler, override=True)
+    app = create_app(settings, AsyncMock(), Mock(), Mock(), Mock(), overrides)
 
     async def request_refresh():
         async with AsyncClient(

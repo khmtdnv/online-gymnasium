@@ -21,6 +21,7 @@ from homework_service.domain.homework import Homework
 from homework_service.infrastructure.file_upload import finish_upload, save_file
 from homework_service.infrastructure.minio_file_storage import create_file_storage
 from homework_service.infrastructure.unit_of_work import SqlAlchemyUnitOfWork
+from homework_service.ioc import override_handler
 from tests.test_domain_homework import data
 
 pytestmark = pytest.mark.integration
@@ -111,8 +112,8 @@ def test_real_uploaded_file_is_downloaded_with_exact_bytes_and_safe_headers(
         app = create_app(
             settings,
             engine,
-            get_homework_file_handler=handler,
-            upload_homework_file_handler=upload_handler,
+            override_handler(GetHomeworkFileHandler, handler),
+            override_handler(UploadHomeworkFileHandler, upload_handler),
         )
         with TestClient(app) as client:
             path = f"/internal/homework/{homework_id}/files/{file_id}"

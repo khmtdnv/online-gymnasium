@@ -6,27 +6,27 @@ from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
+from dishka import Provider, Scope
 from fastapi import FastAPI
 
-from journal_service.api.classes import router
 from journal_service.api.dependencies import (
     ServicePrincipal,
     get_authenticated_service,
-    get_create_class_handler,
-    get_list_classes_handler,
 )
+from journal_service.app import create_app
 from journal_service.application.classes import (
     ClassResult,
     CreateClassCommand,
+    CreateClassHandler,
+    ListClassesHandler,
     ListClassesQuery,
 )
 from journal_service.config import JournalSettings
 
 
-def make_app() -> tuple[FastAPI, Mock]:
+def make_app(listing=None) -> tuple[FastAPI, Mock]:
     """Подключает настоящий роутер, подменяя только прикладной обработчик."""
-    app = FastAPI()
-    app.state.settings = JournalSettings(
+    settings = JournalSettings(
         database_url="postgresql+asyncpg://journal:test@localhost/journal",
         backoffice_service_token="test-token",
         _env_file=None,
@@ -40,8 +40,11 @@ def make_app() -> tuple[FastAPI, Mock]:
             created_at=datetime(2026, 10, 11, tzinfo=UTC),
         )
     )
-    app.dependency_overrides[get_create_class_handler] = lambda: handler
-    app.include_router(router)
+    overrides = Provider(scope=Scope.REQUEST)
+    overrides.provide(lambda: handler, provides=CreateClassHandler, override=True)
+    if listing is not None:
+        overrides.provide(lambda: listing, provides=ListClassesHandler, override=True)
+    app = create_app(settings, Mock(), overrides)
     return app, handler
 
 
@@ -143,7 +146,6 @@ def get_classes(app: FastAPI, params: dict, token: str | None = "test-token"):
 
 def make_list_app(returned_ids: list[int]) -> tuple[FastAPI, Mock]:
     """Подменяет обработчик списка, сохраняя реальные HTTP-проверки."""
-    app, _ = make_app()
     handler = Mock()
     handler.handle = AsyncMock(
         return_value=[
@@ -156,7 +158,7 @@ def make_list_app(returned_ids: list[int]) -> tuple[FastAPI, Mock]:
             for class_id in returned_ids
         ]
     )
-    app.dependency_overrides[get_list_classes_handler] = lambda: handler
+    app, _ = make_app(handler)
     return app, handler
 
 

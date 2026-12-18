@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from journal_service.application.ports.lesson_record_repository import SubjectAverage
 from journal_service.domain.lesson_records import (
     AttendanceStatus,
-    GradeKind,
     LessonAttendance,
     LessonGrade,
 )
@@ -18,54 +17,6 @@ from journal_service.infrastructure.models.lesson_record import (
     LessonAttendanceRow,
     LessonGradeRow,
 )
-
-
-def _to_attendance(row: LessonAttendanceRow) -> LessonAttendance:
-    """Собирает доменную посещаемость из ORM-строки.
-
-    Args:
-        row: Строка таблицы lesson_attendance.
-
-    Returns:
-        Доменный объект без ORM-состояния.
-    """
-    return LessonAttendance(
-        lesson_id=row.lesson_id,
-        lesson_date=row.lesson_date,
-        class_id=row.class_id,
-        student_id=row.student_id,
-        status=AttendanceStatus(row.status),
-        author_id=row.author_id,
-        generator=row.generator,
-        id=row.id,
-        created_at=row.created_at,
-        updated_at=row.updated_at,
-    )
-
-
-def _to_grade(row: LessonGradeRow) -> LessonGrade:
-    """Собирает доменную оценку из ORM-строки.
-
-    Args:
-        row: Строка таблицы lesson_grades.
-
-    Returns:
-        Доменный объект без ORM-состояния.
-    """
-    return LessonGrade(
-        lesson_id=row.lesson_id,
-        lesson_date=row.lesson_date,
-        class_id=row.class_id,
-        subject_id=row.subject_id,
-        student_id=row.student_id,
-        grade=row.grade,
-        kind=GradeKind(row.kind),
-        author_id=row.author_id,
-        generator=row.generator,
-        id=row.id,
-        created_at=row.created_at,
-        updated_at=row.updated_at,
-    )
 
 
 class SqlAlchemyLessonRecordRepository:
@@ -98,26 +49,7 @@ class SqlAlchemyLessonRecordRepository:
         attendance_by_student = {item.student_id: item for item in attendance}
         grades_by_key = {(item.student_id, item.kind): item for item in grades}
 
-        existing_attendance = (
-            (
-                await self._session.execute(
-                    select(LessonAttendanceRow).where(
-                        LessonAttendanceRow.lesson_id == lesson_id
-                    )
-                )
-            )
-            .scalars()
-            .all()
-        )
-        existing_grades = (
-            (
-                await self._session.execute(
-                    select(LessonGradeRow).where(LessonGradeRow.lesson_id == lesson_id)
-                )
-            )
-            .scalars()
-            .all()
-        )
+        existing_attendance, existing_grades = await self.list_lesson_entries(lesson_id)
 
         absent_students = {
             student_id
@@ -126,7 +58,7 @@ class SqlAlchemyLessonRecordRepository:
         }
 
         for row in existing_attendance:
-            item = attendance_by_student.get(row.student_id)
+            item = attendance_by_student.pop(row.student_id, None)
             if item is None:
                 await self._session.delete(row)
                 continue
@@ -137,7 +69,7 @@ class SqlAlchemyLessonRecordRepository:
             row.class_id = item.class_id
 
         for row in existing_grades:
-            item = grades_by_key.get((row.student_id, GradeKind(row.kind)))
+            item = grades_by_key.pop((row.student_id, row.kind), None)
             if item is None or row.student_id in absent_students:
                 await self._session.delete(row)
                 continue
@@ -148,39 +80,12 @@ class SqlAlchemyLessonRecordRepository:
             row.class_id = item.class_id
             row.subject_id = item.subject_id
 
-        known_attendance_students = {row.student_id for row in existing_attendance}
-        for student_id, item in attendance_by_student.items():
-            if student_id not in known_attendance_students:
-                self._session.add(
-                    LessonAttendanceRow(
-                        lesson_id=item.lesson_id,
-                        lesson_date=item.lesson_date,
-                        class_id=item.class_id,
-                        student_id=item.student_id,
-                        status=item.status,
-                        author_id=item.author_id,
-                        generator=item.generator,
-                    )
-                )
-
-        known_grade_keys = {
-            (row.student_id, GradeKind(row.kind)) for row in existing_grades
-        }
-        for key, item in grades_by_key.items():
-            if key not in known_grade_keys and key[0] not in absent_students:
-                self._session.add(
-                    LessonGradeRow(
-                        lesson_id=item.lesson_id,
-                        lesson_date=item.lesson_date,
-                        class_id=item.class_id,
-                        subject_id=item.subject_id,
-                        student_id=item.student_id,
-                        grade=item.grade,
-                        kind=item.kind,
-                        author_id=item.author_id,
-                        generator=item.generator,
-                    )
-                )
+        self._session.add_all(attendance_by_student.values())
+        self._session.add_all(
+            item
+            for item in grades_by_key.values()
+            if item.student_id not in absent_students
+        )
 
         await self._session.flush()
         return await self.list_lesson_entries(lesson_id)
@@ -220,10 +125,7 @@ class SqlAlchemyLessonRecordRepository:
             .scalars()
             .all()
         )
-        return (
-            [_to_attendance(row) for row in attendance_rows],
-            [_to_grade(row) for row in grade_rows],
-        )
+        return list(attendance_rows), list(grade_rows)
 
     async def list_student_entries(
         self, student_id: UUID, date_from: date, date_to: date
@@ -268,10 +170,7 @@ class SqlAlchemyLessonRecordRepository:
             .scalars()
             .all()
         )
-        return (
-            [_to_attendance(row) for row in attendance_rows],
-            [_to_grade(row) for row in grade_rows],
-        )
+        return list(attendance_rows), list(grade_rows)
 
     async def subject_averages(
         self, student_id: UUID, date_from: date, date_to: date

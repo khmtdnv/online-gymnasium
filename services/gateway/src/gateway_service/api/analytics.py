@@ -14,16 +14,14 @@ from gateway_service.application.analytics import (
     ProgressQuery,
     ProgressRow,
 )
+from gateway_service.application.ports.journal import JournalUnavailableError
 from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.domain.user import Role
 from gateway_service.infrastructure.analytics_client import (
     AnalyticsQueryTooLargeError,
     AnalyticsUnavailableError,
 )
-from gateway_service.infrastructure.journal_client import (
-    ClassNameResponse,
-    JournalUnavailableError,
-)
+from gateway_service.infrastructure.journal_client import ClassNameResponse
 
 router = APIRouter(
     prefix="/api/v1/analytics",

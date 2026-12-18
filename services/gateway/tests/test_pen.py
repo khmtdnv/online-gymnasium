@@ -9,6 +9,7 @@ from uuid import uuid4
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
+from gateway_di import install_di
 from starlette.websockets import WebSocketDisconnect
 from test_auth import make_fakes
 
@@ -39,6 +40,7 @@ def pen_app():
         history=AsyncMock(return_value=[]), append=AsyncMock()
     )
     app.include_router(router)
+    install_di(app)
     return app, uow.users.user
 
 

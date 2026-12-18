@@ -5,15 +5,10 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, status
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Header, HTTPException, Path, Query, status
 from pydantic import AwareDatetime, BaseModel, Field, ValidationError
 
-from schedule_service.api.dependencies import (
-    get_cancel_lesson_handler,
-    get_create_lesson_handler,
-    get_list_lessons_handler,
-    get_update_lesson_handler,
-)
 from schedule_service.application.cancel_lesson import (
     CancelLessonCommand,
     CancelLessonHandler,
@@ -43,7 +38,7 @@ from schedule_service.domain.lesson import (
     LessonAlreadyCanceled,
 )
 
-router = APIRouter(prefix="/lessons", tags=["lessons"])
+router = APIRouter(route_class=DishkaRoute, prefix="/lessons", tags=["lessons"])
 
 
 class CreateLessonRequest(BaseModel):
@@ -86,7 +81,7 @@ class LessonResponse(BaseModel):
 @router.post("", status_code=201, response_model=LessonResponse)
 async def create_lesson(
     request_model: CreateLessonRequest,
-    handler: Annotated[CreateLessonHandler, Depends(get_create_lesson_handler)],
+    handler: FromDishka[CreateLessonHandler],
     idempotency_key: Annotated[str | None, Header()] = None,
 ):
     """Создаёт урок, используя хеш тела для проверки повторного запроса.
@@ -150,7 +145,7 @@ async def create_lesson(
 async def update_lesson(
     lesson_id: Annotated[int, Path(gt=0)],
     request_model: UpdateLessonRequest,
-    handler: Annotated[UpdateLessonHandler, Depends(get_update_lesson_handler)],
+    handler: FromDishka[UpdateLessonHandler],
 ):
     """Переносит урок с проверкой версии, переданной клиентом.
 
@@ -210,7 +205,7 @@ async def update_lesson(
 async def cancel_lesson(
     lesson_id: Annotated[int, Path(gt=0)],
     request_model: CancelLessonRequest,
-    handler: Annotated[CancelLessonHandler, Depends(get_cancel_lesson_handler)],
+    handler: FromDishka[CancelLessonHandler],
 ):
     """Отменяет урок с проверкой ожидаемой версии.
 
@@ -252,7 +247,7 @@ async def cancel_lesson(
 async def list_lessons(
     class_id: Annotated[int, Query(gt=0)],
     date: Date,
-    handler: Annotated[ListLessonsHandler, Depends(get_list_lessons_handler)],
+    handler: FromDishka[ListLessonsHandler],
 ):
     """Возвращает плановое расписание класса на день.
 

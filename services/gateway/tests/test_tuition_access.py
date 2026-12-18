@@ -8,9 +8,9 @@ import pytest
 from fastapi import HTTPException
 
 from gateway_service.api.tuition_access import check_student_tuition
+from gateway_service.application.ports.journal import JournalUnavailableError
 from gateway_service.domain.user import Role
 from gateway_service.infrastructure.billing_client import BillingRequestError
-from gateway_service.infrastructure.journal_client import JournalUnavailableError
 
 
 class Enrolled:

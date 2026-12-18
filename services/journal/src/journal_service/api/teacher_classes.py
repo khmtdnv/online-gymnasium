@@ -3,13 +3,9 @@
 from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, Path, Query, Response
 
-from journal_service.api.dependencies import (
-    get_assign_teacher_handler,
-    get_teacher_classes_handler,
-    get_unassign_teacher_handler,
-)
 from journal_service.api.security import (
     RequireServicePermission,
     get_teacher_assignment_actor_id,
@@ -24,7 +20,9 @@ from journal_service.application.teacher_classes import (
     UnassignTeacherFromClassHandler,
 )
 
-router = APIRouter(prefix="/internal/teachers", include_in_schema=False)
+router = APIRouter(
+    route_class=DishkaRoute, prefix="/internal/teachers", include_in_schema=False
+)
 ClassId = Annotated[int, Path(ge=1, le=2147483647)]
 
 
@@ -35,9 +33,7 @@ async def assign_teacher(
     teacher_id: UUID,
     class_id: ClassId,
     actor_id: Annotated[str, Depends(get_teacher_assignment_actor_id)],
-    handler: Annotated[
-        AssignTeacherToClassHandler, Depends(get_assign_teacher_handler)
-    ],
+    handler: FromDishka[AssignTeacherToClassHandler],
 ) -> Response:
     """Назначает учителя: 201 новая связь, 204 повтор.
 
@@ -63,9 +59,7 @@ async def unassign_teacher(
     teacher_id: UUID,
     class_id: ClassId,
     actor_id: Annotated[str, Depends(get_teacher_assignment_actor_id)],
-    handler: Annotated[
-        UnassignTeacherFromClassHandler, Depends(get_unassign_teacher_handler)
-    ],
+    handler: FromDishka[UnassignTeacherFromClassHandler],
 ) -> Response:
     """Снимает назначение, даже если пользователя больше нет в Gateway.
 
@@ -91,9 +85,7 @@ async def unassign_teacher(
 )
 async def list_teacher_classes(
     teacher_id: UUID,
-    handler: Annotated[
-        ListClassesForTeacherHandler, Depends(get_teacher_classes_handler)
-    ],
+    handler: FromDishka[ListClassesForTeacherHandler],
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0, le=2**63 - 1)] = 0,
 ) -> list[ClassResult]:

@@ -45,11 +45,12 @@ def request(payload, *, token="hw", configured=True, empty=False, failure=None):
         async def __aexit__(self, *args):
             pass
 
+    from conftest import install_di
+
     app = FastAPI()
-    app.state.settings = SimpleNamespace(
-        homework_service_token="hw" if configured else None
-    )
-    app.state.uow_factory = Context
+    settings = SimpleNamespace(homework_service_token="hw" if configured else None)
+    factory = Context
+    install_di(app, factory, settings)
     app.include_router(router)
 
     async def run():

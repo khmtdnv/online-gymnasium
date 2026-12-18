@@ -51,6 +51,7 @@ def test_student_reads_through_both_services_and_authoritative_http(
     from homework_service.domain.homework_file import HomeworkFile
     from homework_service.infrastructure.journal_client import HttpJournalReader
     from homework_service.infrastructure.schedule_client import HttpScheduleReader
+    from homework_service.ioc import override_handler
 
     rows = [
         Homework(
@@ -205,8 +206,12 @@ def test_student_reads_through_both_services_and_authoritative_http(
                     database_url="test", gateway_service_token="gw", _env_file=None
                 ),
                 AsyncMock(),
-                list_student_homework_handler=ListStudentHomeworkHandler(*readers),
-                get_student_homework_handler=GetStudentHomeworkHandler(*readers),
+                override_handler(
+                    ListStudentHomeworkHandler, ListStudentHomeworkHandler(*readers)
+                ),
+                override_handler(
+                    GetStudentHomeworkHandler, GetStudentHomeworkHandler(*readers)
+                ),
             )
             async with (
                 homework.router.lifespan_context(homework),

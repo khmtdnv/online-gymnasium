@@ -108,12 +108,4 @@ class SqlAlchemyTeacherClassRepository:
             .limit(limit)
             .offset(offset)
         )
-        return [
-            Class(
-                id=row.id,
-                name=row.name,
-                study_year=row.study_year,
-                created_at=row.created_at,
-            )
-            for row in rows
-        ]
+        return list(rows)

@@ -3,16 +3,17 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from dishka import Provider, Scope
 from fastapi import HTTPException, Request
 from httpx import ASGITransport, AsyncClient
 
-from gateway_service.api.dependencies import (
-    get_login_handler,
-    get_logout_handler,
-    get_refresh_handler,
-)
 from gateway_service.api.security import check_auth_origin
 from gateway_service.app import create_app
+from gateway_service.application.auth import (
+    LoginHandler,
+    LogoutHandler,
+    RefreshHandler,
+)
 from gateway_service.config import GatewaySettings
 
 
@@ -86,13 +87,14 @@ def test_auth_post_rejects_untrusted_origin_before_handler(
             return_value=SimpleNamespace(access_token="access", refresh_token="refresh")
         )
     )
-    app = create_app(settings, AsyncMock(), Mock(), Mock(), Mock())
     factory = {
-        "login": get_login_handler,
-        "refresh": get_refresh_handler,
-        "logout": get_logout_handler,
+        "login": LoginHandler,
+        "refresh": RefreshHandler,
+        "logout": LogoutHandler,
     }[endpoint]
-    app.dependency_overrides[factory] = lambda: handler
+    overrides = Provider(scope=Scope.REQUEST)
+    overrides.provide(lambda: handler, provides=factory, override=True)
+    app = create_app(settings, AsyncMock(), Mock(), Mock(), Mock(), overrides)
 
     async def request_auth():
         async with AsyncClient(
@@ -132,13 +134,14 @@ def test_auth_post_accepts_configured_origin(endpoint: str, origin: str) -> None
             return_value=SimpleNamespace(access_token="access", refresh_token="refresh")
         )
     )
-    app = create_app(settings, AsyncMock(), Mock(), Mock(), Mock())
     factory = {
-        "login": get_login_handler,
-        "refresh": get_refresh_handler,
-        "logout": get_logout_handler,
+        "login": LoginHandler,
+        "refresh": RefreshHandler,
+        "logout": LogoutHandler,
     }[endpoint]
-    app.dependency_overrides[factory] = lambda: handler
+    overrides = Provider(scope=Scope.REQUEST)
+    overrides.provide(lambda: handler, provides=factory, override=True)
+    app = create_app(settings, AsyncMock(), Mock(), Mock(), Mock(), overrides)
 
     async def request_auth():
         async with AsyncClient(

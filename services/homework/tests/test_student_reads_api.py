@@ -8,7 +8,12 @@ from fastapi.testclient import TestClient
 
 from homework_service.app import create_app
 from homework_service.application.ports.errors import OwnerLookupUnavailableError
+from homework_service.application.student_reads import (
+    GetStudentHomeworkHandler,
+    ListStudentHomeworkHandler,
+)
 from homework_service.config import HomeworkSettings
+from homework_service.ioc import override_handler
 
 HEADERS = {"Authorization": "Bearer gw", "X-Student-ID": str(UUID(int=1))}
 
@@ -16,10 +21,13 @@ HEADERS = {"Authorization": "Bearer gw", "X-Student-ID": str(UUID(int=1))}
 def app(handlers=True):
     many, one = AsyncMock(), AsyncMock()
     many.handle.return_value = []
-    kwargs = (
-        {"list_student_homework_handler": many, "get_student_homework_handler": one}
+    providers = (
+        (
+            override_handler(ListStudentHomeworkHandler, many),
+            override_handler(GetStudentHomeworkHandler, one),
+        )
         if handlers
-        else {}
+        else ()
     )
     return (
         create_app(
@@ -27,7 +35,7 @@ def app(handlers=True):
                 database_url="test", gateway_service_token="gw", _env_file=None
             ),
             AsyncMock(),
-            **kwargs,
+            *providers,
         ),
         many,
         one,

@@ -29,11 +29,11 @@ from gateway_service.application.homework_answers import (
     HomeworkAnswerReviewInput,
     NamedHomeworkAnswerResult,
 )
+from gateway_service.application.ports.journal import JournalUnavailableError
 from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.domain.user import Role
 from gateway_service.infrastructure.homework_client import HomeworkClient
 from gateway_service.infrastructure.homework_file_client import HomeworkFileClient
-from gateway_service.infrastructure.journal_client import JournalUnavailableError
 
 
 def private_answer_response(response: Response) -> None:

@@ -9,6 +9,7 @@ import httpx
 
 from journal_service.config import JournalSettings
 from journal_service.infrastructure.unit_of_work import SqlAlchemyUnitOfWork
+from journal_service.ioc import UowFactory
 
 
 def test_main_wires_database_readiness_and_shutdown() -> None:
@@ -39,7 +40,8 @@ def test_main_wires_database_readiness_and_shutdown() -> None:
             main = importlib.import_module("journal_service.main")
             create_engine.assert_called_once_with(settings.database_url)
             create_sessions.assert_called_once_with(engine)
-            assert isinstance(main.app.state.uow_factory(), SqlAlchemyUnitOfWork)
+            factory = asyncio.run(main.app.state.dishka_container.get(UowFactory))
+            assert isinstance(factory(), SqlAlchemyUnitOfWork)
             session_factory.assert_not_called()
 
             async def run():

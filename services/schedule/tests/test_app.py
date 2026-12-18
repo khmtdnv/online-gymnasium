@@ -1,6 +1,7 @@
 import pytest
 from conftest import NoopScheduleCache
 from fastapi.testclient import TestClient
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from schedule_service.app import create_app
 from schedule_service.application.ports.unit_of_work import UnitOfWorkFactory
@@ -29,7 +30,7 @@ async def test_create_app_uses_title_from_settings(
             NoopScheduleCache(),
         )
         assert test_app.title == test_app_name
-        assert test_app.state.engine is test_engine
+        assert await test_app.state.dishka_container.get(AsyncEngine) is test_engine
     finally:
         await test_engine.dispose()
 

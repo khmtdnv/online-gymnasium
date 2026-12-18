@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
 
@@ -46,19 +47,7 @@ class SqlAlchemyLessonRepository:
             .order_by(ScheduledLessonRow.starts_at, ScheduledLessonRow.id)
         )
         rows = (await self._session.scalars(statement)).all()
-        return [
-            Lesson(
-                id=row.id,
-                class_id=row.class_id,
-                teacher_id=row.teacher_id,
-                subject_id=row.subject_id,
-                starts_at=row.starts_at,
-                ends_at=row.ends_at,
-                status=row.status,
-                version=row.version,
-            )
-            for row in rows
-        ]
+        return list(rows)
 
     async def list_calendar_lessons(
         self,
@@ -84,19 +73,7 @@ class SqlAlchemyLessonRepository:
             .order_by(ScheduledLessonRow.starts_at, ScheduledLessonRow.id)
             .limit(1001)
         )
-        return [
-            Lesson(
-                id=row.id,
-                class_id=row.class_id,
-                teacher_id=row.teacher_id,
-                subject_id=row.subject_id,
-                starts_at=row.starts_at,
-                ends_at=row.ends_at,
-                status=row.status,
-                version=row.version,
-            )
-            for row in rows
-        ]
+        return list(rows)
 
     async def add(self, lesson: Lesson) -> Lesson:
         """Добавляет урок и получает ID после flush.
@@ -110,13 +87,7 @@ class SqlAlchemyLessonRepository:
         Raises:
             ScheduleConflict: База отклонила запись.
         """
-        row = ScheduledLessonRow(
-            class_id=lesson.class_id,
-            teacher_id=lesson.teacher_id,
-            subject_id=lesson.subject_id,
-            starts_at=lesson.starts_at,
-            ends_at=lesson.ends_at,
-        )
+        row = replace(lesson, id=None, version=1, status="planned")
 
         self._session.add(row)
 
@@ -127,16 +98,7 @@ class SqlAlchemyLessonRepository:
 
         await self._session.refresh(row)
 
-        return Lesson(
-            id=row.id,
-            class_id=row.class_id,
-            teacher_id=row.teacher_id,
-            subject_id=row.subject_id,
-            starts_at=row.starts_at,
-            ends_at=row.ends_at,
-            status=row.status,
-            version=row.version,
-        )
+        return row
 
     async def get(self, lesson_id: int) -> Lesson | None:
         """Ищет урок по ID.
@@ -150,20 +112,9 @@ class SqlAlchemyLessonRepository:
         statement = select(ScheduledLessonRow).where(ScheduledLessonRow.id == lesson_id)
         scalar_result = await self._session.scalars(statement)
         row = scalar_result.one_or_none()
-
-        if row is None:
-            return None
-
-        return Lesson(
-            id=row.id,
-            class_id=row.class_id,
-            teacher_id=row.teacher_id,
-            subject_id=row.subject_id,
-            starts_at=row.starts_at,
-            ends_at=row.ends_at,
-            status=row.status,
-            version=row.version,
-        )
+        # reschedule/cancel изменяют объект до вызова UPDATE с expected_version.
+        # Не даём autoflush сохранить эти изменения в обход проверки версии.
+        return replace(row) if row is not None else None
 
     async def get_many(self, lesson_ids: list[int]) -> list[Lesson]:
         """Читает заданные уроки одним SELECT, не отбрасывая отменённые.
@@ -180,19 +131,7 @@ class SqlAlchemyLessonRepository:
             .order_by(ScheduledLessonRow.id)
         )
         rows = (await self._session.scalars(statement)).all()
-        return [
-            Lesson(
-                id=row.id,
-                class_id=row.class_id,
-                teacher_id=row.teacher_id,
-                subject_id=row.subject_id,
-                starts_at=row.starts_at,
-                ends_at=row.ends_at,
-                status=row.status,
-                version=row.version,
-            )
-            for row in rows
-        ]
+        return list(rows)
 
     async def get_next_lesson(
         self, *, class_id: int, subject_id: int, after: datetime
@@ -218,18 +157,7 @@ class SqlAlchemyLessonRepository:
             .order_by(ScheduledLessonRow.starts_at, ScheduledLessonRow.id)
             .limit(1)
         )
-        if row is None:
-            return None
-        return Lesson(
-            id=row.id,
-            class_id=row.class_id,
-            teacher_id=row.teacher_id,
-            subject_id=row.subject_id,
-            starts_at=row.starts_at,
-            ends_at=row.ends_at,
-            status=row.status,
-            version=row.version,
-        )
+        return row
 
     async def update(self, lesson: Lesson, expected_version: int) -> Lesson | None:
         """Меняет интервал урока при совпадении ожидаемой версии.
@@ -256,6 +184,7 @@ class SqlAlchemyLessonRepository:
                 version=ScheduledLessonRow.version + 1,
             )
             .returning(ScheduledLessonRow)
+            .execution_options(populate_existing=True)
         )
 
         try:
@@ -263,21 +192,7 @@ class SqlAlchemyLessonRepository:
         except IntegrityError as exc:
             raise ScheduleConflict from exc
 
-        row = scalar_result.one_or_none()
-
-        if row is None:
-            return None
-
-        return Lesson(
-            id=row.id,
-            class_id=row.class_id,
-            teacher_id=row.teacher_id,
-            subject_id=row.subject_id,
-            starts_at=row.starts_at,
-            ends_at=row.ends_at,
-            status=row.status,
-            version=row.version,
-        )
+        return scalar_result.one_or_none()
 
     async def cancel(self, lesson: Lesson, expected_version: int) -> Lesson | None:
         """Отменяет плановый урок при совпадении ожидаемой версии.
@@ -301,24 +216,11 @@ class SqlAlchemyLessonRepository:
                 version=ScheduledLessonRow.version + 1,
             )
             .returning(ScheduledLessonRow)
+            .execution_options(populate_existing=True)
         )
 
         scalar_result = await self._session.scalars(statement)
-        row = scalar_result.one_or_none()
-
-        if row is None:
-            return None
-
-        return Lesson(
-            id=row.id,
-            class_id=row.class_id,
-            teacher_id=row.teacher_id,
-            subject_id=row.subject_id,
-            starts_at=row.starts_at,
-            ends_at=row.ends_at,
-            status=row.status,
-            version=row.version,
-        )
+        return scalar_result.one_or_none()
 
     async def get_class_schedule(self, *, class_id: int, day: date) -> list[Lesson]:
         """Читает плановые уроки класса, пересекающие выбранный день UTC.
@@ -345,19 +247,4 @@ class SqlAlchemyLessonRepository:
         )
         orm_lessons = (await self._session.scalars(statement)).all()
 
-        domain_lessons = []
-        for lesson in orm_lessons:
-            domain_lessons.append(
-                Lesson(
-                    id=lesson.id,
-                    class_id=lesson.class_id,
-                    teacher_id=lesson.teacher_id,
-                    subject_id=lesson.subject_id,
-                    starts_at=lesson.starts_at,
-                    ends_at=lesson.ends_at,
-                    status=lesson.status,
-                    version=lesson.version,
-                )
-            )
-
-        return domain_lessons
+        return list(orm_lessons)

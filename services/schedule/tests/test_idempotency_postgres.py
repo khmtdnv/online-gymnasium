@@ -52,8 +52,8 @@ def create_command(key, request_hash="h1", class_id=10):
         class_id=class_id,
         teacher_id=UUID(int=100),
         subject_id=1000,
-        starts_at=datetime(2026, 10, 15, 10, tzinfo=UTC),
-        ends_at=datetime(2026, 10, 15, 11, tzinfo=UTC),
+        starts_at=datetime(2026, 10, 15, 4, tzinfo=UTC),
+        ends_at=datetime(2026, 10, 15, 4, 45, tzinfo=UTC),
         idempotency_key=key,
         request_hash=request_hash,
     )
@@ -156,6 +156,43 @@ def test_outbox_failure_rolls_back_key_and_lesson_then_same_key_can_retry(postgr
             ).handle(create_command("retry"))
             assert result.id is not None
             assert await clean_and_count(engine) == (1, 1, 2)
+        finally:
+            await engine.dispose()
+
+    asyncio.run(run())
+
+
+def test_stale_edit_cannot_flush_before_version_check(postgres_url):
+    """Два редактора открыли одну версию. Изменения второго не должны попасть в БД."""
+
+    async def run():
+        engine = create_async_engine(postgres_url, poolclass=NullPool)
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+        try:
+            await clean_and_count(engine, clean=True)
+            result = await CreateLessonHandler(
+                lambda: SqlAlchemyUnitOfWork(sessions)
+            ).handle(create_command("concurrent-edit"))
+            async with SqlAlchemyUnitOfWork(sessions) as second:
+                stale = await second.lessons.get(result.id)
+                original = stale.starts_at
+                async with SqlAlchemyUnitOfWork(sessions) as first:
+                    lesson = await first.lessons.get(stale.id)
+                    lesson.cancel()
+                    saved = await first.lessons.cancel(lesson, expected_version=1)
+                    assert saved.version == 2
+                stale.reschedule(
+                    starts_at=datetime(2026, 10, 15, 6, tzinfo=UTC),
+                    ends_at=datetime(2026, 10, 15, 6, 45, tzinfo=UTC),
+                )
+                assert await second.lessons.update(stale, expected_version=1) is None
+            async with SqlAlchemyUnitOfWork(sessions) as check:
+                current = await check.lessons.get(stale.id)
+                assert (current.status, current.version, current.starts_at) == (
+                    "canceled",
+                    2,
+                    original,
+                )
         finally:
             await engine.dispose()
 

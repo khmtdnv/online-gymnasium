@@ -14,7 +14,7 @@ from gateway_service.domain.user import Role, User
 from gateway_service.infrastructure.token_service import PyJwtTokenService
 
 
-def make_app(role=Role.STUDENT, active=True):
+def make_app(role=Role.STUDENT, active=True, *, schedule=None):
     settings = GatewaySettings(
         database_url="test",
         jwt_secret="x" * 32,
@@ -43,7 +43,13 @@ def make_app(role=Role.STUDENT, active=True):
     homework.list_student_homework.return_value = []
     return (
         create_app(
-            settings, AsyncMock(), factory, Mock(), tokens, homework_client=homework
+            settings,
+            AsyncMock(),
+            factory,
+            Mock(),
+            tokens,
+            homework_client=homework,
+            schedule_client=schedule,
         ),
         tokens.issue_access(user),
         homework,

@@ -1,5 +1,6 @@
 """Проверяет доменные правила посещаемости и оценок за урок."""
 
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from uuid import UUID
 
@@ -147,12 +148,7 @@ def test_grade_rejects_foreign_kind() -> None:
 def test_entries_reject_naive_timestamps(factory) -> None:
     """Серверные метки времени обязаны иметь смещение UTC."""
     with pytest.raises(ValueError):
-        factory().__class__(
-            **{
-                **factory().__dict__,
-                "created_at": datetime(2026, 11, 15, 12, 0),
-            }
-        )
+        replace(factory(), created_at=datetime.fromisoformat("2026-11-15T12:00:00"))
 
 
 def test_saved_entries_keep_server_fields() -> None:

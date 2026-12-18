@@ -3,8 +3,8 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request
-from sqlalchemy.exc import SQLAlchemyError
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, HTTPException, Path
 
 from journal_service.api.security import RequireServicePermission
 from journal_service.application.homework_reads import (
@@ -13,6 +13,7 @@ from journal_service.application.homework_reads import (
 )
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/teachers",
     include_in_schema=False,
     dependencies=[Depends(RequireServicePermission("teacher-classes:read"))],
@@ -23,14 +24,14 @@ router = APIRouter(
 async def get_teacher_assignment(
     teacher_id: UUID,
     class_id: Annotated[int, Path(ge=1, le=2147483647)],
-    request: Request,
+    handler: FromDishka[CheckTeacherClassHandler],
 ) -> TeacherClassQuery:
     """Подтверждает конкретную связь или сообщает об её отсутствии.
 
     Args:
         teacher_id: UUID учителя из адреса.
         class_id: ID класса из адреса.
-        request: Запрос с фабрикой UoW в состоянии приложения.
+        handler: Проверка назначения учителя.
 
     Returns:
         Проверенная пара, найденная в Journal.
@@ -39,12 +40,7 @@ async def get_teacher_assignment(
         HTTPException: Назначение отсутствует (404) или БД недоступна (503).
     """
     query = TeacherClassQuery(teacher_id=teacher_id, class_id=class_id)
-    try:
-        assigned = await CheckTeacherClassHandler(request.app.state.uow_factory).handle(
-            query
-        )
-    except (SQLAlchemyError, OSError) as exc:
-        raise HTTPException(status_code=503, detail="Journal unavailable") from exc
+    assigned = await handler.handle(query)
     if not assigned:
         raise HTTPException(status_code=404, detail="Teacher assignment not found")
     return query

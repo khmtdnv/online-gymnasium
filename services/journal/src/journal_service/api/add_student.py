@@ -3,18 +3,18 @@
 from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from journal_service.api.class_periods import ClassPeriodResponse
-from journal_service.api.dependencies import get_add_student_to_class_handler
 from journal_service.api.security import get_backoffice_actor_id
 from journal_service.application.add_student_to_class import (
     AddStudentToClassCommand,
     AddStudentToClassHandler,
 )
 
-router = APIRouter(prefix="/internal", include_in_schema=False)
+router = APIRouter(route_class=DishkaRoute, prefix="/internal", include_in_schema=False)
 
 
 class AddStudentRequest(BaseModel):
@@ -33,9 +33,7 @@ async def add_student_to_class(
     request: Request,
     response: Response,
     actor_id: Annotated[str, Depends(get_backoffice_actor_id)],
-    handler: Annotated[
-        AddStudentToClassHandler, Depends(get_add_student_to_class_handler)
-    ],
+    handler: FromDishka[AddStudentToClassHandler],
 ) -> ClassPeriodResponse:
     """Добавляет ученика или возвращает его период в том же классе.
 

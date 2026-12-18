@@ -1,6 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import (
     APIRouter,
     Cookie,
@@ -13,11 +14,6 @@ from fastapi import (
 from pydantic import BaseModel, ConfigDict
 
 from gateway_service.api.cookies import clear_refresh_cookie, set_refresh_cookie
-from gateway_service.api.dependencies import (
-    get_login_handler,
-    get_logout_handler,
-    get_refresh_handler,
-)
 from gateway_service.api.security import check_auth_origin, get_authenticated_user
 from gateway_service.application.auth import (
     GetCurrentUserResult,
@@ -31,7 +27,7 @@ from gateway_service.application.auth import (
 from gateway_service.application.errors import AuthenticationError
 from gateway_service.domain.user import Role
 
-router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
+router = APIRouter(route_class=DishkaRoute, prefix="/api/v1/auth", tags=["auth"])
 
 
 class LoginRequest(BaseModel):
@@ -57,7 +53,7 @@ class LoginResponse(BaseModel):
 async def login(
     request: Request,
     request_model: LoginRequest,
-    handler: Annotated[LoginHandler, Depends(get_login_handler)],
+    handler: FromDishka[LoginHandler],
     response: Response,
     refresh_token: Annotated[str | None, Cookie()] = None,
 ):
@@ -122,7 +118,7 @@ class RefreshResponse(BaseModel):
 )
 async def refresh(
     request: Request,
-    handler: Annotated[RefreshHandler, Depends(get_refresh_handler)],
+    handler: FromDishka[RefreshHandler],
     response: Response,
     refresh_token: Annotated[str | None, Cookie()] = None,
 ):
@@ -208,7 +204,7 @@ async def get_current_user(
 async def logout(
     request: Request,
     response: Response,
-    handler: Annotated[LogoutHandler, Depends(get_logout_handler)],
+    handler: FromDishka[LogoutHandler],
     refresh_token: Annotated[str | None, Cookie()] = None,
 ) -> None:
     """Отзывает текущий refresh-токен и удаляет его cookie.

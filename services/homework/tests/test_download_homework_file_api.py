@@ -11,12 +11,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from homework_service.app import create_app
+from homework_service.application.homework_files import GetHomeworkFileHandler
 from homework_service.application.ports.errors import (
     HomeworkFileNotReadyError,
     HomeworkNotFoundError,
 )
 from homework_service.config import HomeworkSettings
 from homework_service.domain.homework_file import HomeworkFile
+from homework_service.ioc import override_handler
 from tests.test_homework_files import file_input
 
 
@@ -53,7 +55,7 @@ def metadata():
 
 
 def app(monkeypatch, storage, *, error=None):
-    import homework_service.app as module
+    import homework_service.ioc as module
 
     monkeypatch.setattr(module, "create_file_storage", lambda settings: storage)
     handler = SimpleNamespace(
@@ -64,7 +66,7 @@ def app(monkeypatch, storage, *, error=None):
             database_url="unused", gateway_service_token="gw", _env_file=None
         ),
         AsyncMock(),
-        get_homework_file_handler=handler,
+        override_handler(GetHomeworkFileHandler, handler),
     ), handler
 
 

@@ -35,6 +35,7 @@ class HomeworkAnswerFilesHandler(HomeworkAnswerAccess):
         uow_factory: Callable[[], UnitOfWork],
         journal_reader: JournalReader,
         schedule_reader: ScheduleReader,
+        validate_file: Callable[[BinaryIO, HomeworkFileInput], str],
         storage: FileStorage | None = None,
         limiter: CapacityLimiter | None = None,
     ) -> None:
@@ -44,11 +45,13 @@ class HomeworkAnswerFilesHandler(HomeworkAnswerAccess):
             uow_factory: Фабрика коротких транзакций собственной БД.
             journal_reader: Текущий класс ученика и назначения преподавателя.
             schedule_reader: Авторитетные уроки выдачи и срока.
+            validate_file: Проверка байтов до размещения файла в хранилище.
             storage: Приватный bucket; без него загрузка недоступна.
             limiter: Общий предел одновременно проверяемых и загружаемых файлов.
         """
         super().__init__(uow_factory, journal_reader, schedule_reader)
         self._storage = storage
+        self._validate_file = validate_file
         self._limiter = limiter
 
     async def get_file(
@@ -134,7 +137,6 @@ class HomeworkAnswerFilesHandler(HomeworkAnswerAccess):
             started_at = await uow.files.get_current_time()
         if self._storage is None:
             raise OSError("File storage unavailable")
-        from homework_service.infrastructure.file_validation import validate_file
 
         expected = HomeworkFileInput(
             file_name=file.file_name,
@@ -145,7 +147,7 @@ class HomeworkAnswerFilesHandler(HomeworkAnswerAccess):
         key = f"homework/{homework_id}/answers/{answer_id}/files/{file_id}/{token_hex(16)}"
 
         def write() -> None:
-            content_type = validate_file(stream, expected)
+            content_type = self._validate_file(stream, expected)
             self._storage.put(key, stream, file.size_bytes, content_type)
 
         await to_thread.run_sync(write, limiter=self._limiter)

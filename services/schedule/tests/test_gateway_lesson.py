@@ -19,11 +19,14 @@ def test_gateway_reads_authoritative_lesson_with_its_own_credential():
     async def uow():
         yield SimpleNamespace(lessons=repo)
 
+    from conftest import install_di
+
     app = FastAPI()
-    app.state.uow_factory = uow
-    app.state.settings = SimpleNamespace(
+    factory = uow
+    settings = SimpleNamespace(
         gateway_service_token="gateway-only", homework_service_token="homework-only"
     )
+    install_di(app, factory, settings)
     app.include_router(router)
 
     async def run():

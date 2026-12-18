@@ -9,17 +9,18 @@ from uuid import UUID
 
 import httpx
 from fastapi import FastAPI
+from gateway_di import install_di
 
 from gateway_service.api.diary import router
 from gateway_service.api.security import get_authenticated_user
 from gateway_service.application.auth import GetCurrentUserResult
-from gateway_service.domain.user import Role
-from gateway_service.infrastructure.journal_client import (
+from gateway_service.application.ports.journal import (
     JournalUnavailableError,
     LessonRecordConflictError,
     LessonRecordValidationError,
     RecordLessonEntriesBody,
 )
+from gateway_service.domain.user import Role
 
 TEACHER_ID = UUID(int=4)
 OTHER_TEACHER_ID = UUID(int=5)
@@ -109,6 +110,7 @@ def make_app(
     app.state.homework_client = SimpleNamespace(
         list_my_homework=AsyncMock(return_value=SimpleNamespace(items=[], total=0))
     )
+    install_di(app)
     return app
 
 
@@ -156,6 +158,26 @@ def test_teacher_records_own_lesson() -> None:
     body = args.args[1]
     assert isinstance(body, RecordLessonEntriesBody)
     assert body.context.teacher_id == TEACHER_ID
+
+
+def test_journal_context_uses_authoritative_schedule() -> None:
+    """The journal write contract derives every contextual field from Schedule."""
+    app = make_app(make_user(TEACHER_ID, Role.TEACHER))
+    app.state.schedule_client.get_lesson.return_value.starts_at = datetime(
+        2026, 11, 25, 21, 0, tzinfo=UTC
+    )
+    response = call(
+        app, "POST", f"/api/v1/lessons/{LESSON_ID}/entries", json=make_body()
+    )
+    assert response.status_code == 200
+    sent = app.state.journal_write_client.record_lesson_entries.await_args.args[1]
+    assert sent.context.model_dump() == {
+        "teacher_id": TEACHER_ID,
+        "class_id": 7,
+        "subject_id": 3,
+        "lesson_date": date(2026, 11, 26),
+        "status": "planned",
+    }
 
 
 def test_teacher_cannot_record_foreign_lesson() -> None:
@@ -261,3 +283,31 @@ def test_teacher_cannot_read_foreign_lesson_entries() -> None:
     response = call(app, "GET", f"/api/v1/lessons/{LESSON_ID}/entries")
     assert response.status_code == 403
     app.state.journal_client.lesson_entries.assert_not_awaited()
+
+
+def test_record_use_case_without_http_does_not_mutate_untrusted_input():
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+
+    from gateway_service.application.lesson_entries import RecordLessonEntriesHandler
+    from gateway_service.application.ports.journal import RecordLessonEntriesBody
+
+    body = RecordLessonEntriesBody.model_validate(make_body())
+    original = body.model_dump()
+    writer = AsyncMock()
+    schedule = AsyncMock()
+    schedule.get_lesson.return_value = SimpleNamespace(
+        teacher_id=TEACHER_ID,
+        status="planned",
+        class_id=31,
+        subject_id=42,
+        starts_at=datetime(2026, 11, 14, 23, 30, tzinfo=UTC),
+    )
+    asyncio.run(
+        RecordLessonEntriesHandler(schedule, writer).handle(LESSON_ID, TEACHER_ID, body)
+    )
+    sent = writer.record_lesson_entries.await_args.args[1]
+    assert (sent.context.class_id, sent.context.subject_id) == (31, 42)
+    assert sent.context.teacher_id == TEACHER_ID
+    assert sent.context.lesson_date.isoformat() == "2026-11-15"
+    assert body.model_dump() == original

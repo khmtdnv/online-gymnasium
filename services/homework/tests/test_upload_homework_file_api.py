@@ -8,13 +8,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from homework_service.app import create_app
-from homework_service.application.homework_files import HomeworkFileResult
+from homework_service.application.homework_files import (
+    HomeworkFileResult,
+    UploadHomeworkFileHandler,
+)
 from homework_service.application.ports.errors import (
     HomeworkAccessDeniedError,
     HomeworkNotFoundError,
     OwnerLookupUnavailableError,
 )
 from homework_service.config import HomeworkSettings
+from homework_service.ioc import override_handler
 
 PATH = "/internal/homework/1/files/8"
 TEACHER = UUID(int=2)
@@ -44,7 +48,7 @@ def app(error=None):
             database_url="unused", gateway_service_token="gw", _env_file=None
         ),
         AsyncMock(),
-        upload_homework_file_handler=handler,
+        override_handler(UploadHomeworkFileHandler, handler),
     )
     return application, handler, seen
 

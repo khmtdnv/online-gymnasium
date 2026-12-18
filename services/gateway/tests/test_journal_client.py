@@ -8,10 +8,8 @@ import pytest
 
 
 def test_journal_client_checks_subject_and_batch_contract():
-    from gateway_service.infrastructure.journal_client import (
-        JournalClient,
-        JournalUnavailableError,
-    )
+    from gateway_service.application.ports.journal import JournalUnavailableError
+    from gateway_service.infrastructure.journal_client import JournalClient
 
     async def run():
         mode = "missing"

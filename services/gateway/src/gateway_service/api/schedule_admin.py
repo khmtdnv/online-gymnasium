@@ -7,6 +7,7 @@
 from typing import Annotated, Any
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import (
     APIRouter,
     Depends,
@@ -22,17 +23,18 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from gateway_service.api.security import RequireRoles
 from gateway_service.api.teacher_lessons import get_schedule_client
-from gateway_service.api.user_profiles import get_profiles_handler
+from gateway_service.application.ports.journal import JournalUnavailableError
+from gateway_service.application.ports.schedule import SchoolPeriod
 from gateway_service.application.teacher_lessons import ScheduleUnavailableError
 from gateway_service.application.user_profiles import (
     SearchUsersQuery,
     UserProfilesHandler,
 )
 from gateway_service.domain.user import Role
-from gateway_service.infrastructure.journal_client import JournalUnavailableError
-from gateway_service.infrastructure.schedule_client import ScheduleClient, SchoolPeriod
+from gateway_service.infrastructure.schedule_client import ScheduleClient
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/api/v1/schedule",
     tags=["schedule admin"],
     dependencies=[Depends(RequireRoles((Role.ADMIN,)))],
@@ -213,7 +215,7 @@ async def directory(
 @router.get("/teachers", response_model=list[TeacherDirectoryItem])
 async def search_teachers(
     q: Annotated[str, Query(min_length=2, max_length=200)],
-    handler: Annotated[UserProfilesHandler, Depends(get_profiles_handler)],
+    handler: FromDishka[UserProfilesHandler],
 ) -> list[TeacherDirectoryItem]:
     """Ищет преподавателей по ФИО или email для выбора в форме урока."""
     result = await handler.search(

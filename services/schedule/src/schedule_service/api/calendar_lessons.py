@@ -4,7 +4,8 @@ import secrets
 from dataclasses import asdict
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka, inject
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.exc import SQLAlchemyError
@@ -21,14 +22,16 @@ from schedule_service.application.homework_reads import (
     GetHomeworkLessonHandler,
     GetHomeworkLessonQuery,
 )
+from schedule_service.application.subjects import ListSubjectsHandler
+from schedule_service.config import Settings
 
 
-def require_calendar_service(
-    request: Request,
+@inject
+async def require_calendar_service(
+    settings: FromDishka[Settings],
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> None:
     """Разрешает Gateway или Homework; неоднозначная настройка закрывает доступ."""
-    settings = request.app.state.settings
     tokens = [
         value
         for value in (settings.gateway_service_token, settings.homework_service_token)
@@ -45,7 +48,7 @@ def require_calendar_service(
         )
 
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(route_class=DishkaRoute, include_in_schema=False)
 
 
 @router.get(
@@ -54,13 +57,12 @@ router = APIRouter(include_in_schema=False)
     dependencies=[Depends(require_gateway)],
 )
 async def gateway_lesson(
-    request: Request, lesson_id: Annotated[int, Path(ge=1, le=2147483647)]
+    handler: FromDishka[GetHomeworkLessonHandler],
+    lesson_id: Annotated[int, Path(ge=1, le=2147483647)],
 ) -> LessonResponse:
     """Читает один актуальный урок для авторизации Gateway, без Redis-копии."""
     try:
-        lesson = await GetHomeworkLessonHandler(request.app.state.uow_factory).handle(
-            GetHomeworkLessonQuery(lesson_id=lesson_id)
-        )
+        lesson = await handler.handle(GetHomeworkLessonQuery(lesson_id=lesson_id))
     except LessonNotFound as exc:
         raise HTTPException(404, "Lesson not found") from exc
     except (SQLAlchemyError, OSError) as exc:
@@ -74,13 +76,12 @@ async def gateway_lesson(
     dependencies=[Depends(require_calendar_service)],
 )
 async def calendar_lessons(
-    request: Request, query: Annotated[CalendarLessonsQuery, Query()]
+    handler: FromDishka[ListCalendarLessonsHandler],
+    query: Annotated[CalendarLessonsQuery, Query()],
 ) -> list[LessonResponse]:
     """Возвращает полный ограниченный интервал, не скрывая ошибки за пустым списком."""
     try:
-        lessons = await ListCalendarLessonsHandler(
-            request.app.state.uow_factory
-        ).handle(query)
+        lessons = await handler.handle(query)
     except CalendarPeriodTooLargeError as exc:
         raise HTTPException(422, "Too many lessons; narrow the period") from exc
     except (SQLAlchemyError, OSError) as exc:
@@ -115,11 +116,12 @@ class SubjectResponse(BaseModel):
     response_model=list[SubjectResponse],
     dependencies=[Depends(require_gateway)],
 )
-async def list_subjects(request: Request) -> list[SubjectResponse]:
+async def list_subjects(
+    handler: FromDishka[ListSubjectsHandler],
+) -> list[SubjectResponse]:
     """Возвращает весь справочник предметов только для Gateway."""
     try:
-        async with request.app.state.uow_factory() as uow:
-            subjects = await uow.subjects.list_all()
+        subjects = await handler.handle()
     except (SQLAlchemyError, OSError) as exc:
         raise HTTPException(503, "Schedule unavailable") from exc
     return [SubjectResponse(**asdict(subject)) for subject in subjects]
@@ -130,11 +132,12 @@ async def list_subjects(request: Request) -> list[SubjectResponse]:
     response_model=list[SubjectResponse],
     dependencies=[Depends(require_gateway)],
 )
-async def lookup_subjects(request: Request, body: SubjectIds) -> list[SubjectResponse]:
+async def lookup_subjects(
+    handler: FromDishka[ListSubjectsHandler], body: SubjectIds
+) -> list[SubjectResponse]:
     """Читает справочник пакетом только для Gateway."""
     try:
-        async with request.app.state.uow_factory() as uow:
-            subjects = await uow.subjects.get_many(body.ids)
+        subjects = await handler.handle(body.ids)
     except (SQLAlchemyError, OSError) as exc:
         raise HTTPException(503, "Schedule unavailable") from exc
     return [SubjectResponse(**asdict(subject)) for subject in subjects]

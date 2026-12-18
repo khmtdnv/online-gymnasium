@@ -88,16 +88,7 @@ class SqlAlchemyIdempotencyRepository:
 
         return IdempotencyRecord(
             request_hash=existing_record.request_hash,
-            lesson=Lesson(
-                id=orm_lesson.id,
-                class_id=orm_lesson.class_id,
-                teacher_id=orm_lesson.teacher_id,
-                subject_id=orm_lesson.subject_id,
-                starts_at=orm_lesson.starts_at,
-                ends_at=orm_lesson.ends_at,
-                status=orm_lesson.status,
-                version=orm_lesson.version,
-            ),
+            lesson=orm_lesson,
         )
 
     async def complete(self, operation: str, key: str, lesson: Lesson) -> None:

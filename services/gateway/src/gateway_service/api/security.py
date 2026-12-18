@@ -1,9 +1,9 @@
 from typing import Annotated
 
+from dishka.integrations.fastapi import FromDishka, inject
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from gateway_service.api.dependencies import get_current_user_handler
 from gateway_service.application.auth import (
     GetCurrentUserCommand,
     GetCurrentUserHandler,
@@ -15,9 +15,10 @@ from gateway_service.domain.user import Role
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
+@inject
 async def get_authenticated_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
-    handler: Annotated[GetCurrentUserHandler, Depends(get_current_user_handler)],
+    handler: FromDishka[GetCurrentUserHandler],
 ) -> GetCurrentUserResult:
     """Проверяет access-токен и возвращает активного пользователя Gateway.
 

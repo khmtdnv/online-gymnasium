@@ -26,7 +26,7 @@ def test_download_rechecks_rights_and_ready_state_through_gateway_and_homework(
     monkeypatch.syspath_prepend(
         str(Path(__file__).resolve().parents[2] / "homework" / "src")
     )
-    import homework_service.app as module
+    import homework_service.ioc as module
     from homework_service.application.homework_files import GetHomeworkFileHandler
     from homework_service.application.ports.schedule_reader import LessonInfo
     from homework_service.config import HomeworkSettings
@@ -104,15 +104,23 @@ def test_download_rechecks_rights_and_ready_state_through_gateway_and_homework(
             pass
 
     monkeypatch.setattr(module, "create_file_storage", lambda settings: Storage())
-    owner = module.create_app(
+    from homework_service.app import create_app as create_owner
+    from homework_service.ioc import override_handler
+
+    owner = create_owner(
         HomeworkSettings(
             database_url="unused", gateway_service_token="gw", _env_file=None
         ),
         AsyncMock(),
-        get_homework_file_handler=GetHomeworkFileHandler(
-            uow,
-            SimpleNamespace(get_current_class_id=current, is_teacher_assigned=assigned),
-            SimpleNamespace(get_lessons=lessons),
+        override_handler(
+            GetHomeworkFileHandler,
+            GetHomeworkFileHandler(
+                uow,
+                SimpleNamespace(
+                    get_current_class_id=current, is_teacher_assigned=assigned
+                ),
+                SimpleNamespace(get_lessons=lessons),
+            ),
         ),
     )
 
@@ -123,10 +131,8 @@ def test_download_rechecks_rights_and_ready_state_through_gateway_and_homework(
                 base_url="http://homework", transport=httpx.ASGITransport(app=owner)
             ) as internal,
         ):
-            gateway, token, _ = make_app(role=role)
             client = HomeworkFileClient(internal, "gw")
-            gateway.state.homework_file_client = client
-            gateway.state.injected_homework_file_client = client
+            gateway, token, _ = make_app(file_client=client, role=role)
             async with (
                 gateway.router.lifespan_context(gateway),
                 httpx.AsyncClient(

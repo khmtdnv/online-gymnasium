@@ -33,8 +33,10 @@ pytestmark = pytest.mark.integration
 def test_answer_file_ready_review_and_ownership(engine, minio_settings, monkeypatch):
     uow, submit, review = handlers(engine)
     storage = create_file_storage(minio_settings)
+    from homework_service.infrastructure.file_validation import validate_file
+
     files = HomeworkAnswerFilesHandler(
-        uow, submit._journal_reader, submit._schedule_reader, storage
+        uow, submit._journal_reader, submit._schedule_reader, validate_file, storage
     )
     keys = []
 

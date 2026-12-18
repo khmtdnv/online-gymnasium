@@ -9,6 +9,7 @@ from uuid import UUID
 
 import httpx
 from fastapi import FastAPI
+from gateway_di import install_di
 
 from gateway_service.api.diary import router
 from gateway_service.api.security import get_authenticated_user
@@ -58,6 +59,7 @@ def make_app(
     app.state.journal_write_client = None
     app.state.schedule_client = schedule
     app.state.homework_client = homework
+    install_di(app)
     return app
 
 

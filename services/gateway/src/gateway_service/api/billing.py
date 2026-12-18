@@ -20,9 +20,9 @@ from gateway_service.application.billing import (
     RefundBody,
     TuitionOrder,
 )
+from gateway_service.application.ports.journal import JournalUnavailableError
 from gateway_service.domain.user import Role
 from gateway_service.infrastructure.billing_client import BillingRequestError
-from gateway_service.infrastructure.journal_client import JournalUnavailableError
 
 router = APIRouter(prefix="/api/v1/billing", tags=["billing"])
 Viewer = Annotated[

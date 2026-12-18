@@ -4,7 +4,8 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Query, Request
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
+from fastapi import APIRouter, Depends, Header, Query
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -12,11 +13,16 @@ from homework_service.api.dependencies import require_gateway
 from homework_service.api.errors import HomeworkHTTPError, unavailable
 from homework_service.application.homework_list import (
     HomeworkPageResult,
+    ListMyHomeworkHandler,
     ListMyHomeworkQuery,
 )
 from homework_service.application.ports.errors import OwnerLookupUnavailableError
 
-router = APIRouter(include_in_schema=False, dependencies=[Depends(require_gateway)])
+router = APIRouter(
+    route_class=DishkaRoute,
+    include_in_schema=False,
+    dependencies=[Depends(require_gateway)],
+)
 
 
 class HomeworkPeriod(BaseModel):
@@ -32,14 +38,11 @@ class HomeworkPeriod(BaseModel):
 
 @router.get("/internal/student-homework-view", response_model=HomeworkPageResult)
 async def list_my_homework(
-    request: Request,
+    handler: FromDishka[ListMyHomeworkHandler],
     query: Annotated[HomeworkPeriod, Query()],
     student_id: Annotated[UUID, Header(alias="X-Student-ID")],
 ) -> HomeworkPageResult:
     """Сохраняет стабильный422 для неверного/слишком большого периода,503 для сбоя."""
-    handler = request.app.state.list_my_homework_handler
-    if handler is None:
-        raise unavailable()
     try:
         return await handler.handle(
             ListMyHomeworkQuery(student_id=student_id, **query.model_dump())

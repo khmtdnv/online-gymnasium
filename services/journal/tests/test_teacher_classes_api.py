@@ -21,23 +21,17 @@ def request(
     principal=None,
     path=PATH,
 ):
-    from journal_service.api.dependencies import (
-        get_assign_teacher_handler,
-        get_authenticated_service,
-        get_teacher_classes_handler,
-        get_unassign_teacher_handler,
-    )
-    from journal_service.app import create_app
-    from journal_service.application.teacher_classes import AssignTeacherToClassResult
+    from dishka import Provider, Scope
 
-    app = create_app(
-        JournalSettings(
-            database_url="postgresql+asyncpg://test/test",
-            backoffice_service_token="token",
-            _env_file=None,
-        ),
-        Mock(),
+    from journal_service.api.dependencies import get_authenticated_service
+    from journal_service.app import create_app
+    from journal_service.application.teacher_classes import (
+        AssignTeacherToClassHandler,
+        AssignTeacherToClassResult,
+        ListClassesForTeacherHandler,
+        UnassignTeacherFromClassHandler,
     )
+
     assign = Mock(
         handle=AsyncMock(
             return_value=AssignTeacherToClassResult(created=created), side_effect=error
@@ -45,9 +39,25 @@ def request(
     )
     remove = Mock(handle=AsyncMock())
     listing = Mock(handle=AsyncMock(return_value=[]))
-    app.dependency_overrides[get_assign_teacher_handler] = lambda: assign
-    app.dependency_overrides[get_unassign_teacher_handler] = lambda: remove
-    app.dependency_overrides[get_teacher_classes_handler] = lambda: listing
+    overrides = Provider(scope=Scope.REQUEST)
+    overrides.provide(
+        lambda: assign, provides=AssignTeacherToClassHandler, override=True
+    )
+    overrides.provide(
+        lambda: remove, provides=UnassignTeacherFromClassHandler, override=True
+    )
+    overrides.provide(
+        lambda: listing, provides=ListClassesForTeacherHandler, override=True
+    )
+    app = create_app(
+        JournalSettings(
+            database_url="postgresql+asyncpg://test/test",
+            backoffice_service_token="token",
+            _env_file=None,
+        ),
+        Mock(),
+        overrides,
+    )
     if principal is not None:
         app.dependency_overrides[get_authenticated_service] = lambda: principal
 

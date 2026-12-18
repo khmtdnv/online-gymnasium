@@ -1,13 +1,10 @@
-from typing import Annotated
 from uuid import UUID
 
+from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import ConfigDict, ValidationError
 
 from gateway_service.api.dependencies import (
-    get_create_user_handler,
-    get_link_parent_student_handler,
-    get_list_users_handler,
     require_backoffice_service_token,
 )
 from gateway_service.application.backoffice import (
@@ -26,6 +23,7 @@ from gateway_service.application.user_profiles import UserNames
 from gateway_service.domain.user import Role
 
 router = APIRouter(
+    route_class=DishkaRoute,
     prefix="/internal/backoffice",
     tags=["backoffice"],
     dependencies=[Depends(require_backoffice_service_token)],
@@ -62,7 +60,7 @@ class UserResponse(UserNames):
 )
 async def create_user(
     request_model: CreateUserRequest,
-    handler: Annotated[CreateUserHandler, Depends(get_create_user_handler)],
+    handler: FromDishka[CreateUserHandler],
 ) -> UserResponse:
     """Создаёт пользователя через закрытую ручку Backoffice.
 
@@ -112,7 +110,7 @@ async def create_user(
     "/users", response_model=list[UserResponse], response_model_exclude_defaults=True
 )
 async def list_users(
-    handler: Annotated[ListUsersHandler, Depends(get_list_users_handler)],
+    handler: FromDishka[ListUsersHandler],
 ) -> list[UserResponse]:
     """Возвращает пользователей через закрытую ручку Backoffice.
 
@@ -148,9 +146,7 @@ async def list_users(
 async def link_parent_student(
     parent_id: UUID,
     student_id: UUID,
-    handler: Annotated[
-        LinkParentStudentHandler, Depends(get_link_parent_student_handler)
-    ],
+    handler: FromDishka[LinkParentStudentHandler],
 ) -> Response:
     """Создаёт связь родителя и ученика через закрытую ручку.
 
